@@ -1,0 +1,30 @@
+name: Central Rymuro - Automacao 24h na Nuvem
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-telemetria-nuvem:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+      - name: Atualizar status 24h
+        run: |
+          touch .nojekyll
+          printf '{"servidor":"GitHub Actions Cloud","status":"ONLINE 24H","atualizado_utc":"%s","celular_necessario":false}\n' "$(date -u '+%Y-%m-%d %H:%M:%S')" > status-nuvem.json
+      - name: Salvar no GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add .nojekyll status-nuvem.json
+          git diff --staged --quiet || git commit -m "Auto-update nuvem 24h"
+          git push
