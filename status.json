@@ -1,1 +1,11 @@
-{"atualizado":"05/12/2026 20:50:27","skills":332,"comandos":35,"ram_livre":"1512MB"}
+{
+  "atualizado": "05/12/2026 20:50:27",
+  "skills": 332,
+  "comandos": 35,
+  "ram_livre": "1512MB",
+  "apis_integradas": [
+    "gemini",
+    "claude-code",
+    "multi-ia-hub"
+  ]
+}
