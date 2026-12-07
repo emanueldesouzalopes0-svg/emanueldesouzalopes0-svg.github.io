@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador Remoto de APIs - Sistema Rymuro</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #c9d1d9; padding: 20px; max-width: 600px; margin: auto; }
+        h1 { color: #58a6ff; font-size: 1.5rem; }
+        .box { background: #161b22; border: 1px solid #30363d; padding: 15px; border-radius: 6px; margin-bottom: 15px; }
+        input, textarea { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #fff; padding: 8px; margin-top: 5px; margin-bottom: 15px; border-radius: 4px; box-sizing: border-box; }
+        button { background: #238636; color: #fff; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        button:hover { background: #2ea043; }
+        pre { background: #010409; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <h1>Painel de Controle Multi-IA (Remoto)</h1>
+    <div class="box">
+        <label>Nome do Provedor / IA:</label>
+        <input type="text" id="iaName" placeholder="Ex: openai, anthropic, custom-ia">
+
+        <label>Chave API (API Key):</label>
+        <input type="password" id="apiKey" placeholder="Cole sua chave API aqui">
+
+        <label>Endpoint / Configurações (JSON):</label>
+        <textarea id="apiConfig" rows="4">{"endpoint": "https://api.provider.com/v1", "model": "default"}</textarea>
+
+        <button onclick="gerarExportacao()">Gerar Pacote de Sincronização</button>
+    </div>
+
+    <div class="box" id="resultBox" style="display:none;">
+        <h3>Dados para Sincronização:</h3>
+        <p>Salve este conteúdo no arquivo <code>site/apis-remotas.json</code> no seu repositório GitHub para o Claude puxar automaticamente.</p>
+        <pre id="jsonOutput"></pre>
+    </div>
+
+    <script>
+        function gerarExportacao() {
+            const name = document.getElementById('iaName').value.trim();
+            const key = document.getElementById('apiKey').value.trim();
+            let config = document.getElementById('apiConfig').value.trim();
+
+            if (!name || !key) {
+                alert('Preencha o nome e a chave API!');
+                return;
+            }
+
+            let parsedConfig;
+            try {
+                parsedConfig = JSON.parse(config);
+            } catch(e) {
+                parsedConfig = { raw_config: config };
+            }
+
+            const payload = {
+                provedor: name,
+                api_key: key,
+                config: parsedConfig,
+                atualizado_em: new Date().toISOString()
+            };
+
+            document.getElementById('jsonOutput').textContent = JSON.stringify(payload, null, 2);
+            document.getElementById('resultBox').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
