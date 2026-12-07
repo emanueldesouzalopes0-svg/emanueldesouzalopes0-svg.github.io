@@ -1,11 +1,18 @@
 {
-  "atualizado": "05/12/2026 20:50:27",
+  "atualizado": "2026-12-07 12:00:00",
   "skills": 332,
   "comandos": 35,
   "ram_livre": "1512MB",
   "apis_integradas": [
     "gemini",
-    "claude-code",
+    "gemini-3.5-flash-lite",
+    "groq",
+    "groq-secundaria",
+    "groq-terciaria",
+    "custom-api",
+    "cloudflare-gateway",
+    "openai",
+    "google-search-guard",
     "multi-ia-hub"
   ]
 }
