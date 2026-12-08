@@ -25,5 +25,5 @@ cmd=(m.group(1) or m.group(2)).strip() if m else "echo \"⚠️ Sem bloco bash:\
 print(f"🤖 Executando correcao:\n{cmd}\n")
 r=subprocess.run(["bash","-c",cmd],capture_output=True,text=True)
 print(r.stdout+r.stderr)
-open(h+"/claude-sistema/auto-fix-log.md","a").write(f"- {datetime.datetime.now()}: {task} -> Exit {r.returncode}\n")
+open(h+"/claude-sistema/auto-fix-log.md","a").write(f"- {datetime.datetime.now()}: {task} -> Exit {r.returncode}\n{r.stdout.strip()}\n")
 subprocess.run(["salvar-backup"])
