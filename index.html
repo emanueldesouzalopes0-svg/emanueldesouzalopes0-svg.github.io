@@ -41,7 +41,6 @@
 
   <section class="guilda-secao">
     <div class="card guilda-card">
-      <div class="titulo">Status de Guilda & Missões Diárias</div>
       <div class="guilda-linha">
         <span class="guilda-nivel">Nível <b id="guilda-nivel">1</b></span>
         <span class="guilda-rank" id="guilda-rank">Rank E</span>
@@ -54,5 +53,54 @@
     <a class="btn" href="apis.html" target="_self">PAINEL APIS</a>
   </nav>
   <script src="assets/app.js"></script>
+
+<section id="guilda-card" style="background:rgba(12,18,32,.92);border:1.5px solid #00f0ff;border-radius:16px;padding:16px;margin:18px 0;box-shadow:0 0 18px #00f0ff22;color:#f1f5f9;clear:both;position:relative;z-index:10">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+    <strong style="color:#00f0ff;font-size:.98rem">⚔️ Status de Guilda &amp; Missões Diárias</strong>
+    <span id="g-rank" style="background:#a855f733;border:1px solid #a855f7;color:#e9d5ff;padding:4px 12px;border-radius:99px;font-size:.75rem;font-weight:800">RANK E • LV 1</span>
+  </div>
+  <div style="background:#060913;border-radius:99px;height:12px;overflow:hidden;border:1px solid #00f0ff55;margin-bottom:5px">
+    <div id="g-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#a855f7);transition:width .3s"></div>
+  </div>
+  <div id="g-xp-txt" style="font-size:.72rem;color:#94a3b8;margin-bottom:10px;text-align:right">0 / 100 XP</div>
+  <div id="g-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <input id="g-in" placeholder="Nova missão personalizada..." style="flex:1;background:#060913;border:1px solid #00f0ff66;color:#fff;padding:8px 10px;border-radius:8px;font-size:.8rem">
+    <button onclick="addM()" style="padding:8px 12px;border-radius:8px;border:1px solid #00f0ff;background:#00f0ff22;color:#00f0ff;font-weight:700;cursor:pointer">+ Add</button>
+  </div>
+  <button onclick="resetM()" style="width:100%;padding:8px;border-radius:8px;border:1px solid #a855f7;background:#a855f722;color:#e9d5ff;font-size:.76rem;font-weight:700;cursor:pointer">🔄 Resetar Missões Diárias</button>
+</section>
+<script>
+let st = JSON.parse(localStorage.getItem("rymuro_central_guilda") || "null") || {
+  xp: 0, lv: 1,
+  ms: [
+    {t:"Manter Servidor Claude & Ponte Multi-IA 100%", xp:30, ok:false},
+    {t:"Evoluir projetos no Termux sem estresse", xp:30, ok:false},
+    {t:"Assistir episódio de anime / ler mangá", xp:20, ok:false},
+    {t:"Beber água e descansar a mente", xp:20, ok:false}
+  ]
+};
+const ranks = ["E","D","C","B","A","S"];
+function saveG(){ localStorage.setItem("rymuro_central_guilda", JSON.stringify(st)); renderG(); }
+function renderG(){
+  while(st.xp >= st.lv * 100){ st.xp -= st.lv * 100; st.lv++; }
+  const rk = ranks[Math.min(Math.floor((st.lv - 1) / 2), ranks.length - 1)];
+  document.getElementById("g-rank").textContent = "RANK " + rk + " • LV " + st.lv;
+  document.getElementById("g-bar").style.width = Math.min(100, (st.xp / (st.lv * 100)) * 100) + "%";
+  document.getElementById("g-xp-txt").textContent = st.xp + " / " + (st.lv * 100) + " XP";
+  const box = document.getElementById("g-list"); box.innerHTML = "";
+  st.ms.forEach((m, i) => {
+    const d = document.createElement("div");
+    d.style = "display:flex;justify-content:space-between;align-items:center;background:#060913aa;padding:7px 10px;border-radius:8px;border:1px solid " + (m.ok ? "#00ff8866" : "#ffffff18") + ";font-size:.8rem;cursor:pointer";
+    d.innerHTML = "<span style=\"" + (m.ok ? "text-decoration:line-through;color:#00ff88" : "") + "\">" + (m.ok ? "✅ " : "⬜ ") + m.t + " (+" + m.xp + " XP)</span><b onclick=\"event.stopPropagation();delM(" + i + ")\" style=\"color:#f87171;padding:0 6px\">×</b>";
+    d.onclick = () => { if(!m.ok){ m.ok = true; st.xp += m.xp; saveG(); } };
+    box.appendChild(d);
+  });
+}
+function addM(){ const v = document.getElementById("g-in").value.trim(); if(v){ st.ms.push({t:v, xp:25, ok:false}); document.getElementById("g-in").value = ""; saveG(); } }
+function delM(i){ st.ms.splice(i, 1); saveG(); }
+function resetM(){ st.ms.forEach(m => m.ok = false); saveG(); }
+renderG();
+</script>
 </body>
 </html>
