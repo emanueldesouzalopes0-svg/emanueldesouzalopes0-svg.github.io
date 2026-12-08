@@ -20,8 +20,8 @@ payload=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":2048,"syst
 req=urllib.request.Request("http://localhost:8080/v1/messages",data=payload,headers={"Content-Type":"application/json"})
 res=json.loads(urllib.request.urlopen(req,timeout=45).read().decode())
 txt=res["content"][0]["text"]
-m=re.search(r"```(?:bash|sh)?\n([\s\(\S\)]*?)```",txt)
-cmd=m.group(1).strip() if m else "echo \"⚠️ Sem bloco bash:\n"+txt[:200]+"\""
+m=re.search(r"```(?:bash|sh)?\n([\s\(\S\)]*?)```|<parameter=command>([\s\S]*?)</parameter>",txt)
+cmd=(m.group(1) or m.group(2)).strip() if m else "echo \"⚠️ Sem bloco bash:\n"+txt[:200]+"\""
 print(f"🤖 Executando correcao:\n{cmd}\n")
 r=subprocess.run(["bash","-c",cmd],capture_output=True,text=True)
 print(r.stdout+r.stderr)
