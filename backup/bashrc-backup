@@ -1,0 +1,8 @@
+# ~/.bashrc Blindado Rymuro
+export PATH="$HOME/.local/bin:$PATH"
+export PS1="\[\e[1;31m\]\w \$\[\e[0m\] "
+alias cls="clear"
+alias bkp="salvar-backup"
+alias fix="auto-fix"
+auto-fix() { /data/data/com.termux/files/usr/bin/auto-fix "$*"; }
+if ! pgrep -f "groq-ponte/ponte.js" >/dev/null 2>&1; then nohup node "$HOME/groq-ponte/ponte.js" >/dev/null 2>&1 & fi
