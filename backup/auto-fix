@@ -30,7 +30,7 @@ subprocess.run(["salvar-backup"])
 print("\n📊 === RESUMO COMPLETO MULTI-AGENTE ===")
 def ask_ag(ag,q):
  try:
-  pl=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":220,"system":f"Voce e o agente {ag}. PROIBIDO usar <tool_call> ou ferramentas. Escreva APENAS 1 frase curta e direta em portugues explicando o resultado.","messages":[{"role":"user","content":q}]}).encode()
+  pl=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":220,"system":f"Voce e o agente {ag}. PROIBIDO usar <tool_call> ou ferramentas. Escreva 2 frases detalhadas em portugues (sem dizer apenas Ok) explicando exatamente o que foi feito, como melhorou e o status atual.","messages":[{"role":"user","content":q}]}).encode()
   rq=urllib.request.Request("http://localhost:8080/v1/messages",data=pl,headers={"Content-Type":"application/json"})
   return json.loads(urllib.request.urlopen(rq,timeout=15).read().decode())["content"][0]["text"].split("<tool_call>")[0].strip() or "Concluido e verificado com sucesso!"
  except Exception as e: return f"Ativo ({e})"
