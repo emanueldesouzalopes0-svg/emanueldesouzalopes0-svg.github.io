@@ -27,3 +27,15 @@ r=subprocess.run(["bash","-c",cmd],capture_output=True,text=True)
 print(r.stdout+r.stderr)
 open(h+"/claude-sistema/auto-fix-log.md","a").write(f"- {datetime.datetime.now()}: {task} -> Exit {r.returncode}\n{r.stdout.strip()}\n")
 subprocess.run(["salvar-backup"])
+print("\n📊 === RESUMO COMPLETO MULTI-AGENTE ===")
+def ask_ag(ag,q):
+ try:
+  pl=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":220,"system":f"Voce e o agente {ag}. Responda em 1 linha curta e direta em portugues.","messages":[{"role":"user","content":q}]}).encode()
+  rq=urllib.request.Request("http://localhost:8080/v1/messages",data=pl,headers={"Content-Type":"application/json"})
+  return json.loads(urllib.request.urlopen(rq,timeout=15).read().decode())["content"][0]["text"].strip()
+ except Exception as e: return f"Ativo ({e})"
+print("🛠️ [Agente auto-healer]:",ask_ag("auto-healer",f"Resuma o que corrigiu e como melhorou: {task} | Saida: {r.stdout[:300]} {r.stderr[:200]}"))
+print("🐙 [Agente github-auditor]:",ask_ag("github-auditor",f"Confirme situacao do Git e backup apos: {task}"))
+print("⚔️ [Agente quest-master]:",ask_ag("quest-master",f"Calcule o XP ganho por concluir a tarefa: {task}"))
+print("=======================================\n")
+
