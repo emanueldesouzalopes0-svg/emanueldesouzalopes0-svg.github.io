@@ -1,1 +1,315 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel APIs • Central Rymuro</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}body{background:radial-gradient(circle at top,#0a1124 0%,#050811 100%);color:#f1f5f9;min-height:100vh;padding:18px 14px 32px;display:flex;justify-content:center}.wrap{width:100%;max-width:540px;display:flex;flex-direction:column;gap:14px}.top{align-self:center;background:#00ff881a;border:1.5px solid #00ff88;color:#00ff88;padding:6px 16px;border-radius:99px;font-size:.75rem;font-weight:800;letter-spacing:.7px;box-shadow:0 0 14px #00ff8833}.box{background:#0a101ee8;border:1.5px solid #00f0ff;border-radius:18px;padding:20px 18px;box-shadow:0 0 22px #00f0ff22}.purp{border-color:#a855f7;box-shadow:0 0 20px #a855f722}.hdg{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap}.hdg h2{color:#00f0ff;font-size:1.1rem}.bdg^{ background:#a855f733;border:1px solid #a855f7;color:#e9d5ff;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:800}label{font-size:.78rem;color:#94a3b8;font-weight:700;display:block;margin:12px 0 5px}input,select{width:100%;background:#050811;border:1.5px solid #00f0ff55;color:#fff;padding:11px 12px;border-radius:12px;font-size:.86rem;outline:none;transition:.2s}input:focus,select:focus{border-color:#00f0ff;box-shadow:0 0 12px #00f0ff33}.btn{width:100%;margin-top:16px;padding:12px;border-radius:12px;border:1.5px solid #00ff88;background:linear-gradient(90deg,#00f0ff22,#00ff8828);color:#00ff88;font-weight:800;font-size:.88rem;cursor:pointer;box-shadow:0 0 14px #00ff8822}#msg{margin-top:12px;font-size:.82rem;color:#00ff88;text-align:center;font-weight:700}.his0{display:flex;flex-direction:column;gap:7px;margin-top:8px}.item{display:flex;justify-content:space-between;align-items:center;background:#050811cc;border:1px solid #ffffff18;padding:8px 12px;border-radius:10px;font-size:.8rem}.tag{color:#00f0ff;font-weight:800;text-transform:uppercase}.back{display:block;text-align:center;padding:11px;border-radius:99px;border:1.5px solid #a855f7;background:#a855f71a;color:#e9d5ff;text-decoration:none;font-size:.82rem;font-weight:800}</style></head><body><div class="wrap"><div class="top">PONTE MULTI-IA • PORTA 8080</div><div class="box"><div class="hdg"><h2>⚡ Gerenciador de APIs</h2><span class="bdg^">AUTO-RODíZIO</span></div><label>Provedor de IA</label><select id="pv"><option value="groq">Groq Cloud (gsk_...)</option><option value="openrouter">OpenRouter Free (sk-or-v1-...)</option><option value="mistral">Mistral / Codestral</option><option value="github">GitHub Models (github_pat_...)</option></select><label>Chave API (API Key)</label><input id="ky" type="password" placeholder="Cole sua chave secreta aqui..."><button class="btn" onclick="addK()">😀 Salvar & Ativar na Ponte 8080</button><div id="msg"></div></div><div class="box purp"><div class="hdg"><h2 style="color:#e9d5ff;font-size:.98rem">🔑 Chaves Adicionadas Recentemente</h2></div><div class="his0" id="hs"></div></div><a class="back" href="index.html">← Voltar para Central Rymuro</a></div><script>let ls=JSON.parse(localStorage.getItem("rymuro_apis_log")||"[]");function rH(){hs_.innerHTML=ls.length?ls.map(x=>"<div class=item><span class=tag>"+x.p+"</span><span style=color:#94a3b8>"+x.k+"</span><span style=color:#00ff88>● ATIVA</span></div>").join(""):"<div style=font-size:.78rem;color:#64748b;text-align:center>Nenhuma chave nova adicionada pelo painel ainda.</div>"}const hs_=document.getElementById("hs");async function addK(){const k=ky.value.trim();if(!k)return;msg.style.color="#00f0ff";msg.textContent="⏰ Sincronizando com a Ponte 8080<...";try{const r=await fetch("http://localhost:8080/add-key",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:pv.value,key:k})});const j=await r.json();if(j.ok){msg.style.color="#00ff88";msg.textContent="✅ Chave salva e ativada no rodízio!";ks.unshift({p:pv.value,k:k.slice(0,8)+"••••"+k.slice(-4)});localStorage.setItem("rymuro_apis_log",JSON.stringify(ks.slice(0,8)));rH();ky.value=""}else{msg.style.color="#f87171";msg.textContent="⚠️ "+J.msg}}catch(e){msg.style.color="#f87171";msg.textContent="❠ Ponte 8080 offline no momento."}}const ks=ls;rH()</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="refresh" content="0; url=https://docs.github.com/pages" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link type="text/css" href="/css/pages.css" media="all" rel="stylesheet">
+
+    <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>GitHub Pages | Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live.</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="GitHub Pages" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<meta property="og:description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<link rel="canonical" href="https://pages.github.com/" />
+<meta property="og:url" content="https://pages.github.com/" />
+<meta property="og:site_name" content="GitHub Pages" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="GitHub Pages" />
+<meta name="twitter:site" content="@github" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","description":"Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live.","headline":"GitHub Pages","name":"GitHub Pages","url":"https://pages.github.com/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  </head>
+
+  <body class="home ">
+
+
+<section id="hero-spot" class="hero-spot">
+    <a href="/"><img src="/images/logo.svg" alt="GitHub Pages" class="logo" /></a>
+
+    <h1>Websites for you and your projects.</h1>
+    <h2>Hosted directly from your <a href="https://github.com">GitHub repository</a>. Just edit, push, and your changes are live.</h2>
+
+    <a href="https://help.github.com/pages/" class="help-link">Pages Help</a>
+
+    <div id="slideshow">
+      <img src="/images/slideshow/bootstrap.png" alt="Bootstrap" class="slide active" width="893" />
+    </div>
+</section>
+
+<section id="tutorial" class="tutorial">
+  <h1>Ready to get started? Build your own site from scratch or generate one for your project.</h1>
+  <h2>You get one site per GitHub account and organization, <br />and unlimited project sites. Let‘s get started.</h2>
+
+  <ul class="tabs">
+    <li><a href="#user-site" class="selected">User or organization site</a></li>
+    <li><a href="#project-site">Project site</a></li>
+  </ul>
+
+  <!-- ### Start of tutorials -->
+  <ul id="user-site" class="tutorial-list wrapper active">
+    <li id="create-repo-step" class="image-right">
+      <h4>Create a repository</h4>
+      <p>Head over to <a href="https://github.com">GitHub</a> and <a data-proofer-ignore="true" href="https://github.com/new">create a new public repository</a> named <em>username</em>.github.io, where <em>username</em> is your username (or organization name) on GitHub.</p>
+
+      <p class="details">If the first part of the repository doesn’t exactly match your username, it won’t work, so make sure to get it right.</p>
+    </li>
+
+    <li class="question">
+      <h4>What git client are you using?</h4>
+      <ul class="tabs">
+        <li><a id="option-terminal" href="#terminal-step-1" class="selected">A terminal</a></li>
+        <li><a id="option-desktop" href="#setup-in-desktop">GitHub Desktop</a></li>
+        <li><a id="option-newuser" href="#new-user-step-1">I don't know</a></li>
+      </ul>
+    </li>
+
+    <li id="new-user-step-1" class="option-newuser">
+      <h4>Download GitHub Desktop</h4>
+      <p>GitHub Desktop is a great way to use Git and GitHub on macOS and Windows.</p>
+
+      <a class="desktop-download" href="https://desktop.github.com"><span class="icon"></span>Download GitHub Desktop</a>
+
+      <img src="images/dashboard@2x.png" width="1054" alt="GitHub Desktop screenshot" class="full-size" />
+    </li>
+
+    <li id="terminal-step-1" class="option-terminal">
+      <h4>Clone the repository</h4>
+      <p>Go to the folder where you want to store your project, and clone the new repository:</p>
+
+      <div class="terminal">
+        <div class="header"></div>
+        <div class="shell">
+          <p><span class="path">~</span><span class="prompt">$</span>git clone https://github.com/<em>username</em>/<em>username</em>.github.io</p>
+        </div>
+      </div>
+    </li>
+
+    <li id="setup-in-desktop" class="option-desktop image-right">
+      <h4>Clone the repository</h4>
+      <p>Click the "Set up in Desktop" button. When the GitHub desktop app opens, save the project.</p>
+
+      <p class="details">If the app doesn't open, launch it and clone the repository from the app.</p>
+    </li>
+
+    <li id="setup-in-desktop" class="option-newuser image-right">
+      <h4>Clone the repository</h4>
+      <p>After finishing the installation, head back to GitHub.com and refresh the page. Click the "Set up in Desktop" button. When the GitHub desktop app opens, save the project.</p>
+
+      <p class="details">If the app doesn't open, launch it and clone the repository from the app.</p>
+    </li>
+
+    <li class="option-terminal">
+      <h4>Hello World</h4>
+      <p>Enter the project folder and add an index.html file:</p>
+
+      <div class="terminal">
+        <div class="header"></div>
+        <div class="shell">
+          <p><span class="path">~</span><span class="prompt">$</span>cd <em>username</em>.github.io</p>
+          <p><span class="path">~</span><span class="prompt">$</span>echo "Hello World" > index.html</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="option-desktop option-newuser">
+      <h4>Create an index file</h4>
+      <p>Grab your favorite text editor and add an index.html file to your project:</p>
+
+      <div class="terminal">
+        <div class="header">index.html</div>
+        <code class="shell">
+          <pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+&lt;h1&gt;Hello World&lt;/h1&gt;
+&lt;p&gt;I'm hosted with GitHub Pages.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </code>
+    </li>
+
+    <li class="option-terminal">
+      <h4>Push it</h4>
+      <p>Add, commit, and push your changes:</p>
+
+      <div class="terminal">
+        <div class="header"></div>
+        <div class="shell">
+          <p><span class="path">~</span><span class="prompt">$</span>git add --all</p>
+          <p><span class="path">~</span><span class="prompt">$</span>git commit -m "Initial commit"</p>
+          <p><span class="path">~</span><span class="prompt">$</span>git push -u origin main</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="option-desktop option-newuser">
+      <h4>Commit &amp; publish</h4>
+
+      <p>Enter the repository, commit your changes, and press the publish button.</p>
+
+      <img src="images/desktop-demo@2x.gif" width="841" alt="Demonstration of steps required to create the initial commit and publish the repository in GitHub Desktop" class="macos-drop-shadow" />
+    </li>
+
+    <li class="option-all">
+      <h4>…and you're done!</h4>
+      <p>Fire up a browser and go to <strong>https://<em>username</em>.github.io</strong>.</p>
+      <div class="hero-octicon">
+        <span class="mega-octicon octicon-check"></span>
+      </div>
+    </li>
+  </ul>
+  <!-- End of user site tutorial -->
+
+  <!-- Project Site tutorial -->
+  <ul id="project-site" class="tutorial-list wrapper">
+    <li class="question">
+      <h4>Use a theme, or start from scratch?</h4>
+      <p>You have the option to start with one of the pre-built themes,
+        <br>or to create a site from scratch.
+      <ul class="tabs">
+        <li><a id="option-generate" href="#generate-step-1" class="selected">Choose a theme</a></li>
+        <li><a id="option-vanilla" href="#vanilla-step-1">Start from scratch</a></li>
+      </ul>
+    </li>
+
+    <li id="generate-step-1" class="option-generate">
+      <h4>Repository Settings</h4>
+      <p>Head over to <a href="https://github.com/">GitHub.com</a> and create a new repository, or go to an existing one.
+        <br><strong>Click on the Settings tab</strong>.</p>
+
+      <img src="images/repo-settings@2x.png" width="720" alt="Settings for a repository" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Theme chooser</h4>
+      <p>Scroll down to the <strong>GitHub Pages</strong> section. Press <strong>Choose a theme</strong>.</p>
+      <img src="images/launch-theme-chooser@2x.png" width="720" alt="Automatic Generator button on GitHub.com, Settings" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Pick a theme</h4>
+      <p>Choose one of the themes from the carousel at the top.
+      <br>When you're done, click <strong>Select theme</strong> on the right.</p>
+
+      <img src="images/theme-chooser@2x.png" class="full-size" width="720" alt="Choose layout" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Edit content</h4>
+      <p>Use the editor to add content to your site.</p>
+      <img class="full-size" src="images/code-editor@2x.png" width="720" alt="Add content to your GitHub Pages site" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Commit</h4>
+      <p>Enter a commit comment and click on <strong>Commit changes</strong> below the editor.</p>
+      <img class="full-size" src="images/commit-edits@2x.png" width="720" alt="Commit Markdown content to your repository" />
+    </li>
+
+    <!-- Start of vanilla sub tutorial -->
+    <li id="vanilla-step-1" class="option-vanilla">
+      <h4>Create an index file</h4>
+      <p>Head over to <a href="https://github.com/">GitHub.com</a> and <a data-proofer-ignore="true" href="https://github.com/new">create a new repository</a>, or go to an existing one.
+      <br />Click on the <strong>Create new file</strong> button.</p>
+
+      <img src="images/new-create-file@2x.png" width="720" alt="Create a file in your repository" />
+    </li>
+
+    <li class="option-vanilla">
+      <h4>Hello World</h4>
+      <p>Name the file <code>index.html</code> and type some HTML content into the editor.</p>
+
+      <img src="images/new-index-html@2x.png" width="720" alt="Hello World on GitHub.com" />
+    </li>
+
+    <li class="option-vanilla">
+      <h4>Commit the file</h4>
+      <p>Scroll to the bottom of the page, write a commit message, and commit the new file.</p>
+
+      <img src="images/new-commit-file@2x.png" width="720" alt="Commit the file" />
+    </li>
+
+    <li class="option-vanilla">
+      <h4>Repository Settings</h4>
+      <p><strong>Click on the Settings tab</strong> and scroll down to the GitHub Pages section.
+      <br />Then select the <strong>main branch</strong> source and click on the <strong>Save</strong> button.</p>
+
+      <img src="images/source-setting@2x.png" width="720" alt="GitHub Pages Source Setting" />
+    </li>
+
+    <li class="option-all">
+      <h4>…and you're done!</h4>
+      <p>Fire up a browser and go to <strong>http://<em>username</em>.github.io/<em>repository</em></strong>.</p>
+      <div class="hero-octicon">
+        <span class="mega-octicon octicon-check"></span>
+      </div>
+    </li>
+  </ul>
+
+</section>
+<!-- End of tutorial section -->
+
+<section id="next-steps">
+  <h1>Now that you’re up and running, here are a few things you should know.</h1>
+
+  <ul class="next-steps wrapper">
+    <li class="jekyll">
+      <a class="hero-octicon" href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll">
+        <span class="mega-octicon octicon-pencil"></span>
+      </a>
+      <h4><a href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll">Blogging with Jekyll</a></h4>
+      <p>Using <a href="https://jekyllrb.com">Jekyll</a>, you can blog using beautiful Markdown syntax, and without having to deal with any databases. <a href="https://jekyllrb.com/docs/">Learn how to set up Jekyll</a>.</p>
+    </li>
+    <li class="custom-urls">
+      <a class="hero-octicon" href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site">
+        <span class="mega-octicon octicon-link"></span>
+      </a>
+      <h4><a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site">Custom URLs</a></h4>
+      <p>Want to use your own custom domain for a GitHub Pages site? Just create a file named CNAME  and include your URL. <a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site">Read more</a>.</p>
+    </li>
+    <li class="guides">
+      <a class="hero-octicon" href="https://docs.github.com/pages">
+        <span class="mega-octicon octicon-book"></span>
+      </a>
+      <h4><a href="https://docs.github.com/pages">Guides</a></h4>
+      <p>Learn how to create custom 404 pages, use submodules, and <a href="https://docs.github.com/pages">learn more about GitHub Pages</a>.</p>
+    </li>
+  </ul>
+</section>
+
+<script src="/js/jquery.js"></script>
+<script>window.slides = {"bootstrap":"Bootstrap","yeoman":"Yeoman","facebookdesign":"Facebook Design","foundation":"Foundation","ghtraining":"GitHub Training","adobeos":"Adobe Open Source","jekyllrb":"Jekyll","electron":"Electron","semanticui":"Semantic UI","microsoft":"Microsoft on GitHub"}</script>
+<script src="/js/application.js"></script>
+
+
+<footer class="page-footer">
+  <ul class="site-footer-links right">
+    <li><a href="https://www.githubstatus.com/">Status</a></li>
+    <li><a href="https://docs.github.com/rest">API</a></li>
+    <li><a href="https://training.github.com">Training</a></li>
+    <li><a href="https://shop.github.com">Shop</a></li>
+    <li><a href="https://github.blog">Blog</a></li>
+    <li><a href="https://github.com/about">About</a></li>
+  </ul>
+
+  <a href="/">
+    <span class="mega-octicon octicon-mark-github"></span>
+  </a>
+
+  <ul class="site-footer-links">
+    <li>&copy; 2025 <span>GitHub</span>, Inc.</li>
+    <li><a href="https://docs.github.com/en/github/site-policy/github-terms-of-service">Terms</a></li>
+    <li><a href="https://docs.github.com/en/github/site-policy/github-privacy-statement">Privacy</a></li>
+    <li><a href="https://github.com/security">Security</a></li>
+    <li><a href="https://support.github.com">Contact</a></li>
+  </ul>
+</footer>
+
+</body>
+</html>
