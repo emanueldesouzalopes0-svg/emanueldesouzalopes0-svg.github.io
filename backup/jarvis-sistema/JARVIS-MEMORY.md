@@ -81,3 +81,18 @@
 
 - [FERRAMENTA CIRURGICA]: Use `jarvis-patch <arquivo> <buscar> <substituir>` para editar trechos letra por letra com diff unificado, validacao AST/Node/JSON/HTML e rollback automatico.
 - [09/12 10:19] Chat: /health
+- [09/12 10:24] # MEMORIA PERSISTENTE DO JARVIS\n\n## 1. Identidade & Diretrizes\n- Assistente: JARVIS (IA independente do Rymuro).\n- Diretorio Exclusivo: ~/jarvis-sistema/\n- Diretorio de Agentes do Jarvis: ~/jarvis-sistema/agents/\n\n## 2. Mapa do Ecossistema\n- Site Principal: ~/claude-sistema/central-rymuro/index.html\n- Painel APIs: ~/claude-sistema/central-rymuro/apis.html\n- Ponte Multi-IA (Porta 8080): ~/groq-ponte/ponte.js e ~/groq-ponte/chaves.json\n- Cirurgiao de Codigo: /data/data/com.termux/files/usr/bin/auto-fix\n- Backup Duplo: /data/data/com.termux/files/usr/bin/salvar-backup\n\n## 3. Historico & Aprendizados\n- [ATIVO] Pucleo Jarvis e pasta dedicada ~/jarvis-sistema/agents/ inicializados.\n- [08/12 21:35] Jarvis listou 7 repos Git locais e atualizou memória com controle total dos comandos. 🧠✅\n- [08/12 21:38] Executou: corrija erros de sincronizacao das apis e da porta das apis\n- [08/12 21:43] Executou: corrija o label mal fechado e salve provider/key no localSto\n- [08/12 22:03] Tag <laben> corrigida para <label> em ~/claude-sistema/central-rymuro/apis.html.\n- Validação rápida do HTML concluída sem erros adicionais.\n- Missão atual: testar as APIs nas portas 8080 e 8081, verificar arquivos críticos e executar jarvis‑sync.\n\n[REGRA DE INFRA]: Para checar as portas 8080 e 8081, sempre usar GET /health. Para sincronizar repositorios no GitHub, sempre executar os comandos de sistema `jarvis-sync` (repo ~/jarvis-repo) e `salvar-backup` (repo ~/backup-termux), nunca `git add` direto em ~/jarvis-sistema ou ~/groq-ponte.
+- [09/12 10:26] Audita o sistema, executa jarvis-brain build e sincroniza com jarvis-sync, registrando tudo em log.
+- [09/12 10:57] verifique a sintaxe de ponte.js, ponte-jarvis.js, jarvis e jarvis-exec
+- [09/12 10:58] verifique a sintaxe de ponte.js, ponte-jarvis.js, jarvis e jarvis-exec
+- [09/12 11:08] verifique a sintaxe de ponte.js, ponte-jarvis.js, jarvis e jarvis-exec
+- [09/12 11:14] corrija erros de sintase dos codigos
+- [09/12 11:18] verifique a sintaxe de todos os scripts python e js em ~/gro -> Todos os scripts Python e JavaScript nos diretórios ~/groq-ponte, ~/jarvis-sistema e ~/.lo
+- [09/12 11:31] audite todos os arquivos do REPO_MAP, valide a sintaxe de py -> Auditoria concluída com sucesso. 
+- Python syntax: ~/jarvis-sistema/.last_exec.py e ~/jarv
+- [09/12 11:32] audite todos os arquivos do REPO_MAP, valide a sintaxe de py -> Auditoria concluída com sucesso. Todos os arquivos listados em REPO_MAP passaram nas valid
+- [09/12 11:37] audite ~/claude-sistema/central-rymuro/index.html e ~/claude -> Auditoria concluída. O arquivo ~/claude-sistema/central-rymuro/apis.html teve o seletor CS
+- [09/12 11:39] clone https://github.com em ~/site-hub (ou atualize com git  -> Clone falhou (EXIT=128): repositório https://github.com/placeholder/repo.git não encontrad
+- [09/12 11:43] audite o HTML, CSS e JavaScript embutido de ~/claude-sistema -> Validação completa: index.html e apis.html foram copiados para ~/site-hub, HTML analisado 
+- [09/12 11:59] 1) blinde o grep em ~/.local/bin/jarvis-exec para truncar li -> Tarefa concluída com sucesso:
+- Linhas >220 caracteres em ~/.local/bin/jarvis-exec foram t
