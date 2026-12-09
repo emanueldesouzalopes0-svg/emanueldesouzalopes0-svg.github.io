@@ -1,154 +1,144 @@
-const http = require("http"), https = require("https"), fs = require("fs"), path = require("path");
-const CF = path.join(process.env.HOME, ".config", "jarvis-vault", "keys.json");
-const lk = () => {
-  try {
-    const d = JSON.parse(fs.readFileSync(CF, "utf8"));
-    return {
-      groq: Array.isArray(d.groq) ? d.groq : [],
-      mistral: Array.isArray(d.mistral) ? d.mistral : []
-    };
-  } catch {
-    return { groq: [], mistral: [] };
-  }
-};
-const sk = d => fs.writeFileSync(CF, JSON.stringify(d, null, 2));
-let idxG = 0, idxM = 0;
-const GUILD = ["Planner(20B)", "Scribe(20B)", "Coder(Devstral/120B)", "Critic(20B)", "Chronicler(20B)", "Scout(20B)"];
+const http = require("http");
+const https = require("https");
 
-function reqProvider(host, apiPath, k, m, ms, sys, mt, jm) {
-  return new Promise((res, rej) => {
-    const a = [];
-    let st = sys ? String(sys) : "";
-    if (jm && !/json/i.test(st)) st += "\nResponda em JSON valido.";
-    if (st) a.push({ role: "system", content: st });
-    for (const x of ms || []) {
-      let t = Array.isArray(x.content) ? x.content.map(i => i.text || "").join("\n") : String(x.content || "");
-      if (jm && !/json/i.test(t)) t += "\n(Saida: JSON)";
-      a.push({ role: x.role === "assistant" ? "assistant" : "user", content: t });
+const GROQ_KEYS = ["CHAVE_OCULTA", "CHAVE_OCULTA", "CHAVE_OCULTA", "CHAVE_OCULTA", "CHAVE_OCULTA", "CHAVE_OCULTA"];
+const COOLDOWN = new Map();
+let keyIdx = 0;
+
+function nextGroqKey() {
+  const now = Date.now();
+  for (let i = 0; i < GROQ_KEYS.length; i++) {
+    const k = GROQ_KEYS[(keyIdx + i) % GROQ_KEYS.length];
+    if ((COOLDOWN.get(k) || 0) <= now) {
+      keyIdx = (keyIdx + i + 1) % GROQ_KEYS.length;
+      return k;
     }
-    const p = { model: m, messages: a, max_tokens: mt || 2048, temperature: jm ? 0.1 : 0.35 };
-    if (jm) p.response_format = { type: "json_object" };
-    const b = JSON.stringify(p);
-    const r = https.request({
-      hostname: host,
-      path: apiPath,
+  }
+  return GROQ_KEYS[0] || "";
+}
+
+function sendJson(res, code, obj) {
+  res.writeHead(code, {
+    "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Jarvis-Apex/20.0", "Accept": "application/json", "User-Agent": "Jarvis-Apex/20.0",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "*",
+    "Access-Control-Allow-Private-Network": "true"
+  });
+  res.end(JSON.stringify(obj));
+}
+
+function callGroq(bodyObj, attempt = 0) {
+  return new Promise((resolve, reject) => {
+    const apiKey = nextGroqKey();
+    if (!apiKey) return reject(new Error("Nenhuma chave GROQ configurada"));
+
+    const msgs = [];
+    if (bodyObj.system) {
+      const sysTxt = Array.isArray(bodyObj.system)
+        ? bodyObj.system.map(s => s.text || "").join("\n")
+        : String(bodyObj.system);
+      if (sysTxt.trim()) msgs.push({ role: "system", content: sysTxt });
+    }
+    for (const m of (bodyObj.messages || [])) {
+      const content = Array.isArray(m.content)
+        ? m.content.map(c => c.text || JSON.stringify(c)).join("\n")
+        : String(m.content || "");
+      msgs.push({ role: m.role === "assistant" ? "assistant" : "user", content });
+    }
+
+    const reqModel = ((bodyObj.groq_model || bodyObj.model) && !String((bodyObj.groq_model || bodyObj.model)).startsWith("claude"))
+      ? (bodyObj.groq_model || bodyObj.model)
+      : "openai/gpt-oss-120b";
+
+    const payload = JSON.stringify({
+      model: reqModel,
+      messages: msgs,
+       max_tokens: Math.min(Number(bodyObj.max_tokens) || 1024, 4096),
+      temperature: typeof bodyObj.temperature === "number" ? bodyObj.temperature : 0.2
+    });
+
+    const req = https.request({
+      hostname: "api.groq.com",
+      path: "/openai/v1/chat/completions",
       method: "POST",
-      timeout: 30000,
       headers: {
-        "Authorization": "Bearer " + k,
-        "Content-Type": "application/json",
-        "Content-Length": Buffer.byteLength(b)
-      }
-    }, s => {
-      let w = "";
-      s.on("data", c => w += c);
-      s.on("end", () => {
-        if (s.statusCode !== 200) return rej(new Error("HTTP " + s.statusCode + ": " + w.slice(0, 180)));
-        try { res(JSON.parse(w).choices[0].message.content); } catch (e) { rej(e); }
+        "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Jarvis-Apex/20.0", "Accept": "application/json", "User-Agent": "Jarvis-Apex/20.0",
+        "Authorization": "Bearer " + apiKey,
+        "Content-Length": Buffer.byteLength(payload)
+      },
+      timeout: 18000
+    }, (res) => {
+      let raw = "";
+      res.on("data", chunk => raw += chunk);
+      res.on("end", () => {
+        if (res.statusCode === 429 || res.statusCode === 401) {
+          COOLDOWN.set(apiKey, Date.now() + 45000);
+          if (attempt < GROQ_KEYS.length) return resolve(callGroq(bodyObj, attempt + 1));
+        }
+        if (res.statusCode >= 400) {
+          return reject(new Error("Groq HTTP " + res.statusCode + ": " + raw.slice(0, 180)));
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          const text = parsed.choices?.[0]?.message?.content || "";
+          resolve({
+            id: "msg_" + Date.now(),
+            type: "message",
+            role: "assistant",
+            model: reqModel,
+            content: [{ type: "text", text }],
+            stop_reason: "end_turn",
+            usage: { input_tokens: 100, output_tokens: Math.ceil(text.length / 4) }
+          });
+        } catch (e) {
+          reject(e);
+        }
       });
     });
-    r.on("timeout", () => { r.destroy(); rej(new Error("Timeout")); });
-    r.on("error", rej);
-    r.write(b);
-    r.end();
+
+    req.on("timeout", () => { req.destroy(); reject(new Error("Groq timeout")); });
+    req.on("error", reject);
+    req.write(payload);
+    req.end();
   });
 }
 
-async function callPool(ms, sys, mt, jm, pref) {
-  const d = lk();
-  const isMistralPref = pref && /^(devstral|codestral|mistral)/i.test(pref);
-  let le = null;
-
-  if (isMistralPref && d.mistral.length) {
-    const mModels = [pref, "codestral-latest", "mistral-small-latest"];
-    for (const m of mModels) {
-      for (let i = 0; i < d.mistral.length; i++) {
-        const k = d.mistral[(idxM + i) % d.mistral.length];
-        try {
-          const t = await reqProvider("api.mistral.ai", "/v1/chat/completions", k, m, ms, sys, mt, jm);
-          idxM = (idxM + i + 1) % d.mistral.length;
-          return { text: t, model: "mistral/" + m };
-        } catch (e) { le = e; }
-      }
-    }
+const server = http.createServer(async (req, res) => {
+  const cleanPath = new URL(req.url || "/", "http://127.0.0.1:8080/status.1").pathname;
+  if (req.method === "OPTIONS") return sendJson(res, 204, {});
+  if (cleanPath === "/status" || cleanPath === "/health") {
+    return sendJson(res, 200, {
+      online: true,
+      porta: 8080,
+      chaves_groq: GROQ_KEYS.length,
+      mistral: "disabled",
+      ts: new Date().toISOString()
+    });
+  }
+  if (cleanPath.endsWith("/count_tokens")) return sendJson(res, 200, { input_tokens: 128 });
+  if (cleanPath.includes("/event_logging") || cleanPath.includes("/telemetry")) {
+    return sendJson(res, 200, { ok: true });
   }
 
-  if (d.groq.length) {
-    const gModels = (pref && !isMistralPref)
-      ? [pref, "qwen/qwen3-32b", "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
-      : ["qwen/qwen3-32b", "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
-    for (const m of gModels) {
-      for (let i = 0; i < d.groq.length; i++) {
-        const k = d.groq[(idxG + i) % d.groq.length];
-        try {
-          const t = await reqProvider("api.groq.com", "/openai/v1/chat/completions", k, m, ms, sys, mt, jm);
-          idxG = (idxG + i + 1) % d.groq.length;
-          return { text: t, model: m };
-        } catch (e) { le = e; }
+  if (cleanPath === "/v1/messages" && req.method === "POST") {
+    let body = "";
+    req.on("data", c => body += c);
+    req.on("end", async () => {
+      try {
+        const data = JSON.parse(body || "{}");
+        const out = await callGroq(data);
+        sendJson(res, 200, out);
+      } catch (err) {
+        sendJson(res, 502, { type: "error", error: { type: "api_error", message: String(err.message || err) } });
       }
-    }
+    });
+    return;
   }
+  sendJson(res, 404, { error: "Rota nao encontrada: " + cleanPath });
+});
 
-  if (d.mistral.length) {
-    for (const m of ["codestral-latest", "mistral-small-latest"]) {
-      for (let i = 0; i < d.mistral.length; i++) {
-        const k = d.mistral[(idxM + i) % d.mistral.length];
-        try {
-          const t = await reqProvider("api.mistral.ai", "/v1/chat/completions", k, m, ms, sys, mt, jm);
-          idxM = (idxM + i + 1) % d.mistral.length;
-          return { text: t, model: "mistral/" + m };
-        } catch (e) { le = e; }
-      }
-    }
-  }
-
-  throw le || new Error("Falha em todas as chaves Groq e Mistral");
-}
-
-http.createServer(async (q, s) => {
-  s.setHeader("Access-Control-Allow-Origin", "*");
-  s.setHeader("Access-Control-Allow-Headers", "*");
-  s.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-  if (q.method === "OPTIONS") { s.writeHead(200); return s.end(); }
-  let b = "";
-  q.on("data", c => b += c);
-  q.on("end", async () => {
-    const sd = (c, o) => { s.writeHead(c, { "Content-Type": "application/json" }); s.end(JSON.stringify(o)); };
-    if (q.url === "/health" || q.url === "/status") {
-      const d = lk();
-      return sd(200, { ok: true, ponte: "HUB-8080", groq: d.groq.length, mistral: d.mistral.length, guilda: GUILD });
-    }
-    if (q.url === "/add-key" && q.method === "POST") {
-      try {
-        const j = JSON.parse(b || "{}"), k = (j.key || "").trim(), d = lk();
-        if (k.startsWith("gsk_") && !d.groq.includes(k)) d.groq.push(k);
-        else if (k && !d.mistral.includes(k)) d.mistral.push(k);
-        sk(d);
-        return sd(200, { ok: true, msg: "Salva!", groq: d.groq.length, mistral: d.mistral.length });
-      } catch (e) { return sd(400, { ok: false, msg: e.message }); }
-    }
-    if (q.url === "/v1/squad" && q.method === "POST") {
-      try {
-        const j = JSON.parse(b || "{}"), task = String(j.task || "");
-        const pl = await callPool([{ role: "user", content: "Plano tecnico curto (max 5 linhas) para: " + task }], "Voce e o Planner da Guilda.", 350, false, "openai/gpt-oss-20b");
-        const cd = await callPool([{ role: "user", content: "MISSAO: " + task + "\nPLANO: " + pl.text + "\nCONTEXTO: " + String(j.context || "").slice(0, 2200) }], "Voce e o Coder Puro. Entregue solucao cirurgica e direta.", 2200, false, "codestral-latest");
-        const cr = await callPool([{ role: "user", content: "Revise rapidamente se ha bugs ou falhas nesta solucao:\n" + cd.text.slice(0, 2200) }], "Voce e o Critic Auditor. Liste apenas correcoes necessarias ou diga APROVADO.", 350, false, "openai/gpt-oss-20b");
-        return sd(200, { ok: true, planner: pl.text, coder: cd.text, critic: cr.text });
-      } catch (e) { return sd(502, { error: e.message }); }
-    }
-    if (q.url === "/v1/messages" && q.method === "POST") {
-      try {
-        const j = JSON.parse(b || "{}");
-        let msgs = Array.isArray(j.messages) ? j.messages : [];
-        const rawLen = JSON.stringify(msgs).length;
-        if (rawLen > 5500 && !j.json_mode) {
-          const comp = await callPool([{ role: "user", content: "Comprima este contexto tecnico mantendo nomes de arquivos, erros e portas em ate 1500 caracteres:\n" + JSON.stringify(msgs).slice(0, 9000) }], "Voce e o Scribe Compressor.", 600, false, "openai/gpt-oss-20b");
-          msgs = [{ role: "user", content: "[CONTEXTO COMPRIMIDO PELO SCRIBE]:\n" + comp.text }];
-        }
-        const r = await callPool(msgs, j.system, j.max_tokens, Boolean(j.json_mode), j.groq_model);
-        return sd(200, { id: "msg_g", model: r.model, type: "message", role: "assistant", content: [{ type: "text", text: r.text }] });
-      } catch (e) { return sd(502, { error: "Falha: " + e.message }); }
-    }
-    sd(404, { error: "404" });
-  });
-}).listen(8080, "0.0.0.0", () => console.log("8080 MULTI-CLOUD (6 GROQ + 4 MISTRAL) OK"));
+process.on("uncaughtException", (e) => console.error("[GUARD]", e.message));
+server.listen(8080, "127.0.0.1", () => {
+  console.log("8080 GATEWAY CORPORATIVO GROQ (" + GROQ_KEYS.length + " CHAVES ATIVAS) OK");
+});

@@ -96,3 +96,10 @@
 - [09/12 11:43] audite o HTML, CSS e JavaScript embutido de ~/claude-sistema -> Validação completa: index.html e apis.html foram copiados para ~/site-hub, HTML analisado 
 - [09/12 11:59] 1) blinde o grep em ~/.local/bin/jarvis-exec para truncar li -> Tarefa concluída com sucesso:
 - Linhas >220 caracteres em ~/.local/bin/jarvis-exec foram t
+- [09/12 12:13] use criar_skill para criar a skill 'auto_health_fix' que ver -> Relatório técnico:
+- Verificação de portas: TCP 8080 e 8081 ativos (true) e endpoint /heal
+- [09/12 12:14] Site das Apis realmente tem conexao? se eu por uma api la va -> Relatório Técnico:
+- Verificação de conectividade das APIs executada via curl GET /health 
+- [09/12 12:18] 1) leia ~/jarvis-sistema/ponte-jarvis.js e garanta que exist -> Relatório Técnico: 1) Rota GET /status adicionada em ponte-jarvis.js, retornando JSON com 
+- [09/12 19:52] (3.39s) diga apenas: JARVIS VIVO E 100% OPERACIONAL -> JARVIS VIVO E 100% OPERACIONAL
+- [09/12 20:01] (5.77s) diga apenas: JARVIS VIVO COM GPT OSS 120B -> JARVIS VIVO COM GPT OSS 120B

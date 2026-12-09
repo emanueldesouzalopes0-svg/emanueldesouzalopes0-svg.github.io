@@ -37,6 +37,53 @@ function forwardToHub8080(payloadObj) {
 }
 
 const server = http.createServer(async (req, res) => {
+
+  const cleanPath = new URL(req.url || "/", "http://127.0.0.1").pathname;
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Private-Network": "true"});
+    return res.end();
+  }
+  if (cleanPath.endsWith("/count_tokens")) {
+    res.writeHead(200, {"Content-Type": "application/json"});
+    return res.end(JSON.stringify({input_tokens: 128}));
+  }
+  if (cleanPath.includes("/event_logging") || cleanPath.includes("/telemetry")) {
+    res.writeHead(200, {"Content-Type": "application/json"});
+    return res.end(JSON.stringify({ok: true}));
+  }
+  if (cleanPath === "/status" || cleanPath === "/health") {
+    res.writeHead(200, {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Private-Network": "true"});
+    return res.end(JSON.stringify({online: true, ok: true, ts: new Date().toISOString()}));
+  }
+  req.url = cleanPath;
+
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  if (req.method === "OPTIONS") { res.writeHead(200); return res.end(); }
+
+  // --- STATUS ROUTE ---
+  if (req.method === "GET" && req.url === "/status") {
+    res.setHeader("Access-Control-Allow-Private-Network", "true");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    const os = require("os");
+    const sqlite = require("sqlite3").verbose();
+    const db = new sqlite.Database(path.join(__dirname, "agents.db"));
+    const uptime = os.uptime();
+    db.get("SELECT COUNT(*) as cnt FROM agents", (err, row) => {
+      const agents = err ? 0 : row.cnt;
+      res.writeHead(200, {"Content-Type":"application/json","Access-Control-Allow-Origin":"*"});
+      res.end(JSON.stringify({uptime, ports:[8080,8081], agents, headers:{"Access-Control-Allow-Origin":"*"}}));
+    });
+    return;
+  }
+
+  let body = "";
+  req.on("data", c => body += c);
+  req.on("end", async () => {
+    // existing logic continues here
+  });
+});(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
@@ -69,3 +116,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(8081, "0.0.0.0", () => console.log("🌉 Ponte 8081 (JARVIS) -> Hub 8080 ONLINE!"));
+

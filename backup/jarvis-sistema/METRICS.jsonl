@@ -1,0 +1,2 @@
+{"ts": "09/12 19:52", "sec": 3.39, "steps": 1, "model": "qwen/qwen3.8-27b", "ok": true}
+{"ts": "09/12 20:01", "sec": 5.77, "steps": 1, "model": "openai/gpt-oss-120b", "ok": true}
