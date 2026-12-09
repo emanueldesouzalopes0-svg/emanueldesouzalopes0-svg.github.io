@@ -1,57 +1,58 @@
 #!/usr/bin/env python3
-import pathlib, json, subprocess, sys, http.client
+import subprocess, json, sys
+from pathlib import Path
+import urllib.request
 
-BASE_DIR = pathlib.Path.home() / "jarvis-sistema"
-AGENTS_DIR = BASE_DIR / "agents"
-MEM_FILE = BASE_DIR / "JARVIS-MEMORY.md"
-PONTE_JS = pathlib.Path.home() / "groq-ponte" / "ponte.js"
-PONTE_JARVIS_JS = BASE_DIR / "ponte-jarvis.js"
-
-def check_file(path: pathlib.Path, needle: str) -> bool:
+def check_health(port):
+    url = f'http://127.0.0.1:{port}/health'
     try:
-        return needle in path.read_text(encoding="utf8")
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            return resp.read().decode()
     except Exception as e:
-        print(f"Erro ao ler {path}: {e}", file=sys.stderr)
-        return False
+        return f'Error: {e}'
 
-def test_api(port: int, endpoint: str = "/") -> dict:
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-    try:
-        conn.request("GET", endpoint)
-        resp = conn.getresponse()
-        body = resp.read().decode(errors="ignore")
-        return {"status": resp.status, "reason": resp.reason, "preview": body[:200]}
-    except Exception as e:
-        return {"error": str(e)}
-    finally:
-        conn.close()
-
-def run_git_sync(repo_path: pathlib.Path) -> bool:
-    try:
-        subprocess.run(["git", "add", "."], cwd=str(repo_path), check=True, stdout=subprocess.DEVNULL)
-        subprocess.run(["git", "commit", "-m", "jarvis-sync: auto sync after tests"], cwd=str(repo_path), check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["git", "push"], cwd=str(repo_path), check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return True
-    except Exception as e:
-        print(f"Git sync falhou em {repo_path}: {e}", file=sys.stderr)
-        return False
+def run_cmd(cmd, cwd=None):
+    result = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True)
+    return (result.stdout + result.stderr).strip()
 
 def main():
-    results = {
-        "api_8080": test_api(8080),
-        "api_8081": test_api(8081),
-        "files": {
-            "ponte_js_label_fixed": check_file(PONTE_JS, "<label"),
-            "ponte_js_exists": PONTE_JS.is_file(),
-            "ponte_jarvis_js_exists": PONTE_JARVIS_JS.is_file()
-        },
-        "git_sync": {
-            "jarvis": run_git_sync(BASE_DIR),
-            "groq_ponte": run_git_sync(pathlib.Path.home() / "groq-ponte"),
-            "claude": run_git_sync(pathlib.Path.home() / "claude-sistema")
-        }
-    }
-    print(json.dumps(results, ensure_ascii=False, indent=2))
+    # Diretórios base
+    home = Path.home()
+    ponte_js = home/'groq-ponte'/'ponte.js'
+    ponte_jarvis_js = home/'jarvis-sistema'/'ponte-jarvis.js'
+    jarvis_brain_dir = home/'jarvis-sistema'/'jarvis-brain'
 
-if __name__ == "__main__":
+    # 1. Verificar rotas de saúde
+    health = {str(p): check_health(p) for p in (8080, 8081)}
+
+    # 2. Lint dos arquivos críticos
+    lint_cmd = 'jarvis-brain lint'
+    lint_targets = [ponte_js, ponte_jarvis_js]
+    lint_results = {}
+    for target in lint_targets:
+        if target.is_file():
+            lint_results[str(target)] = run_cmd(f"{lint_cmd} {target}")
+        else:
+            lint_results[str(target)] = 'Arquivo não encontrado.'
+
+    # 3. Build do índice do Jarvis‑Brain
+    build_output = run_cmd('jarvis-brain build')
+
+    # 4. Sincronizar repositório
+    sync_output = run_cmd('jarvis-sync')
+
+    # 5. Backup duplo
+    backup_output = run_cmd('salvar-backup')
+
+    # 6. Relatório consolidado
+    report = {
+        'health': health,
+        'lint': lint_results,
+        'build': build_output,
+        'sync': sync_output,
+        'backup': backup_output
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+if __name__ == '__main__':
     main()
