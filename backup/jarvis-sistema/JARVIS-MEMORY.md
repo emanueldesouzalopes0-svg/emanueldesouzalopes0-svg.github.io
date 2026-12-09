@@ -24,3 +24,17 @@
 - Validação rápida do HTML concluída sem erros adicionais.
 - Próximas ações: testar a funcionalidade da API na ponte 8080.
 - [08/12 22:03] Atualizei ~/claude-sistema/central-rymuro/apis.html substituindo todas as ocorrências de <laben> por <label>. Após gravação, executei validação rápida que confirmou ausência de tags incorretas. Próxima etapa: testar a integração da API na ponte 8080 conforme plano.
+- [08/12 22:33] Chat: sistema todo corrigido e codigos sem erros?
+- [08/12 22:34] Chat: teste as apis,logs, comit e push e testes unitarios
+
+- [08/12 22:40] Catalogados 6 erros criticos e suas correcoes definitivas no repo emanueldesouzalopes0-svg/jarvis-erros-db
+- [08/12 22:41] # MEMORIA ATUALIZADA
+- Tag <laben> corrigida para <label> em ~/claude-sistema/central-rymuro/apis.html.
+- Validação rápida do HTML concluída sem erros adicionais.
+- Próximas ações: testar a funcionalidade da API na ponte 8080.
+- [08/12 22:03] Corrigida a tag mal fechada <laben> para <label> em ~/claude-sistema/central-rymuro/apis.html.
+- [08/12 22:33] Chat: sistema todo corrigido e códigos sem erros?
+- [08/12 22:34] Chat: teste as apis, logs, commit e push e testes unitários.
+- Missão atual: testar as APIs nas portas 8080 e 8081, verificar arquivos críticos e executar jarvis‑sync.
+
+- [REGRA DE INFRA]: Para checar as portas 8080 e 8081, sempre usar GET /health. Para sincronizar repositorios no GitHub, sempre executar os comandos de sistema `jarvis-sync` (repo ~/jarvis-repo) e `salvar-backup` (repo ~/backup-termux), nunca `git add` direto em ~/jarvis-sistema ou ~/groq-ponte.

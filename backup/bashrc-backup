@@ -1,7 +1,7 @@
 # ~/.bashrc Limpo Rymuro
 export PATH="$HOME/.local/bin:$PATH"
-export PS1="\[\e[1;31m\]\w \$\[\e[0m\] "
 alias cls="clear"
 alias bkp="salvar-backup"
 if ! pgrep -f "groq-ponte/ponte.js" >/dev/null 2>&1; then nohup node "$HOME/groq-ponte/ponte.js" >/dev/null 2>&1 & fi
 termux-wake-lock 2>/dev/null || true
+export PS1="\[\e[1;38;2;255;23;68m\]\w \$\[\e[0m\] "
