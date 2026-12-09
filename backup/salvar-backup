@@ -11,6 +11,7 @@ for D in "$TMX" "$GIT_BKP"; do
   cp -f "$HOME/claude-sistema/central-rymuro/apis.html" "$D/" 2>/dev/null || true
   cp -rf "$HOME/groq-ponte" "$D/" 2>/dev/null || true
   cp -rf "$HOME/.claude/agents" "$D/" 2>/dev/null || true
+  cp -rf "$HOME/jarvis-sistema" "$D/" 2>/dev/null || true
   date > "$D/ultimo-backup.txt"
 done
 rm -rf "$GIT_BKP/groq-ponte"

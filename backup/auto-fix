@@ -1,52 +1,62 @@
 #!/data/data/com.termux/files/usr/bin/python3
-import sys,os,re,glob,subprocess,json,urllib.request,time,datetime
+import sys,os,re,glob,subprocess,json,urllib.request,time
+
 task=" ".join(sys.argv[1:]).strip()
-if not task: sys.exit("Uso: auto-fix \"corrija o que precisa corrigir\"")
+if not task: sys.exit("Uso: auto-fix \"o que corrigir\"")
 h=os.path.expanduser("~")
 if subprocess.call(["pgrep","-f","groq-ponte/ponte.js"],stdout=subprocess.DEVNULL)!=0:
  subprocess.Popen(["node",h+"/groq-ponte/ponte.js"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
-paths=[os.getcwd()+"/*",h+"/claude-sistema/central-rymuro/*",h+"/groq-ponte/*.js",h+"/.claude/agents/*.md",h+"/.bashrc"]
-files=[]
-for pt in paths: files.extend(glob.glob(pt))
-seen=set(); ctx=""
-for f in files:
- if f not in seen and os.path.isfile(f) and "chaves" not in f and "token" not in f:
-  seen.add(f)
+
+mapa=f"MAPA EXATO DOS DIRETORIOS DO RYMURO:\n- Site Principal: {h}/claude-sistema/central-rymuro/index.html\n- Painel APIs: {h}/claude-sistema/central-rymuro/apis.html\n- Ponte IA: {h}/groq-ponte/ponte.js\n- Backup Script: /data/data/com.termux/files/usr/bin/salvar-backup\n- Bashrc: {h}/.bashrc\n- Dir Atual: {os.getcwd()}\n"
+alvos=[h+"/claude-sistema/central-rymuro/index.html",h+"/claude-sistema/central-rymuro/apis.html",h+"/groq-ponte/ponte.js","/data/data/com.termux/files/usr/bin/salvar-backup",h+"/.bashrc"]
+for f in glob.glob(os.getcwd()+"/*"):
+ if os.path.isfile(f) and f not in alvos and "chaves" not in f and "token" not in f: alvos.append(f)
+
+ctx=""
+for f in alvos:
+ if os.path.isfile(f):
   try:
-   raw=open(f,"rb").read(2500)
-   if b"\x00" not in raw: ctx+=f"\n=== ARQUIVO: {f} ===\n"+raw.decode("utf-8",errors="ignore")
+   raw=open(f,"rb").read(4500)
+   if b"\x00" not in raw: ctx+=f"\n=== ARQUIVO REAL: {f} ===\n"+raw.decode("utf-8",errors="ignore")
   except: pass
-  if len(ctx)>20000: break
-git_info=subprocess.getoutput("cd ~/claude-sistema/central-rymuro && git status -s && git log -n 3 --oneline")
-sys_p="VOCE E UM CIRURGIAO AUTOMATICO E ORACULO PREDITIVO DE BASH/PYTHON NO TERMUX. Detecte e corrija no disco: (1) Erros atuais; (2) Riscos potenciais de sintaxe/aspas/bash; (3) Falhas futuras ao terminar. PROIBIDO apenas escanear. Responda ESTRITAMENTE com JSON valido: {\"cmd\":\"comando bash/python3 que aplica a correcao\",\"corrigiu\":\"resumo\",\"melhorou\":\"ganho\",\"ficou\":\"estado atual\"}."
-usr_p=f"DIR: {os.getcwd()}\nTAREFA: {task}\nGIT:\n{git_info}\nARQUIVOS:{ctx}"
-payload=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":2048,"system":sys_p,"messages":[{"role":"user","content":usr_p}]}).encode()
-req=urllib.request.Request("http://localhost:8080/v1/messages",data=payload,headers={"Content-Type":"application/json"})
-res=json.loads(urllib.request.urlopen(req,timeout=45).read().decode())
-txt=res["content"][0]["text"]
-jm=re.search(r"\{[\s\S]*\}",txt)
-data=json.loads(jm.group(0)) if jm else {"cmd":"echo \"✅ Verificacao concluida.\"","corrigiu":"Verificado","melhorou":"Estabilidade","ficou":"100% operacional"}
-cmd=data.get("cmd","").strip()
-print(f"🤖 Executando correcao Blindada:\n{cmd}\n")
-r=subprocess.run(["bash","-c",cmd],capture_output=True,text=True)
+  if len(ctx)>24000: break
+
+sys_p="VOCE E UM CIRURGIAO DE CODIGO NO TERMUX. Voce JA TEM o caminho exato e o conteudo dos arquivos abaixo. PROIBIDO pedir diretorio, PROIBIDO conversar, PROIBIDO usar <tool_call>. Gere APENAS um script Python 3 dentro das tags <CMD> e </CMD> que leia o arquivo alvo com pathlib.Path, modifique o conteudo real no disco (write_text) corrigindo o que foi pedido e prevendo falhas futuras, e imprima no final: O QUE CORRIGIU, COMO MELHOROU e COMO FICOU."
+usr_p=f"TAREFA: {task}\n{mapa}\n{ctx}"
+
+def call_ai(sp,up,mt=2048):
+ pl=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":mt,"system":sp,"messages":[{"role":"user","content":up}]}).encode()
+ rq=urllib.request.Request("http://localhost:8080/v1/messages",data=pl,headers={"Content-Type":"application/json"})
+ res=json.loads(urllib.request.urlopen(rq,timeout=45).read().decode())
+ c=res.get("content","")
+ return c[0]["text"] if isinstance(c,list) else str(c)
+
+raw_out=call_ai(sys_p,usr_p,2500)
+m=re.search(r"<CMD>([\s\S]*?)</CMD>",raw_out) or re.search(r"```(?:python|py|bash|sh)?\n([\s\(\S\)]*?)```",raw_out)
+if not m:
+ print("⚠️ Resposta bruta da IA sem bloco executavel:\n",raw_out[:500])
+ sys.exit(1)
+
+script=m.group(1).strip()
+tmp="/tmp/autofix_exec.py"
+open(tmp,"w").write(script)
+print(f"🛠️ Aplicando correcao real no disco...\n")
+r=subprocess.run(["python3",tmp],capture_output=True,text=True)
+if r.returncode!=0:
+ r=subprocess.run(["bash",tmp],capture_output=True,text=True)
 print(r.stdout+r.stderr)
-print("\n🔍 === FASE 1: REVISAO LINHA POR LINHA (9 AGENTES TECNICOS & PREDITIVOS) ===")
-diff_code=subprocess.getoutput("cd ~/claude-sistema/central-rymuro && git diff -U2 2>/dev/null | head -n 60") or cmd[:1000]
-def ask_ag(ag,q):
- try:
-  pl=json.dumps({"model":"claude-3-5-sonnet-20241022","max_tokens":200,"system":f"Voce e o agente {ag}. PROIBIDO usar <tool_call>. Escreva 2 frases diretas em portugues sem dizer apenas Ok.","messages":[{"role":"user","content":q}]}).encode()
-  rq=urllib.request.Request("http://localhost:8080/v1/messages",data=pl,headers={"Content-Type":"application/json"})
-  return json.loads(urllib.request.urlopen(rq,timeout=15).read().decode())["content"][0]["text"].split("<tool_call>")[0].strip() or "Revisado e aprovado linha por linha."
- except: return "Aprovado na auditoria tecnica."
-rev_log=""
-for rag in ["future-fail-predictor","line-by-line-inspector","build-error-resolver","code-reviewer","security-auditor","aider-patcher","openhands-resolver","reporails-healer","rtk-optimizer"]:
- ro=ask_ag(rag,f"Revise linha por linha esta tarefa ({task}) e diga se esta aprovada:\n{diff_code[:1200]}")
- print(f"🔎 [{rag}]: {ro}")
- rev_log+=f"{rag}: {ro} | "
+
+print("\n🔍 === FASE 1: REVISAO LINHA POR LINHA (9 AGENTES TECNICOS) ===")
+diff_txt=subprocess.getoutput(f"cd {h}/claude-sistema/central-rymuro && git diff -U2 2>/dev/null | head -n 50") or script[:1200]
+rev_all=""
+for ag in ["future-fail-predictor","line-by-line-inspector","build-error-resolver","code-reviewer","security-auditor","aider-patcher","openhands-resolver","reporails-healer","rtk-optimizer"]:
+ ans=call_ai(f"Voce e o agente {ag}. Escreva 1 frase tecnica direta em portugues revisando esta alteracao. Proibido <tool_call>.",f"Tarefa: {task}\nAlteracao:\n{diff_txt[:1000]}",140).split("<tool_call>")[0].strip()
+ print(f"🔎 [{ag}]: {ans}")
+ rev_all+=f"{ag}: {ans} | "
+
 print("\n📊 === FASE 2: RESUMO FINAL DOS AGENTES DE TEXTO ===")
-print("🛠️ [Agente auto-healer]:",ask_ag("auto-healer",f"Com base na revisao ({rev_log[:1200]}), explique o que foi corrigido, como melhorou e como ficou: {task}"))
-print("🐙 [Agente github-auditor]:",ask_ag("github-auditor",f"Confirme situacao do Git e backup duplo apos: {task}"))
-print("⚔️ [Agente quest-master]:",ask_ag("quest-master",f"Calcule o XP ganho por concluir a tarefa: {task}"))
+print("🛠️ [auto-healer]:",call_ai("Resuma em 2 frases claras em portugues: o que corrigiu, como melhorou e como ficou. Proibido <tool_call>.",f"Tarefa: {task}\nSaida: {r.stdout[:400]}\nRevisao: {rev_all[:900]}",200).split("<tool_call>")[0].strip())
+print("🐙 [github-auditor]:",call_ai("Confirme em 1 frase curta em portugues o status do Git e backup. Proibido <tool_call>.",f"Tarefa concluida: {task}",120).split("<tool_call>")[0].strip())
+print("⚔️ [quest-master]:",call_ai("De o XP ganho em 1 frase curta estilo RPG/anime. Proibido <tool_call>.",f"Missao: {task}",120).split("<tool_call>")[0].strip())
 print("=======================================\n")
-open(h+"/claude-sistema/auto-fix-log.md","a").write(f"- {datetime.datetime.now()}: {task} -> Exit {r.returncode}\n")
 subprocess.run(["salvar-backup"])

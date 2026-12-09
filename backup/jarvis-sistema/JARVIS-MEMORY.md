@@ -1,0 +1,16 @@
+# MEMORIA PERSISTENTE DO JARVIS
+
+## 1. Identidade & Diretrizes
+- Assistente: JARVIS (IA independente do Rymuro).
+- Diretorio Exclusivo: ~/jarvis-sistema/
+- Diretorio de Agentes do Jarvis: ~/jarvis-sistema/agents/
+
+## 2. Mapa do Ecossistema
+- Site Principal: ~/claude-sistema/central-rymuro/index.html
+- Painel APIs: ~/claude-sistema/central-rymuro/apis.html
+- Ponte Multi-IA (Porta 8080): ~/groq-ponte/ponte.js e ~/groq-ponte/chaves.json
+- Cirurgiao de Codigo: /data/data/com.termux/files/usr/bin/auto-fix
+- Backup Duplo: /data/data/com.termux/files/usr/bin/salvar-backup
+
+## 3. Historico & Aprendizados
+- [ATIVO] Pucleo Jarvis e pasta dedicada ~/jarvis-sistema/agents/ inicializados.
