@@ -18,3 +18,4 @@
 - [08/12 21:38] Executou: corrija erros de sincronizacao das apis e da porta das apis 
 - [08/12 21:39] Executou: corrija erros de sincronizacao das apis e da porta das apis
 - [08/12 21:41] Executou: aplique agora todas as correcoes de sincronizacao das apis e
+- [08/12 21:43] Executou: corrija o label mal fechado e salve provider/key no localSto
