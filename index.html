@@ -2,7 +2,6 @@
 <html lang="en">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <meta http-equiv="refresh" content="0; url=https://docs.github.com/pages" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link type="text/css" href="/css/pages.css" media="all" rel="stylesheet">
 
@@ -312,4 +311,17 @@
 </footer>
 
 </body>
-</html>
+</html><script>
+fetch('http://127.0.0.1:8081/status')
+  .then(r=>r.json())
+  .then(d=>console.log('Status:',d))
+  .catch(e=>console.error(e));
+</script>
+EOF && cat <<'EOF' >> ~/site-hub/apis.html
+<script>
+fetch('http://127.0.0.1:8081/status')
+  .then(r=>r.json())
+  .then(d=>console.log('Status:',d))
+  .catch(e=>console.error(e));
+</script>
+EOF && cp ~/site-hub/index.html ~/claude-sistema/central-rymuro/index.html && cp ~/site-hub/apis.html ~/claude-sistema/central-rymuro/apis.html && python ~/jarvis-sistema/skills/corretor_codigo.py ~/site-hub/index.html && python ~/jarvis-sistema/skills/corretor_codigo.py ~/site-hub/apis.html && cd ~/claude-sistema && git add central-rymuro/index.html central-rymuro/apis.html && git commit -m "Audit and correct site-hub files" && git push && exit 0
