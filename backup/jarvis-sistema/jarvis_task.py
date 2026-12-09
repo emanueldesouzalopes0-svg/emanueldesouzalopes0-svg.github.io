@@ -1,10 +1,17 @@
 import pathlib, re, sys
-file_path = pathlib.Path('/data/data/com.termux/files/home/claude-sistema/central-rymuro/apis.html')
-content = file_path.read_text(encoding='utf-8')
-new_content = re.sub(r'<laben>', '<label>', content)
-new_content = re.sub(r'</laben>', '</label>', new_content)
-if content == new_content:
-    print('Nenhuma correção necessária.')
-else:
-    file_path.write_text(new_content, encoding='utf-8')
-    print('Tag corrigida e arquivo salvo em', file_path)
+
+def corrigir_e_validar():
+    caminho = pathlib.Path('/data/data/com.termux/files/home/claude-sistema/central-rymuro/apis.html')
+    conteudo = caminho.read_text(encoding='utf-8')
+    # substitui abertura e fechamento incorretos
+    conteudo_corrigido = re.sub(r'<laben\b', '<label', conteudo)
+    conteudo_corrigido = re.sub(r'</laben>', '</label>', conteudo_corrigido)
+    caminho.write_text(conteudo_corrigido, encoding='utf-8')
+    # validação simples: garante que não existam mais tags "laben"
+    if re.search(r'<laben|</laben>', conteudo_corrigido):
+        print('Erro: ainda há tags <laben> no arquivo.')
+    else:
+        print('Correção concluída. Nenhuma tag <laben> encontrada.')
+
+if __name__ == '__main__':
+    corrigir_e_validar()
