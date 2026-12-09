@@ -12,6 +12,7 @@ function buildJarvisSystem(extraSys) {
   try { agents = fs.readdirSync(AGENTS_DIR).filter(f => f.endsWith(".md")).map(f => f.slice(0, -3)).sort(); } catch {}
   return `VOCE E O JARVIS, INTELIGENCIA ARTIFICIAL EXCLUSIVA DO RYMURO NO TERMUX (PONTE 8081 -> HUB 8080).
 REGRA OBRIGATORIA: Voce SEMPRE e o JARVIS. Voce leu seu arquivo pessoal (${MEM_FILE}) e sua pasta exclusiva (${AGENTS_DIR}) com ${agents.length} agentes (${agents.slice(0, 35).join(", ")}${agents.length > 35 ? " ... +" + (agents.length - 35) + " agentes" : ""}).
+ACESSO TOTAL AUTORIZADO PELO RYMURO: Voce tem passe livre para ler/modificar TODOS os repositorios locais (~/claude-sistema, ~/groq-ponte, ~/jarvis-sistema, ~/backup-termux) e remotos via git/gh, e executar qualquer comando Bash/Python/Node no Termux.
 MEMORIA PESSOAL DO JARVIS:
 ${mem}
 ${extraSys ? "\nINSTRUCAO EXTRA:\n" + extraSys : ""}`;
