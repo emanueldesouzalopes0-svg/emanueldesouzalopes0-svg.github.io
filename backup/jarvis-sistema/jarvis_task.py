@@ -1,58 +1,41 @@
-#!/usr/bin/env python3
-import subprocess, json, sys
-from pathlib import Path
-import urllib.request
+import pathlib,re,subprocess
 
-def check_health(port):
-    url = f'http://127.0.0.1:{port}/health'
-    try:
-        with urllib.request.urlopen(url, timeout=5) as resp:
-            return resp.read().decode()
-    except Exception as e:
-        return f'Error: {e}'
+def replace_tag(file_path,pattern,repl):
+    p=pathlib.Path(file_path).expanduser()
+    if not p.is_file():
+        return False
+    txt=p.read_text(encoding='utf-8')
+    new_txt=re.sub(pattern,repl,txt)
+    if txt!=new_txt:
+        p.write_text(new_txt,encoding='utf-8')
+        return True
+    return False
 
-def run_cmd(cmd, cwd=None):
-    result = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True)
-    return (result.stdout + result.stderr).strip()
+def validate_html(file_path):
+    p=pathlib.Path(file_path).expanduser()
+    txt=p.read_text(encoding='utf-8')
+    open_tags=len(re.findall(r'<label[^>]*>',txt))
+    close_tags=len(re.findall(r'</label>',txt))
+    return open_tags==close_tags
 
 def main():
-    # Diretórios base
-    home = Path.home()
-    ponte_js = home/'groq-ponte'/'ponte.js'
-    ponte_jarvis_js = home/'jarvis-sistema'/'ponte-jarvis.js'
-    jarvis_brain_dir = home/'jarvis-sistema'/'jarvis-brain'
+    base=pathlib.Path('~/claude-sistema/central-rymuro').expanduser()
+    apis_html=base/'apis.html'
+    changed=False
+    changed|=replace_tag(apis_html,r'<laben>','<label>')
+    changed|=replace_tag(apis_html,r'</laben>','</label>')
+    if changed:
+        print('Tags corrigidas em',apis_html)
+        if not validate_html(apis_html):
+            print('Aviso: validação HTML falhou')
+    for port in (8080,8081):
+        try:
+            res=subprocess.run(['curl','-s','-o','/dev/null','-w','%{http_code}',f'http://localhost:{port}/health'],capture_output=True,text=True,timeout=5)
+            print(f'Port {port} health status:',res.stdout.strip())
+        except Exception as e:
+            print(f'Erro ao checar porta {port}:',e)
+    subprocess.run(['jarvis-sync'],shell=True)
+    subprocess.run(['salvar-backup'],shell=True)
 
-    # 1. Verificar rotas de saúde
-    health = {str(p): check_health(p) for p in (8080, 8081)}
-
-    # 2. Lint dos arquivos críticos
-    lint_cmd = 'jarvis-brain lint'
-    lint_targets = [ponte_js, ponte_jarvis_js]
-    lint_results = {}
-    for target in lint_targets:
-        if target.is_file():
-            lint_results[str(target)] = run_cmd(f"{lint_cmd} {target}")
-        else:
-            lint_results[str(target)] = 'Arquivo não encontrado.'
-
-    # 3. Build do índice do Jarvis‑Brain
-    build_output = run_cmd('jarvis-brain build')
-
-    # 4. Sincronizar repositório
-    sync_output = run_cmd('jarvis-sync')
-
-    # 5. Backup duplo
-    backup_output = run_cmd('salvar-backup')
-
-    # 6. Relatório consolidado
-    report = {
-        'health': health,
-        'lint': lint_results,
-        'build': build_output,
-        'sync': sync_output,
-        'backup': backup_output
-    }
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-
-if __name__ == '__main__':
+if __name__=='__main__':
     main()

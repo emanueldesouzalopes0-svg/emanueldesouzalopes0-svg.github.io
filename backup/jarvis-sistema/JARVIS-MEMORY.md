@@ -80,3 +80,4 @@
 - [REGRA DE INFRA]: Para checar as portas 8080 e 8081, sempre usar GET /health. Para sincronizar repositorios no GitHub, sempre executar os comandos de sistema `jarvis-sync` (repo ~/jarvis-repo) e `salvar-backup` (repo ~/backup-termux), nunca `git add` direto em ~/jarvis-sistema ou ~/groq-ponte.
 
 - [FERRAMENTA CIRURGICA]: Use `jarvis-patch <arquivo> <buscar> <substituir>` para editar trechos letra por letra com diff unificado, validacao AST/Node/JSON/HTML e rollback automatico.
+- [09/12 10:19] Chat: /health
