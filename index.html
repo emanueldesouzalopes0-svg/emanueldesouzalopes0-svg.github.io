@@ -40,9 +40,124 @@
   </section>
   <nav class="acoes">
     <a class="btn" href="https://github.com/emanueldesouzalopes0-svg" target="_blank">GITHUB</a>
-    <a class="btn mid" href="status-nuvem.json" target="_blank">PAINEL APIS</a>
+    <a class="btn mid" href="https://emanueldesouzalopes0-svg.github.io/apis.html" target="_blank">PAINEL APIS</a>
     <a class="btn" href="https://emanueldesouzalopes0-svg.github.io/" target="_blank">RECARREGAR</a>
   </nav>
   <script src="assets/app.js"></script>
-<div id="guilda" style="max-width:760px;margin:18px auto;background:#0b1120;border:1px solid #a855f766;border-radius:16px;padding:16px;color:#f1f5f9;font-family:sans-serif"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>⚔️ Missões Diárias & Auto-XP</b><span id="rxp" style="color:#00f0ff;font-weight:800">350 XP</span></div><button onclick="lerGit()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#22c55e;color:#041208;font-weight:900;cursor:pointer">🔍 Ler Tudo Feito Hoje no GitHub (+XP)</button><div id="lgit" style="margin-top:10px;font-size:13px;color:#cbd5e1">Toque acima para varrer seus repositórios hoje...</div></div><script>async function lerGit(){const l=document.getElementById("lgit");l.textContent="Varrendo repositórios...";const r=await fetch("https://api.github."+"com/users/emanueldesouzalopes0-svg/repos?sort=pushed&per_page=10&t="+Date.now());const repos=await r.json();const hj=new Date().toLocaleDateString("pt-BR");let list=[],xp=350;if(Array.isArray(repos)){for(const p of repos){if(new Date(p.pushed_at).toLocaleDateString("pt-BR")===hj){const rc=await fetch("https://api.github."+"com/repos/emanueldesouzalopes0-svg/"+p.name+"/commits?per_page=5&t="+Date.now());const cs=await rc.json();if(Array.isArray(cs))cs.forEach(c=>{if(new Date(c.commit.author.date).toLocaleDateString("pt-BR")===hj){list.push("<b>["+p.name+"]</b> "+c.commit.message);xp+=100}})}}}document.getElementById("rxp").textContent=xp+" XP";l.innerHTML=list.length?"✅ <b>"+list.length+" ações hoje:</b><br>"+list.join("<br>"):"Nenhum commit lido hoje ou limite da API GitHub."}lerGit()</script></body>
+
+<div id="guilda" style="max-width:760px;margin:20px auto 28px;background:linear-gradient(180deg,#090d1a,#050811);border:2px solid #00f0ff88;border-radius:16px;padding:18px;box-shadow:0 0 28px rgba(0,240,255,0.18),inset 0 0 18px rgba(168,85,247,0.12);color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="text-align:center;border-bottom:1px solid #00f0ff33;padding-bottom:10px;margin-bottom:12px;">
+    <div style="font-size:0.72rem;letter-spacing:2px;color:#00f0ff;font-weight:800;">[ JANELA DE SISTEMA • GUILDA RYMURO ]</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+      <span id="anime-rank" style="font-weight:900;font-size:1rem;color:#c084fc;text-shadow:0 0 10px rgba(192,132,252,0.5);">⚔️ RANK D • LV 3</span>
+      <span id="rxp" style="font-weight:900;font-size:1rem;color:#00f0ff;">350 / 1000 XP</span>
+    </div>
+    <div style="width:100%;height:12px;background:#020617;border-radius:999px;overflow:hidden;border:1px solid #00f0ff55;margin-top:8px;">
+      <div id="xp-bar" style="height:100%;width:35%;background:linear-gradient(90deg,#00f0ff,#a855f7,#ec4899);transition:width 0.4s;"></div>
+    </div>
+  </div>
+
+  <div style="font-size:0.8rem;color:#94a3b8;font-weight:700;margin-bottom:8px;">📜 MISSÕES DIÁRIAS (TOQUE NO ✅ AO CONCLUIR FORA DO TERMUX):</div>
+  <div id="missoes-lista" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;">
+    <input id="nova-missao-txt" placeholder="Nova missão fora do Termux..." style="flex:1;background:#03060d;border:1px solid #1e293b;border-radius:10px;padding:10px;color:#f8fafc;font-size:0.85rem;">
+    <button onclick="addMissao()" style="padding:10px 14px;border:none;border-radius:10px;background:#a855f7;color:#fff;font-weight:800;cursor:pointer;">+ ADD</button>
+  </div>
+
+  <button onclick="lerGit()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#00f0ff,#22c55e);color:#031208;font-weight:900;font-size:0.92rem;cursor:pointer;box-shadow:0 0 18px rgba(0,240,255,0.25);">
+    🔍 Ler Tudo Feito Hoje no GitHub (+XP)
+  </button>
+
+  <div id="lgit" style="margin-top:12px;font-size:0.8rem;color:#cbd5e1;background:#03060d;border:1px solid #1e293b;border-radius:10px;padding:10px;max-height:200px;overflow-y:auto;">
+    Aguardando varredura do GitHub...
+  </div>
+</div>
+
+<script>
+const KEY_M = "rymuro_missoes_v2";
+const padrao = [
+  { id: 1, nome: "💪 Treino Físico / Flexões Diárias", xp: 150, ok: false },
+  { id: 2, nome: "📚 Estudo / Foco Fora do Celular", xp: 150, ok: false },
+  { id: 3, nome: "🧠 Organizar Ideias & Projetos do Dia", xp: 100, ok: false }
+];
+let missoes = JSON.parse(localStorage.getItem(KEY_M) || "null") || padrao;
+let xpGit = 0;
+
+function salvarM() {
+  localStorage.setItem(KEY_M, JSON.stringify(missoes));
+  renderM();
+}
+
+function toggleM(id) {
+  missoes = missoes.map(m => m.id === id ? { ...m, ok: !m.ok } : m);
+  salvarM();
+}
+
+function addMissao() {
+  const inp = document.getElementById("nova-missao-txt");
+  const v = inp.value.trim();
+  if (!v) return;
+  missoes.push({ id: Date.now(), nome: "⚡ " + v, xp: 100, ok: false });
+  inp.value = "";
+  salvarM();
+}
+
+function renderM() {
+  const box = document.getElementById("missoes-lista");
+  box.innerHTML = missoes.map(m => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:${m.ok ? 'rgba(34,197,94,0.12)' : '#060b16'};border:1px solid ${m.ok ? '#22c55e88' : '#1e293b'};border-radius:10px;">
+      <span style="font-size:0.86rem;text-decoration:${m.ok ? 'line-through' : 'none'};color:${m.ok ? '#86efac' : '#f1f5f9'};">${m.nome} <b style="color:#00f0ff;">(+${m.xp} XP)</b></span>
+      <button onclick="toggleM(${m.id})" style="padding:6px 12px;border-radius:8px;border:1px solid ${m.ok ? '#22c55e' : '#00f0ff66'};background:${m.ok ? '#22c55e' : 'rgba(0,240,255,0.1)'};color:${m.ok ? '#031208' : '#00f0ff'};font-weight:900;cursor:pointer;">
+        ${m.ok ? '✅ FEITO' : '✅'}
+      </button>
+    </div>
+  `).join("");
+  atualizarXP();
+}
+
+function atualizarXP() {
+  const xpOffline = missoes.filter(m => m.ok).reduce((s, m) => s + m.xp, 0);
+  const total = 350 + xpOffline + xpGit;
+  const lv = Math.floor(total / 250) + 2;
+  const rank = total >= 1200 ? "RANK B" : total >= 800 ? "RANK C" : "RANK D";
+  document.getElementById("anime-rank").textContent = `⚔️ ${rank} • LV ${lv}`;
+  document.getElementById("rxp").textContent = `${total} XP (+${xpOffline + xpGit} hoje)`;
+  document.getElementById("xp-bar").style.width = Math.min(100, (total % 1000) / 10) + "%";
+}
+
+async function lerGit() {
+  const l = document.getElementById("lgit");
+  l.textContent = "⏳ Varrendo todos os repositórios hoje...";
+  const USER = "emanueldesouzalopes0-svg";
+  const hj = new Date().toLocaleDateString("pt-BR");
+  let list = [], ganho = 0;
+  try {
+    const r = await fetch(`https://github.com{USER}/repos?sort=pushed&per_page=10&t=${Date.now()}`);
+    const repos = await r.json();
+    if (Array.isArray(repos)) {
+      for (const p of repos) {
+        if (new Date(p.pushed_at).toLocaleDateString("pt-BR") === hj) {
+          const rc = await fetch(`https://github.com{USER}/${p.name}/commits?per_page=5&t=${Date.now()}`);
+          const cs = await rc.json();
+          if (Array.isArray(cs)) cs.forEach(c => {
+            if (new Date(c.commit.author.date).toLocaleDateString("pt-BR") === hj) {
+              list.push(`<div style="padding:4px 0;border-bottom:1px solid #1e293b;"><b style="color:#00f0ff;">[${p.name}]</b> ${c.commit.message}</div>`);
+              ganho += 100;
+            }
+          });
+        }
+      }
+    }
+  } catch (e) {}
+  xpGit = ganho;
+  atualizarXP();
+  l.innerHTML = list.length ? `<div style="color:#22c55e;font-weight:800;margin-bottom:6px;">✅ ${list.length} atualizações hoje (+${ganho} XP):</div>` + list.join("") : "⚠️ Nenhum commit lido agora ou limite temporário da API GitHub.";
+}
+
+renderM();
+lerGit();
+</script>
+
+</body>
 </html>
