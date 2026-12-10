@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-07 12:00:00",
+  "atualizado": "2026-12-10 12:49:08",
   "skills": 332,
   "comandos": 35,
   "ram_livre": "1512MB",
@@ -14,5 +14,6 @@
     "openai",
     "google-search-guard",
     "multi-ia-hub"
-  ]
+  ],
+  "status": "ONLINE"
 }
