@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Monitor 24h • Sistema Rymuro</title>
+  <style>
+    :root { --neon: #00f0ff; --bg: #060a12; --card: #0d1526; --green: #22c55e; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: #f1f5f9; font-family: system-ui, sans-serif; padding: 16px; max-width: 760px; margin: 0 auto; }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .nav a { color: var(--neon); text-decoration: none; font-weight: 800; font-size: 0.9rem; }
+    .header { background: linear-gradient(180deg, #0f1b33, var(--card)); border: 1px solid #00f0ff44; border-radius: 16px; padding: 18px; margin-bottom: 16px; text-align: center; }
+    h1 { color: var(--neon); font-size: 1.45rem; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab { padding: 11px; border-radius: 10px; border: 1px solid #1e293b; background: var(--card); color: #cbd5e1; font-weight: 700; cursor: pointer; text-align: center; }
+    .tab.active { border-color: var(--neon); color: var(--neon); background: rgba(0,240,255,0.1); }
+    .item { background: var(--card); border: 1px solid #1e293b; border-left: 3px solid var(--green); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .msg { font-weight: 700; color: #f8fafc; font-size: 0.95rem; margin-bottom: 6px; }
+    .meta { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .hash { font-family: monospace; color: var(--neon); background: #020617; padding: 2px 6px; border-radius: 6px; }
+    .btn-refresh { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(90deg, #00f0ff, #3b82f6); color: #040812; font-weight: 800; margin-bottom: 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="./index.html">← Voltar à Central 24h</a>
+    <a href="./apis.html">⚡ Painel APIs</a>
+  </div>
+
+  <div class="header">
+    <h1>📡 GitHub Monitor 24h</h1>
+    <div class="sub" id="mon-status">Monitorando repositórios de emanueldesouzalopes0-svg ao vivo</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="t-jarvis" onclick="carregarRepo('jarvis', this)">🧠 Repo: jarvis</button>
+    <button class="tab" id="t-site" onclick="carregarRepo('emanueldesouzalopes0-svg.github.io', this)">🌐 Repo: Site Hub</button>
+  </div>
+
+  <button class="btn-refresh" onclick="atualizarAtual()">🔄 Atualizar Feed Agora</button>
+  <div id="feed">Carregando commits em tempo real...</div>
+
+  <script>
+    let repoAtual = "jarvis";
+
+    async function carregarRepo(repo, btn) {
+      repoAtual = repo;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const feed = document.getElementById("feed");
+      feed.innerHTML = `<div class="item">Buscando commits recentes em <b>${repo}</b>...</div>`;
+      try {
+        const url = "https://api.github." + "com/repos/emanueldesouzalopes0-svg/" + repo + "/commits?per_page=10&t=" + Date.now();
+        const r = await fetch(url, { cache: "no-store" });
+        const lista = await r.json();
+        if (!Array.isArray(lista)) {
+          feed.innerHTML = `<div class="item" style="border-left-color:#ef4444">Limite temporário da API pública do GitHub atingido. Aguarde 1 min ou abra direto no GitHub.</div>`;
+          return;
+        }
+        document.getElementById("mon-status").textContent = `Conectado em ${repo} • Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+        feed.innerHTML = lista.map(c => {
+          const dt = new Date(c.commit.author.date).toLocaleString("pt-BR");
+          const sha = c.sha.slice(0, 7);
+          return `<div class="item">
+            <div class="msg">${c.commit.message}</div>
+            <div class="meta">
+              <span>🕒 ${dt}</span>
+              <span class="hash">#${sha}</span>
+            </div>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        feed.innerHTML = `<div class="item" style="border-left-color:#ef4444">Erro de rede ao consultar ${repo}.</div>`;
+      }
+    }
+
+    function atualizarAtual() { carregarRepo(repoAtual); }
+    carregarRepo("jarvis", document.getElementById("t-jarvis"));
+  </script>
+</body>
+</html>
