@@ -3,46 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Central Rymuro 24h</title>
-  <link rel="stylesheet" href="assets/estilo.css">
+  <title>Hub Multi-IA Local (127.0.0.1:8080)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #060913; color: #f1f5f9; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    h1 { color: #00f0ff; font-size: 1.3rem; }
+    .box { background: #0f1626; border: 1.5px solid #00f0ff66; border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 11px; }
+    .box.roxo { border-color: #a855f788; }
+    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #090d1a; color: #fff; font-size: 0.88rem; }
+    button { padding: 12px; border-radius: 10px; border: none; background: #00f0ff; color: #060913; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .item-ok { display: flex; justify-content: space-between; align-items: center; background: #090d1a; border: 1.5px solid #00ff8888; border-radius: 10px; padding: 11px 13px; }
+    .nome-ia { font-weight: 800; font-size: 0.92rem; color: #f8fafc; }
+    .badge-ok { color: #00ff88; font-weight: 800; font-size: 0.82rem; }
+    .btn-mini { padding: 5px 10px; font-size: 0.72rem; background: #1e293b; color: #94a3b8; border-radius: 7px; margin-left: 8px; }
+    .vazio { font-size: 0.84rem; color: #94a3b8; background: #090d1a; padding: 12px; border-radius: 10px; text-align: center; }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>Central Rymuro 24h</h1>
-    <span>24/7</span>
-  </header>
-  <div class="pill">SISTEMA OPERACIONAL 100% ONLINE</div>
-  <section class="clock">
-    <div id="hora">00:00:00</div>
-    <div id="data">CARREGANDO...</div>
-  </section>
-  <section class="grid">
-    <div class="card">
-      <div class="titulo">Servidor Claude</div>
-      <div class="valor verde">Online - 100%</div>
-      <div class="sub">Uptime: 24h Ativo<br>Multi-IA Integrada</div>
-    </div>
-    <div class="card">
-      <div class="titulo">Conexao GitHub</div>
-      <div class="valor verde">Ativa</div>
-      <div class="sub">Pages: HTTPS 24h<br>Cloud Actions OK</div>
-    </div>
-    <div class="card roxo">
-      <div class="titulo">Cache e Memoria</div>
-      <div class="valor">96% Hit Rate</div>
-      <div class="sub">Nuvem Sincronizada<br>Autonomia Total</div>
-    </div>
-    <div class="card">
-      <div class="titulo">Latencia</div>
-      <div class="valor" id="latencia">42 ms</div>
-      <div class="sub">Jitter: 3 ms<br>Modo Independente</div>
-    </div>
-  </section>
-  <nav class="acoes">
-    <a class="btn" href="https://github.com/emanueldesouzalopes0-svg" target="_blank">GITHUB</a>
-    <a class="btn mid" href="status.json" target="_blank">MONITOR 24H</a>
-    <a class="btn" href="apis.html" target="_self">PAINEL APIS</a>
-  </nav>
-  <script src="assets/app.js"></script>
+  <h1>Hub Multi-IA Privado (127.0.0.1:8080)</h1>
+
+  <div class="box">
+    <strong>1. Conectar Chaves API no Claude Code</strong>
+    <div id="listaInputs" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button id="btnSalvar" onclick="salvar()">SALVAR E CONECTAR CHAVES</button>
+    <div id="msg" style="font-size:0.82rem;color:#00ff88"></div>
+  </div>
+
+  <div class="box roxo">
+    <strong>2. IAs Conectadas e Ativas no Claude</strong>
+    <div id="listaConectadas" style="display:flex;flex-direction:column;gap:9px"></div>
+  </div>
+
+  <script>
+    const PROVEDORES = [
+      { id: 'gemini', nome: 'Google Gemini', placeholder: 'Cole sua Chave Gemini API (AIza...)' },
+      { id: 'openai', nome: 'OpenAI / ChatGPT', placeholder: 'Cole sua Chave OpenAI API (sk-proj-...)' },
+      { id: 'groq', nome: 'Groq (Llama / Qwen)', placeholder: 'Cole sua Chave Groq API (gsk_...)' },
+      { id: 'openrouter', nome: 'OpenRouter Multi-Model', placeholder: 'Cole sua Chave OpenRouter API (sk-or-...)' }
+    ];
+
+    let conectados = [];
+    let editando = {};
+
+    function renderizar() {
+      const box1 = document.getElementById('listaInputs');
+      const box2 = document.getElementById('listaConectadas');
+      box1.innerHTML = '';
+      box2.innerHTML = '';
+
+      let temInputVisivel = false;
+
+      PROVEDORES.forEach(p => {
+        const ativo = conectados.includes(p.id) && !editando[p.id];
+        if (ativo) {
+          box1.innerHTML += `
+            <div class="item-ok">
+              <span class="nome-ia">${p.nome}</span>
+              <div>
+                <span class="badge-ok">● CONECTADA</span>
+                <button class="btn-mini" onclick="editar('${p.id}')">Trocar</button>
+              </div>
+            </div>`;
+        } else {
+          temInputVisivel = true;
+          box1.innerHTML += `<input id="inp_${p.id}" placeholder="${p.placeholder}">`;
+        }
+      });
+
+      document.getElementById('btnSalvar').style.display = temInputVisivel ? 'block' : 'none';
+
+      if (conectados.length === 0) {
+        box2.innerHTML = '<div class="vazio">Nenhuma IA conectada ainda. Adicione uma chave na aba 1.</div>';
+      } else {
+        PROVEDORES.filter(p => conectados.includes(p.id)).forEach(p => {
+          box2.innerHTML += `
+            <div class="item-ok">
+              <span class="nome-ia">${p.nome}</span>
+              <span class="badge-ok">● CONECTADA NO CLAUDE</span>
+            </div>`;
+        });
+      }
+    }
+
+    function editar(id) {
+      editando[id] = true;
+      renderizar();
+    }
+
+    async function carregarStatus() {
+      const r = await fetch('/api/status');
+      const d = await r.json();
+      conectados = d.conectados || [];
+      renderizar();
+    }
+
+    async function salvar() {
+      const payload = {};
+      PROVEDORES.forEach(p => {
+        const el = document.getElementById('inp_' + p.id);
+        if (el && el.value.trim()) payload[p.id] = el.value.trim();
+      });
+
+      if (Object.keys(payload).length === 0) {
+        msg.textContent = 'Cole pelo menos uma chave antes de salvar.';
+        return;
+      }
+
+      msg.textContent = 'Conectando no Claude Code...';
+      const r = await fetch('/api/config', { method: 'POST', body: JSON.stringify(payload) });
+      const d = await r.json();
+      conectados = d.conectados || [];
+      editando = {};
+      msg.textContent = 'IAs conectadas com sucesso!';
+      renderizar();
+    }
+
+    carregarStatus();
+  </script>
+
+<section id="guilda-card" style="background:rgba(15,22,38,.88);border:1.5px solid #00f0ff;border-radius:16px;padding:16px;margin:16px auto;max-width:900px;box-shadow:0 0 18px #00f0ff33;color:#f1f5f9">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+    <strong style="color:#00f0ff;font-size:1.05rem">⚔️ Status de Guilda &amp; Missões Diárias</strong>
+    <span id="g-rank" style="background:#a855f733;border:1px solid #a855f7;color:#e9d5ff;padding:4px 12px;border-radius:99px;font-size:.78rem;font-weight:800">RANK E • LV 1</span>
+  </div>
+  <div style="background:#060913;border-radius:99px;height:14px;overflow:hidden;border:1px solid #00f0ff55;margin-bottom:6px">
+    <div id="g-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#a855f7);transition:width .35s ease"></div>
+  </div>
+  <div id="g-xp-txt" style="font-size:.75rem;color:#94a3b8;margin-bottom:10px;text-align:right">0 / 100 XP</div>
+  <div id="g-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <input id="g-in" placeholder="Nova missão personalizada..." style="flex:1;background:#060913;border:1px solid #00f0ff66;color:#fff;padding:8px 10px;border-radius:8px;font-size:.82rem">
+    <button onclick="addM()" style="padding:8px 14px;border-radius:8px;border:1px solid #00f0ff;background:#00f0ff22;color:#00f0ff;font-weight:700;cursor:pointer">+ Adicionar</button>
+  </div>
+  <button onclick="resetM()" style="width:100%;padding:8px;border-radius:8px;border:1px solid #a855f7;background:#a855f722;color:#e9d5ff;font-size:.78rem;font-weight:700;cursor:pointer">🔄 Resetar Missões Diárias</button>
+</section>
+<script>
+let st = JSON.parse(localStorage.getItem("rymuro_hub8080_guilda") || "null") || {
+  xp: 0, lv: 1,
+  ms: [
+    {t:"Revisar status do Hub Multi-IA 8080", xp:25, ok:false},
+    {t:"Evoluir scripts e agentes no Termux", xp:35, ok:false},
+    {t:"Assistir anime ou ler mangá/manhwa", xp:20, ok:false},
+    {t:"Descansar a mente e beber água", xp:20, ok:false}
+  ]
+};
+const ranks = ["E","D","C","B","A","S"];
+function saveG(){ localStorage.setItem("rymuro_hub8080_guilda", JSON.stringify(st)); renderG(); }
+function renderG(){
+  while(st.xp >= st.lv * 100){ st.xp -= st.lv * 100; st.lv++; }
+  const rk = ranks[Math.min(Math.floor((st.lv - 1) / 2), ranks.length - 1)];
+  document.getElementById("g-rank").textContent = "RANK " + rk + " • LV " + st.lv;
+  document.getElementById("g-bar").style.width = Math.min(100, (st.xp / (st.lv * 100)) * 100) + "%";
+  document.getElementById("g-xp-txt").textContent = st.xp + " / " + (st.lv * 100) + " XP";
+  const box = document.getElementById("g-list"); box.innerHTML = "";
+  st.ms.forEach((m, i) => {
+    const d = document.createElement("div");
+    d.style = "display:flex;justify-content:space-between;align-items:center;background:#060913aa;padding:8px 10px;border-radius:8px;border:1px solid " + (m.ok ? "#00ff8866" : "#ffffff18") + ";font-size:.82rem;cursor:pointer";
+    d.innerHTML = "<span style=\"" + (m.ok ? "text-decoration:line-through;color:#00ff88" : "") + "\">" + (m.ok ? "✅ " : "⬜ ") + m.t + " (+" + m.xp + " XP)</span><b onclick=\"event.stopPropagation();delM(" + i + ")\" style=\"color:#f87171;padding:0 6px\">×</b>";
+    d.onclick = () => { if(!m.ok){ m.ok = true; st.xp += m.xp; saveG(); } };
+    box.appendChild(d);
+  });
+}
+function addM(){ const v = document.getElementById("g-in").value.trim(); if(v){ st.ms.push({t:v, xp:25, ok:false}); document.getElementById("g-in").value = ""; saveG(); } }
+function delM(i){ st.ms.splice(i, 1); saveG(); }
+function resetM(){ st.ms.forEach(m => m.ok = false); saveG(); }
+renderG();
+</script>
+<style>#guildBtn{position:fixed;bottom:20px;right:20px;background:#ff5722;color:white;padding:10px;border-radius:5px;font-family:Arial;font-size:12px;cursor:pointer;}</style><div id="guildBtn">Rymuro • Rank S • Hub 8080 Online</div><script>document.getElementById("guildBtn").onclick=function(){alert("Guilda Status");}</script>
 </body>
 </html>
