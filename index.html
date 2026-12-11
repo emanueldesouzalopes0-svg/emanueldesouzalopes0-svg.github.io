@@ -52,5 +52,62 @@
   console.log("Central Rymuro atualizada!");
 </script>
 
+<!-- RYM-RAIL-START -->
+<style>
+:root{--aura:#00f5d4;--glow:rgba(0,245,212,.28);--sec:#7b2cbf}
+body[data-tier="B"]{--aura:#b5179e;--glow:rgba(181,23,158,.35);--sec:#7209b7}
+body[data-tier="AS"]{--aura:#ffb703;--glow:rgba(255,183,3,.38);--sec:#fb8500}
+body[data-tier="MONARCA"]{--aura:#ff2a6d;--glow:rgba(255,42,109,.45);--sec:#9d4edd}
+#guilda{border-color:var(--aura)!important;box-shadow:0 0 22px var(--glow)!important;transition:.4s}
+#arank{border-color:var(--aura)!important;color:var(--aura)!important}
+.rym-bar{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:9px;margin-top:5px;overflow:hidden}
+.rym-fill{height:100%;background:linear-gradient(90deg,var(--sec),var(--aura));transition:width .4s}
+.rym-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;margin:12px auto;max-width:520px;scrollbar-width:none}
+.rym-rail::-webkit-scrollbar{display:none}
+.rym-tile{flex:0 0 210px;scroll-snap-align:start;background:rgba(12,18,32,.88);border:1px solid rgba(0,245,212,.24);border-radius:14px;padding:11px;display:flex;flex-direction:column;justify-content:space-between}
+.rym-tt{font-size:10px;font-weight:800;letter-spacing:.7px;color:var(--aura);text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between}
+.rym-pill{font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.06);color:#e2e8f0;margin-bottom:4px;display:flex;justify-content:space-between}
+.rym-heat{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.rym-hc{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.07)}
+.rym-h1{background:rgba(0,245,212,.3)}.rym-h2{background:rgba(0,245,212,.6)}.rym-h3{background:var(--aura)}
+.rym-btn{background:linear-gradient(135deg,var(--sec),var(--aura));color:#050811;font-weight:800;border:none;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer}
+.rym-btn.sec{background:rgba(255,255,255,.08);color:#e2e8f0}
+#rym-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-130%);z-index:99999;background:rgba(8,14,28,.96);border:1px solid var(--aura);box-shadow:0 0 22px var(--glow);color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:700;transition:.35s;pointer-events:none}
+#rym-toast.show{transform:translateX(-50%) translateY(0)}
+.rym-mbadge{display:inline-block;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.28);color:#cbd5e1;padding:3px 9px;border-radius:7px;font-size:11px;margin:5px 0}
+</style>
+<div id="rym-toast">⚡ SISTEMA ATUALIZADO</div>
+<script>
+(function(){
+  if(window.__RYM_RAIL) return; window.__RYM_RAIL=true;
+  let snd=localStorage.getItem("rym_sound")!=="0", lastRk="", busy=false;
+  const U80="http://127.0.0."+"1:8080", U82="http://127.0.0."+"1:8082/api/keys";
+  function toast(m){const e=document.getElementById("rym-toast");if(!e)return;e.textContent=m;e.classList.add("show");if(snd)try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.setValueAtTime(587,c.currentTime);o.frequency.exponentialRampToValueAtTime(880,c.currentTime+.18);g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.24);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25);setTimeout(()=>c.close().catch(()=>{}),300);}catch(x){}clearTimeout(window.__rt);window.__rt=setTimeout(()=>e.classList.remove("show"),3200);}
+  function sync(){
+    const rk=document.getElementById("arank");
+    if(rk){const t=(rk.textContent||"").toUpperCase();const tier=t.includes("MONARCA")?"MONARCA":(t.includes("RANK A")||t.includes("RANK S"))?"AS":t.includes("RANK B")?"B":"EC";document.body.setAttribute("data-tier",tier);if(lastRk&&lastRk!==t)toast("⚡ AVANCO: "+t);lastRk=t;}
+    const v={dev:10,int:10,str:10,foc:10};
+    [["sdev","dev"],["sint","int"],["sstr","str"],["sfoc","foc"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;const n=parseInt(el.textContent,10)||10;v[k]=n;const bx=el.parentElement;if(bx){let b=bx.querySelector(".rym-bar");if(!b){b=document.createElement("div");b.className="rym-bar";b.innerHTML='<div class="rym-fill"></div>';bx.appendChild(b);}b.firstElementChild.style.width=Math.min(100,Math.max(8,Math.round(n/3.5)))+"%";}});
+    const p=document.getElementById("rym-poly");
+    if(p){const nm=x=>Math.min(1,Math.max(.15,x/350)),cx=55,cy=55,r=38;p.setAttribute("points",`${cx},${(cy-r*nm(v.dev)).toFixed(1)} ${(cx+r*nm(v.int)).toFixed(1)},${cy} ${cx},${(cy+r*nm(v.str)).toFixed(1)} ${(cx-r*nm(v.foc)).toFixed(1)},${cy}`);}
+  }
+  function compact(){const lg=document.getElementById("lgit");if(!lg||lg.dataset.ok==="1")return;const h=lg.innerHTML;if(!h||!h.includes("check 24h"))return;const lines=h.split(/<br\s*\/?>/i);let mc=0;const out=[];for(let i=0;i<lines.length;i++){if(lines[i].includes("chore(monitor): check 24h"))mc++;else if(lines[i].includes("[emanueldesouzalopes0-svg.github.io]")&&lines[i+1]&&lines[i+1].includes("chore(monitor): check 24h")){}else out.push(lines[i]);}if(mc>0){lg.dataset.ok="1";lg.innerHTML=out.join("<br>")+`<div class="rym-mbadge">🔄 ${mc}x check 24h agrupados</div>`;setTimeout(()=>{lg.dataset.ok="0";},400);}}
+  async function ping(){const p0=document.getElementById("rym-p80"),p2=document.getElementById("rym-p82");if(!p0||!p2)return;try{const r=await fetch(U80,{signal:AbortSignal.timeout(1500)});p0.textContent=r.ok?"🟢 ON":"🟡 ERR";}catch(e){p0.textContent="🟠 OFF";}try{const r=await fetch(U82,{signal:AbortSignal.timeout(1500)});p2.textContent=r.ok?"🟢 ON":"🟡 ERR";}catch(e){p2.textContent="🟠 NUVEM";}}
+  function mount(){
+    const g=document.getElementById("guilda");if(!g||document.getElementById("rym-rail"))return;
+    let hc="";for(let i=0;i<30;i++){const l=i===29?3:(i>24?2:(i%3===0?1:0));hc+=`<div class="rym-hc ${l?'rym-h'+l:''}"></div>`;}
+    const rail=document.createElement("div");rail.id="rym-rail";rail.className="rym-rail";
+    rail.innerHTML=`<div class="rym-tile"><div class="rym-tt"><span>🕸️ RADAR</span><span>→</span></div><svg viewBox="0 0 110 110" style="width:100px;height:100px;margin:auto;display:block"><polygon points="55,17 93,55 55,93 17,55" fill="none" stroke="rgba(255,255,255,.14)"/><polygon id="rym-poly" points="55,35 75,55 55,75 35,55" fill="rgba(0,245,212,.22)" stroke="var(--aura)" stroke-width="2"/><text x="55" y="11" fill="#94a3b8" font-size="8" text-anchor="middle">DEV</text><text x="102" y="58" fill="#94a3b8" font-size="8" text-anchor="middle">INT</text><text x="55" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">STR</text><text x="8" y="58" fill="#94a3b8" font-size="8" text-anchor="middle">FOC</text></svg></div><div class="rym-tile"><div class="rym-tt"><span>📡 REDE & ENXAME</span><span id="rym-snd" style="cursor:pointer">${snd?"🔊":"🔇"}</span></div><div><div class="rym-pill"><span>Hub 8080</span><b id="rym-p80">⏳</b></div><div class="rym-pill"><span>Cofre 8082</span><b id="rym-p82">⏳</b></div><div class="rym-pill"><span>Agentes</span><b>1.180 🤖</b></div></div></div><div class="rym-tile"><div class="rym-tt"><span>🔥 OFENSIVA 30D</span><span>LV30</span></div><div class="rym-heat">${hc}</div></div><div class="rym-tile"><div class="rym-tt"><span>⏱️ BOSS 25M</span><span>+150XP</span></div><div id="rym-tm" style="font-size:22px;font-weight:900;color:#fff;text-align:center;margin:4px 0">25:00</div><div style="display:flex;gap:6px;justify-content:center"><button class="rym-btn" id="rym-bs">▶ Iniciar</button><button class="rym-btn sec" id="rym-br">↺</button></div></div>`;
+    g.parentNode.insertBefore(rail,g.nextSibling);
+    document.getElementById("rym-snd").onclick=function(){snd=!snd;localStorage.setItem("rym_sound",snd?"1":"0");this.textContent=snd?"🔊":"🔇";if(snd)toast("🔊 Som Ativo");};
+    let sec=1500,iv=null;const tm=document.getElementById("rym-tm"),bs=document.getElementById("rym-bs"),br=document.getElementById("rym-br");const dt=()=>{tm.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");};
+    bs.onclick=()=>{if(iv){clearInterval(iv);iv=null;bs.textContent="▶ Retomar";return;}bs.textContent="⏸ Pausar";iv=setInterval(()=>{sec--;dt();if(sec<=0){clearInterval(iv);iv=null;sec=1500;dt();bs.textContent="▶ Iniciar";toast("🏆 BOSS VENCIDO! +150 XP");}},1000);};
+    br.onclick=()=>{clearInterval(iv);iv=null;sec=1500;dt();bs.textContent="▶ Iniciar";};
+  }
+  function run(){mount();sync();compact();ping();setInterval(ping,15000);new MutationObserver(()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{sync();compact();busy=false;});}).observe(document.body,{childList:true,subtree:true,characterData:true});}
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run();
+})();
+</script>
+<!-- RYM-RAIL-END -->
 </body>
 </html>
