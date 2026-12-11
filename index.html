@@ -612,5 +612,38 @@ body::before{background:radial-gradient(circle at 20% 15%,var(--t-a),transparent
 })();
 </script>
 
+<style id="rym-v10-css">
+.rym-tbtn{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:44px!important;padding:5px 4px!important;font-size:8.5px!important;line-height:1.18!important;letter-spacing:.3px!important;border-radius:9px!important;box-sizing:border-box!important;word-break:break-word}
+#guilda,#guilda[data-rk]{--aura:var(--t-main,#ff1e56)!important;--sec:var(--t-sub,#ffb703)!important;--glow:var(--t-glow,rgba(255,30,86,.45))!important;border-color:var(--t-main)!important}
+#guilda::before{background:conic-gradient(from 0deg,transparent 0 55%,var(--t-main) 72%,var(--t-sub) 88%,transparent 100%)!important}
+[style*="#00f0ff"],[style*="#00f5d4"]{color:var(--t-main)!important}
+[style*="#c084fc"],[style*="#a855f7"]{color:var(--t-sub)!important}
+#mlist button{background:linear-gradient(135deg,var(--t-main),var(--t-sub))!important;color:#05070d!important;box-shadow:0 0 10px var(--t-glow)!important}
+#mlist > div{border-left-color:var(--t-main)!important}
+#xbar{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 2px,transparent 2px 14px),linear-gradient(90deg,var(--t-main),var(--t-sub))!important}
+.rym-qf.on,.rym-top-pill{border-color:var(--t-main)!important;color:var(--t-main)!important}
+.rym-dock{border-color:var(--t-main)!important;box-shadow:0 0 18px var(--t-glow)!important}
+</style>
+<script id="rym-v10-js">
+(function(){
+  if(window.__RYM_V10) return; window.__RYM_V10=true;
+  const MAP={
+    crimson:{main:"#ff1e56",sub:"#ffb703",glow:"rgba(255,30,86,.45)"},
+    purple:{main:"#c77dff",sub:"#7b2cbf",glow:"rgba(199,125,255,.45)"},
+    matrix:{main:"#00ff87",sub:"#00b894",glow:"rgba(0,255,135,.42)"},
+    cyan:{main:"#00f5d4",sub:"#38bdf8",glow:"rgba(0,245,212,.42)"}
+  };
+  const orig=window.aplicarTemaSL;
+  window.aplicarTemaSL=function(k){
+    if(orig) orig(k);
+    const c=MAP[k]||MAP.crimson;
+    const r=document.documentElement.style;
+    r.setProperty("--t-main",c.main);r.setProperty("--t-sub",c.sub);r.setProperty("--t-glow",c.glow);
+    r.setProperty("--aura",c.main);r.setProperty("--sec",c.sub);r.setProperty("--glow",c.glow);
+  };
+  setTimeout(()=>window.aplicarTemaSL(localStorage.getItem("rym_theme_sl")||"crimson"),600);
+})();
+</script>
+
 </body>
 </html>
