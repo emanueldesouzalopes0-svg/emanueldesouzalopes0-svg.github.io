@@ -645,5 +645,40 @@ body::before{background:radial-gradient(circle at 20% 15%,var(--t-a),transparent
 })();
 </script>
 
+<style id="rym-v11-css">
+#hora{color:#fff!important;text-shadow:0 0 22px var(--t-main),0 0 42px var(--t-glow)!important}
+.card h2,.card h3,.card b,.card strong,[style*="font-size:2"],[style*="font-size: 2"],[style*="font-size:1.5"],[style*="font-size: 1.5"]{color:var(--t-main)!important;text-shadow:0 0 12px var(--t-glow)!important}
+.card,#guilda,.btn,button:not(.rym-tbtn):not(.rym-qf){border-color:var(--t-main)!important}
+#arank{border-color:var(--t-sub)!important;color:var(--t-sub)!important;box-shadow:0 0 14px var(--t-glow)!important}
+#rxp,#sem-tot,.rym-div{color:var(--t-main)!important}
+#guilda > div:first-child{color:var(--t-sub)!important}
+#sem-bars > div > span:first-child{color:var(--t-main)!important}
+#sem-bars > div > div{background:linear-gradient(180deg,var(--t-main),var(--t-sub))!important;box-shadow:0 0 12px var(--t-glow)!important}
+.rym-tbtn{width:100%!important;height:46px!important;padding:4px!important;font-size:8px!important;line-height:1.15!important;overflow:hidden!important}
+</style>
+<script id="rym-v11-js">
+(function(){
+  if(window.__RYM_V11) return; window.__RYM_V11=true;
+  const THEMES={
+    crimson:{main:"#ff2a5f",sub:"#ffb703",glow:"rgba(255,42,95,.5)",bg:"#140207",ta:"rgba(255,42,95,.36)",tb:"rgba(255,183,3,.24)",tg:"rgba(255,42,95,.09)",banner:"[ IMPERIAL DECREE • BLOOD MONARCH ]"},
+    purple:{main:"#c77dff",sub:"#7b2cbf",glow:"rgba(199,125,255,.5)",bg:"#090314",ta:"rgba(199,125,255,.35)",tb:"rgba(123,44,191,.28)",tg:"rgba(199,125,255,.08)",banner:"[ SHADOW DOMAIN • ARISE PROTOCOL ]"},
+    matrix:{main:"#00ff87",sub:"#38b000",glow:"rgba(0,255,135,.45)",bg:"#021109",ta:"rgba(0,255,135,.32)",tb:"rgba(56,176,0,.24)",tg:"rgba(0,255,135,.08)",banner:"[ ARCHITECT SYSTEM • ROOT ACCESS ]"},
+    cyan:{main:"#00f5d4",sub:"#38bdf8",glow:"rgba(0,245,212,.45)",bg:"#020d17",ta:"rgba(0,245,212,.32)",tb:"rgba(56,189,248,.24)",tg:"rgba(0,245,212,.08)",banner:"[ MONARCH OF ZERO • FROST CORE ]"}
+  };
+  window.aplicarTemaSL=function(k){
+    const t=THEMES[k]||THEMES.crimson;
+    const s=document.documentElement.style;
+    s.setProperty("--t-main",t.main);s.setProperty("--t-sub",t.sub);s.setProperty("--t-glow",t.glow);
+    s.setProperty("--aura",t.main);s.setProperty("--sec",t.sub);s.setProperty("--glow",t.glow);
+    s.setProperty("--bg-deep",t.bg);s.setProperty("--t-a",t.ta);s.setProperty("--t-b",t.tb);s.setProperty("--t-g",t.tg);
+    localStorage.setItem("rym_theme_sl",k);
+    document.querySelectorAll(".rym-tbtn").forEach(b=>b.classList.toggle("active",b.dataset.tk===k));
+    const g=document.getElementById("guilda");
+    if(g){const h=g.querySelector("div");if(h)h.textContent=t.banner;}
+  };
+  setTimeout(()=>window.aplicarTemaSL(localStorage.getItem("rym_theme_sl")||"crimson"),500);
+})();
+</script>
+
 </body>
 </html>
