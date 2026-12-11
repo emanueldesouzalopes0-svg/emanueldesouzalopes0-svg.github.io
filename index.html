@@ -462,5 +462,102 @@ button:active,.btn:active,.rym-btn:active{transform:translateY(2px);box-shadow:0
 })();
 </script>
 
+<style id="rym-v7-css">
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--aura),var(--sec));border-radius:9px}
+body{background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:16px 16px}
+h1{background:linear-gradient(90deg,var(--aura),#fff,var(--sec),var(--aura));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:rymTxtFlow 6s linear infinite,rymGlitch 11s infinite!important}
+@keyframes rymTxtFlow{to{background-position:200% center}}
+#hora::before{content:"[ ";color:var(--aura);opacity:.7}#hora::after{content:" ]";color:var(--sec);opacity:.7}
+#guilda{animation:rymBeat 4s ease-in-out infinite}
+@keyframes rymBeat{0%,100%{box-shadow:0 0 18px var(--glow)}50%{box-shadow:0 0 34px var(--glow)}}
+#arank{position:relative}#arank::before{content:"";position:absolute;inset:-4px;border:1px dashed var(--aura);border-radius:10px;opacity:.45;animation:rymSpin 14s linear infinite;pointer-events:none}
+#grafico-semanal{position:relative;overflow:hidden}#grafico-semanal::before{content:"❂";position:absolute;right:10px;bottom:-12px;font-size:88px;color:var(--aura);opacity:.06;animation:rymSpin 30s linear infinite;pointer-events:none}
+.rym-attr-bar{width:100%;height:3px;background:rgba(255,255,255,.1);border-radius:9px;margin-top:4px;overflow:hidden}
+.rym-attr-fill{height:100%;background:linear-gradient(90deg,var(--aura),var(--sec));transition:.4s}
+.rym-qfilters{display:flex;gap:5px;margin:6px 0 8px}.rym-qf{flex:1;padding:5px;font-size:10px;font-weight:900;border-radius:7px;border:1px solid #334155;background:#070d1d;color:#cbd5e1;cursor:pointer}.rym-qf.on{border-color:var(--aura);color:var(--aura);background:rgba(0,245,212,.1)}
+.rym-dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:rgba(6,11,24,.92);border:1px solid var(--aura);box-shadow:0 0 20px rgba(0,0,0,.8);padding:6px 12px;border-radius:99px;z-index:9996;backdrop-filter:blur(8px)}
+.rym-dock button{background:none;border:none;color:#f1f5f9;font-size:13px;font-weight:900;padding:4px 8px;box-shadow:none}
+.rym-top-pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:900;padding:3px 9px;border-radius:99px;border:1px solid var(--aura);background:rgba(0,245,212,.08);color:var(--aura);margin:4px 3px;cursor:pointer}
+body.rym-focus .card:not(:first-of-type),body.rym-focus #guilda,body.rym-focus #mlist,body.rym-focus #grafico-semanal,body.rym-focus .rym-qfilters{display:none!important}
+body.rym-oled,body.rym-oled *{background:#000!important;animation:none!important;backdrop-filter:none!important}
+</style>
+<div class="rym-dock" id="rym-dock">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Topo">⏱️</button>
+  <button onclick="document.getElementById('guilda')?.scrollIntoView({behavior:'smooth'})" title="Rank">👑</button>
+  <button onclick="document.getElementById('grafico-semanal')?.scrollIntoView({behavior:'smooth'})" title="Gráfico">📊</button>
+  <button onclick="document.getElementById('mlist')?.scrollIntoView({behavior:'smooth'})" title="Quests">⚔️</button>
+  <button id="rym-foco-btn" onclick="document.body.classList.toggle('rym-focus')" title="Modo Foco">🎯</button>
+</div>
+<script id="rym-v7-js">
+(function(){
+  if(window.__RYM_V7) return; window.__RYM_V7=true;
+  if(navigator.getBattery){navigator.getBattery().then(b=>{const chk=()=>{if(b.level<=0.2&&!b.charging)document.body.classList.add("rym-oled");};chk();b.addEventListener("levelchange",chk);});}
+
+  function initV7(){
+    const h1=document.querySelector("h1");
+    if(h1 && !document.getElementById("rym-pills")){
+      const h=JSON.parse(localStorage.getItem("rym_hist_v12")||"{}");
+      const streak=Object.values(h).filter(x=>x&&x.cm>0).length;
+      const flame=streak>=7?"🟡":streak>=3?"🟣":"🔵";
+      h1.insertAdjacentHTML("afterend",`<div id="rym-pills" style="text-align:center;margin-bottom:6px"><span class="rym-top-pill" onclick="location.href='./apis.html'">🟢 PONTE 8082→8080</span><span class="rym-top-pill">${flame} STREAK: ${streak}d</span><span class="rym-top-pill" id="rym-reset-cd">⏳ 00:00</span></div>`);
+    }
+    const ml=document.getElementById("mlist");
+    if(ml && !document.getElementById("rym-qfilters")){
+      ml.insertAdjacentHTML("beforebegin",`<div id="rym-qfilters" class="rym-qfilters"><button class="rym-qf on" onclick="filtrarQ('ALL',this)">TODAS</button><button class="rym-qf" onclick="filtrarQ('EC',this)">E • D • C</button><button class="rym-qf" onclick="filtrarQ('BA',this)">B • A</button><button class="rym-qf" onclick="filtrarQ('SS',this)">S • SS</button></div>`);
+    }
+    ["sdev","sint","sstr","sfoc"].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el && el.parentElement && !el.parentElement.querySelector(".rym-attr-bar")){
+        const v=parseInt(el.textContent||"0",10)||20;
+        const pct=Math.min(100,v%100||100);
+        el.parentElement.insertAdjacentHTML("beforeend",`<div class="rym-attr-bar"><div class="rym-attr-fill" style="width:${pct}%"></div></div>`);
+      }
+    });
+  }
+
+  window.filtrarQ=function(f,btn){
+    document.querySelectorAll(".rym-qf").forEach(b=>b.classList.remove("on"));
+    if(btn) btn.classList.add("on");
+    const ml=document.getElementById("mlist"); if(!ml) return;
+    [...ml.children].forEach(c=>{
+      const t=(c.textContent||"").toUpperCase();
+      let ok=true;
+      if(f==="EC") ok=t.includes("RANK E")||t.includes("RANK D")||t.includes("RANK C");
+      if(f==="BA") ok=t.includes("RANK B")||t.includes("RANK A");
+      if(f==="SS") ok=t.includes("RANK S");
+      c.style.display=ok?"flex":"none";
+    });
+  };
+
+  function tickV7(){
+    const now=new Date(), end=new Date(now); end.setHours(24,0,0,0);
+    const diff=Math.max(0,Math.floor((end-now)/1000));
+    const hh=String(Math.floor(diff/3600)).padStart(2,"0"), mm=String(Math.floor((diff%3600)/60)).padStart(2,"0");
+    const cd=document.getElementById("rym-reset-cd");
+    if(cd) cd.textContent=`⏳ Reset: ${hh}h ${mm}m`;
+
+    const bars=document.getElementById("sem-bars");
+    if(bars && bars.children.length===7){
+      let maxV=-1, bestIdx=-1;
+      [...bars.children].forEach((b,i)=>{
+        const v=parseInt((b.firstElementChild?.textContent||"0"),10)||0;
+        if(v>maxV){maxV=v;bestIdx=i;}
+        if(!b.dataset.tip){
+          b.dataset.tip="1"; b.style.cursor="pointer";
+          b.onclick=()=>{const t=document.getElementById("rym-toast");if(t){t.textContent="📊 DIA "+(i+1)+": "+(b.textContent||"0 XP");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}};
+        }
+      });
+      if(bestIdx>=0 && maxV>0 && !bars.children[bestIdx].dataset.crown){
+        bars.children[bestIdx].dataset.crown="1";
+        bars.children[bestIdx].firstElementChild.textContent="👑"+maxV;
+      }
+    }
+  }
+
+  setTimeout(()=>{initV7();tickV7();},750);
+  setInterval(tickV7,4000);
+})();
+</script>
+
 </body>
 </html>
