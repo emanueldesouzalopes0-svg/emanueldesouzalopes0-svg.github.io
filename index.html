@@ -369,5 +369,6 @@ h1{animation:rymGlitch 11s infinite;text-shadow:0 0 14px var(--glow)}
 })();
 </script>
 
+<script>if(typeof lerGit==="function"){const _lg=lerGit;let _lastSig="";window.lerGit=async function(){const r=await fetch("./commits-hoje.json?t="+Date.now()).then(x=>x.json()).catch(()=>({}));const sig=(r.data||"")+":"+(r.total||0)+":"+((r.commits||[])[0]?.msg||"");if(sig===localStorage.getItem("rym_git_sig")){const t=document.getElementById("rym-toast");if(t){t.textContent="🛡️ ANTI-FARM: Nenhum commit novo desde o ultimo resgate!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}return;}localStorage.setItem("rym_git_sig",sig);return _lg.apply(this,arguments);};}</script>
 </body>
 </html>
