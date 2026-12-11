@@ -562,5 +562,55 @@ body.rym-oled,body.rym-oled *{background:#000!important;animation:none!important
 <style id="rym-dark-fix">html,body{background-color:#040711!important;color:#f1f5f9!important}#hora::before,#hora::after{content:none!important}</style>
 <style id="rym-v7-boost">body::before{z-index:0!important;background:radial-gradient(circle at 18% 15%,rgba(199,125,255,.22),transparent 42%),radial-gradient(circle at 82% 85%,rgba(0,245,212,.18),transparent 42%),radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px)!important;background-size:100% 100%,100% 100%,18px 18px!important}#rym-mana-cv,.rym-glyph{z-index:0!important;opacity:.75!important}.card,#guilda,#rym-rail,h1,#rym-pills{position:relative;z-index:2}.rym-dock{left:auto!important;right:10px!important;transform:none!important;padding:4px 8px!important;gap:4px!important;opacity:.88}</style>
 <style id="rym-v8-polish">body{padding-bottom:78px!important}body::before{background:radial-gradient(circle at 20% 15%,rgba(199,125,255,.32),transparent 45%),radial-gradient(circle at 80% 80%,rgba(0,245,212,.26),transparent 45%),linear-gradient(rgba(0,245,212,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(199,125,255,.06) 1px,transparent 1px)!important;background-size:100% 100%,100% 100%,26px 26px,26px 26px!important}#rym-mana-cv{opacity:.95!important}.rym-glyph{opacity:.35!important;font-size:16px!important}.card{box-shadow:0 0 18px rgba(0,245,212,.14),inset 0 0 14px rgba(199,125,255,.1)!important}.rym-dock{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:10px!important;padding:7px 14px!important;gap:10px!important;opacity:.96!important}.rym-dock button{font-size:17px!important;padding:5px 9px!important}</style>
+<style id="rym-v9-css">
+:root{--bg-deep:#040711;--t-a:rgba(199,125,255,.28);--t-b:rgba(0,245,212,.22);--t-g:rgba(0,245,212,.06)}
+html,body{background-color:var(--bg-deep)!important;transition:background-color .45s ease}
+body::before{background:radial-gradient(circle at 20% 15%,var(--t-a),transparent 46%),radial-gradient(circle at 82% 82%,var(--t-b),transparent 46%),linear-gradient(var(--t-g) 1px,transparent 1px),linear-gradient(90deg,var(--t-g) 1px,transparent 1px)!important;background-size:100% 100%,100% 100%,26px 26px,26px 26px!important}
+.card,#guilda{border-color:var(--aura)!important;box-shadow:0 0 20px var(--glow),inset 0 1px 0 rgba(255,255,255,.16)!important}
+#guilda{position:relative;overflow:hidden}
+#guilda::after{content:"";position:absolute;top:-50%;left:-60%;width:45%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);transform:rotate(25deg);animation:rymBlade 6s ease-in-out infinite;pointer-events:none}
+@keyframes rymBlade{0%,65%{left:-60%}100%{left:140%}}
+.rym-tbtn{font-family:monospace;letter-spacing:.6px;font-size:10px!important;font-weight:900!important;padding:8px 6px!important;border:1px solid rgba(255,255,255,.18)!important;background:rgba(5,9,20,.85)!important;color:#e2e8f0!important;transition:.2s}
+.rym-tbtn.active{border-color:var(--aura)!important;color:var(--aura)!important;box-shadow:0 0 14px var(--glow)!important}
+#sem-bars > div > div{background:linear-gradient(180deg,var(--aura),var(--sec))!important}
+.rym-dot.on{background:var(--aura)!important;box-shadow:0 0 8px var(--aura)!important}
+</style>
+<script id="rym-v9-js">
+(function(){
+  if(window.__RYM_V9) return; window.__RYM_V9=true;
+  const TEMAS={
+    crimson:{label:"◈ MONARCA SANGUE ◈",aura:"#ff1e56",sec:"#ffb703",glow:"rgba(255,30,86,.42)",bg:"#130308",ta:"rgba(255,30,86,.34)",tb:"rgba(255,183,3,.22)",tg:"rgba(255,30,86,.08)",banner:"[ IMPERIAL DECREE • BLOOD MONARCH ]"},
+    purple:{label:"❖ EXÉRCITO SOMBRIO ❖",aura:"#c77dff",sec:"#5a189a",glow:"rgba(199,125,255,.42)",bg:"#080414",ta:"rgba(199,125,255,.32)",tb:"rgba(90,24,154,.26)",tg:"rgba(199,125,255,.07)",banner:"[ SHADOW DOMAIN • ARISE PROTOCOL ]"},
+    matrix:{label:"⬡ NÚCLEO ARQUITETO ⬡",aura:"#00ff87",sec:"#00b894",glow:"rgba(0,255,135,.38)",bg:"#03110a",ta:"rgba(0,255,135,.28)",tb:"rgba(0,184,148,.22)",tg:"rgba(0,255,135,.07)",banner:"[ ARCHITECT SYSTEM • ROOT ACCESS ]"},
+    cyan:{label:"✦ SOBERANO GELO ✦",aura:"#00f5d4",sec:"#38bdf8",glow:"rgba(0,245,212,.4)",bg:"#030d16",ta:"rgba(0,245,212,.3)",tb:"rgba(56,189,248,.22)",tg:"rgba(0,245,212,.07)",banner:"[ FROST MONARCH • ZERO ABSOLUTO ]"}
+  };
+
+  window.aplicarTemaSL=function(k){
+    const t=TEMAS[k]||TEMAS.crimson;
+    const r=document.documentElement.style;
+    r.setProperty("--aura",t.aura);r.setProperty("--sec",t.sec);r.setProperty("--glow",t.glow);
+    r.setProperty("--bg-deep",t.bg);r.setProperty("--t-a",t.ta);r.setProperty("--t-b",t.tb);r.setProperty("--t-g",t.tg);
+    localStorage.setItem("rym_theme_sl",k);
+    document.querySelectorAll(".rym-tbtn").forEach(b=>b.classList.toggle("active",b.dataset.tk===k));
+    const g=document.getElementById("guilda");
+    if(g){
+      const hdr=g.querySelector("div,small,span");
+      if(hdr && hdr.textContent.includes("[")) hdr.textContent=t.banner;
+    }
+  };
+
+  function montarBotoesTema(){
+    const box=document.getElementById("rym-t-theme");
+    if(!box || box.dataset.slDone) return;
+    box.dataset.slDone="1";
+    const grid=box.querySelector("div:last-child")||box;
+    grid.innerHTML=Object.entries(TEMAS).map(([k,v])=>`<button class="rym-tbtn" data-tk="${k}" onclick="aplicarTemaSL('${k}')">${v.label}</button>`).join("");
+    aplicarTemaSL(localStorage.getItem("rym_theme_sl")||"crimson");
+  }
+  setTimeout(montarBotoesTema,450);
+  setInterval(montarBotoesTema,2500);
+})();
+</script>
+
 </body>
 </html>
