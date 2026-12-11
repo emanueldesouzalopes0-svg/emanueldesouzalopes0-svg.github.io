@@ -728,7 +728,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     localStorage.clear();
     localStorage.setItem("rym_man_xp",keepMan);
     localStorage.setItem("rym_theme_sl",keepTh);
-    localStorage.setItem("rym_recalc_now","1");
+    void 0;
     location.reload();
   };
 
@@ -848,12 +848,13 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     localStorage.setItem("rym_bank_v12",String(totalXP));
     const t=document.getElementById("rym-toast");
     if(t){t.textContent=`⚖️ HISTÓRICO COMPLETO: ${totalXP} XP (${totalCommits} commits totais + ${man} XP missões)!`;t.classList.add("show");}
-    setTimeout(()=>location.replace(location.pathname),1600);
+    history.replaceState(null,"",location.pathname);if(typeof rd==="function")rd();if(typeof up==="function")up();
   }
 
   setTimeout(recalcularTodoHistorico,350);
 })();
 </script>
 
+<style id="rym-v24-boss">#rym-t-boss > div:not(.rym-tt):not(#rym-boss-clk):not(:last-child){height:6px!important;min-height:6px!important;max-height:6px!important;border-radius:99px!important;margin:6px 0!important}#rym-boss-clk{display:block!important;font-size:28px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;padding:4px 0!important}</style>
 </body>
 </html>
