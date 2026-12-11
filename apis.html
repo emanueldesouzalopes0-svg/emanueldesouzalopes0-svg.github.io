@@ -116,7 +116,7 @@ async function renderLista() {
           <div style="font-size:12px;font-weight:900;color:#00f0ff">${a.nome}</div>
           <div style="font-size:13px;font-family:monospace;color:#cbd5e1;margin-top:2px">Tag: <b>${a.prefixo}</b></div>
         </div>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px"><button onclick="testarApi('${a.id}')" id="ping-${a.id}" style="padding:7px 9px;border-radius:7px;border:1px solid #00f0ff77;background:rgba(0,240,255,0.12);color:#00f0ff;font-weight:900;cursor:pointer">⚡ Ping</button>
           ${emConfirm ? `<button onclick="cancelarDel()" style="padding:7px 9px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#cbd5e1;font-weight:800;cursor:pointer">Cancelar</button>` : ""}
           <button onclick="pedirOuExcluir('${a.id}')" style="padding:7px 11px;border-radius:7px;border:none;background:${emConfirm ? "#ef4444" : "rgba(239,68,68,0.2)"};color:${emConfirm ? "#fff" : "#fca5a5"};font-weight:900;cursor:pointer">
             ${emConfirm ? "⚠️ Confirmar Exclusão?" : "🗑️ Excluir"}
@@ -127,6 +127,7 @@ async function renderLista() {
   }).join("");
 }
 
+async function testarApi(id){const b=document.getElementById("ping-"+id);if(!b)return;b.textContent="⏳...";try{const r=await fetch("http://127.0.0.1:8082/test/"+id);const d=await r.json();b.textContent=d.ok?`🟢 ${d.ms}ms`:`🔴 ${d.status}`;b.style.color=d.ok?"#4ade80":"#f87171"}catch(e){b.textContent="🔴 OFF"}}
 function cancelarDel() { confirmId = null; renderLista(); }
 
 async function pedirOuExcluir(id) {
