@@ -479,7 +479,7 @@ h1{background:linear-gradient(90deg,var(--aura),#fff,var(--sec),var(--aura));bac
 .rym-dock button{background:none;border:none;color:#f1f5f9;font-size:13px;font-weight:900;padding:4px 8px;box-shadow:none}
 .rym-top-pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:900;padding:3px 9px;border-radius:99px;border:1px solid var(--aura);background:rgba(0,245,212,.08);color:var(--aura);margin:4px 3px;cursor:pointer}
 body.rym-focus .card:not(:first-of-type),body.rym-focus #guilda,body.rym-focus #mlist,body.rym-focus #grafico-semanal,body.rym-focus .rym-qfilters{display:none!important}
-body.rym-oled,body.rym-oled *{background:#000!important;animation:none!important;backdrop-filter:none!important}
+
 </style>
 <div class="rym-dock" id="rym-dock">
   <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Topo">⏱️</button>
@@ -491,7 +491,7 @@ body.rym-oled,body.rym-oled *{background:#000!important;animation:none!important
 <script id="rym-v7-js">
 (function(){
   if(window.__RYM_V7) return; window.__RYM_V7=true;
-  if(navigator.getBattery){navigator.getBattery().then(b=>{const chk=()=>{if(b.level<=0.2&&!b.charging)document.body.classList.add("rym-oled");};chk();b.addEventListener("levelchange",chk);});}
+  if(navigator.getBattery){navigator.getBattery().then(b=>{const chk=()=>{if(b.level<=0.2&&!b.charging)void 0;};chk();b.addEventListener("levelchange",chk);});}
 
   function initV7(){
     const h1=document.querySelector("h1");
