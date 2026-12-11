@@ -805,5 +805,55 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-v23-js">
+(function(){
+  if(window.__RYM_V23) return; window.__RYM_V23=true;
+
+  window.resetarERecalcularXP=function(){
+    const keepMan=localStorage.getItem("rym_man_xp")||"0";
+    const keepTh=localStorage.getItem("rym_theme_sl")||"crimson";
+    localStorage.clear();
+    localStorage.setItem("rym_man_xp",keepMan);
+    localStorage.setItem("rym_theme_sl",keepTh);
+    localStorage.setItem("rym_recalc_all","1");
+    if("caches" in window){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));}
+    location.replace(location.pathname+"?recalc=1&t="+Date.now());
+  };
+
+  async function recalcularTodoHistorico(){
+    const u=new URLSearchParams(location.search);
+    if(localStorage.getItem("rym_recalc_all")!=="1" && u.get("recalc")!=="1") return;
+    localStorage.removeItem("rym_recalc_all");
+    const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
+    const shas=new Set();
+    try{
+      const r0=await fetch("./commits-hoje.json?t="+Date.now()).then(x=>x.json());
+      (r0.commits||[]).forEach(c=>{if(c.sha||c.msg)shas.add(c.sha||c.msg);});
+    }catch(e){}
+    try{
+      const repos=await fetch("https://github.com").then(x=>x.json());
+      if(Array.isArray(repos)){
+        await Promise.all(repos.map(async rp=>{
+          try{
+            const cs=await fetch(`https://github.com{rp.name}/commits?per_page=100`).then(x=>x.json());
+            if(Array.isArray(cs)) cs.forEach(c=>{if(c.sha)shas.add(c.sha);});
+          }catch(e){}
+        }));
+      }
+    }catch(e){}
+    const totalCommits=shas.size;
+    const totalXP=350+man+(totalCommits*100);
+    window.__rymAllowSave=true;
+    localStorage.setItem("rym_paid_shas",JSON.stringify([...shas].slice(-1000)));
+    localStorage.setItem("rym_bank_v12",String(totalXP));
+    const t=document.getElementById("rym-toast");
+    if(t){t.textContent=`⚖️ HISTÓRICO COMPLETO: ${totalXP} XP (${totalCommits} commits totais + ${man} XP missões)!`;t.classList.add("show");}
+    setTimeout(()=>location.replace(location.pathname),1600);
+  }
+
+  setTimeout(recalcularTodoHistorico,350);
+})();
+</script>
+
 </body>
 </html>
