@@ -759,7 +759,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     localStorage.setItem("rym_bank_v12",String(total));
     const t=document.getElementById("rym-toast");
     if(t){t.textContent="⚖️ RECALCULADO: "+total+" XP ("+shas.length+" commits + "+man+" XP quests)!";t.classList.add("show");}
-    setTimeout(()=>location.reload(),1400);
+    
   }
 
   function fixBossControls(){
@@ -856,5 +856,22 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 </script>
 
 <style id="rym-v24-boss">#rym-t-boss > div:not(.rym-tt):not(#rym-boss-clk):not(:last-child){height:6px!important;min-height:6px!important;max-height:6px!important;border-radius:99px!important;margin:6px 0!important}#rym-boss-clk{display:block!important;font-size:28px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;padding:4px 0!important}</style>
+<style id="rym-v25-css">
+#rym-boss-clk{background:transparent!important;border:none!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:monospace!important;font-size:28px!important;font-weight:900!important;text-align:center!important;margin:4px 0!important;line-height:1.1!important;height:auto!important;max-height:none!important}
+</style>
+<script id="rym-v25-js">
+(function(){
+  if(window.__RYM_V25) return; window.__RYM_V25=true;
+  setTimeout(()=>{
+    const b=document.getElementById("rym-t-boss");
+    if(b){
+      [...b.children].forEach(el=>{
+        if(!el.classList.contains("rym-tt") && el.id!=="rym-boss-clk" && !el.querySelector("button")) el.remove();
+      });
+    }
+  },800);
+})();
+</script>
+
 </body>
 </html>
