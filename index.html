@@ -311,5 +311,81 @@
   </ul>
 </footer>
 
+
+<script>
+const KM = "rym_quests_blindado_v1";
+const PADRAO = [
+  { id: 1, n: "💪 Treino Físico / Flexões", r: "RANK C", x: 150, ok: false },
+  { id: 2, n: "📚 Estudo Profundo (45m)", r: "RANK C", x: 150, ok: false },
+  { id: 3, n: "💧 Hidratação 2.5L Água", r: "RANK D", x: 100, ok: false },
+  { id: 4, n: "🧠 Planejar Arquitetura 24h", r: "RANK B", x: 200, ok: false },
+  { id: 5, n: "⚡ Revisar Painel de APIs", r: "RANK B", x: 200, ok: false },
+  { id: 6, n: "🐉 Boss: Tarefa Difícil do Dia", r: "RANK S", x: 350, ok: false }
+];
+let qs = JSON.parse(localStorage.getItem(KM) || "null") || PADRAO;
+let xg = 0, cg = 0;
+
+function sv() { localStorage.setItem(KM, JSON.stringify(qs)); rd(); }
+function tg(id) { qs = qs.map(q => q.id === id ? { ...q, ok: !q.ok } : q); sv(); }
+function novasQ() {
+  qs = [...PADRAO].sort(() => Math.random() - 0.5).map((q, i) => ({ ...q, id: Date.now() + i, ok: false }));
+  sv();
+}
+function addQ() {
+  const i = document.getElementById("qtxt") || document.getElementById("nova-missao-txt");
+  if (!i || !i.value.trim()) return;
+  qs.unshift({ id: Date.now(), n: "⚔️ " + i.value.trim(), r: "RANK B", x: 150, ok: false });
+  i.value = "";
+  sv();
+}
+function rd() {
+  const ml = document.getElementById("mlist") || document.getElementById("missoes-lista");
+  if (!ml) return;
+  ml.innerHTML = qs.map(q => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:${q.ok ? 'rgba(34,197,94,0.16)' : '#060b16'};border:1px solid ${q.ok ? '#22c55e88' : '#1e293b'};border-left:3px solid ${q.ok ? '#22c55e' : '#00f0ff'};border-radius:8px;margin-bottom:6px">
+      <div><small style="color:#c084fc;font-weight:900">${q.r}</small><div style="font-size:13px;text-decoration:${q.ok ? 'line-through' : 'none'};color:${q.ok ? '#86efac' : '#f1f5f9'}">${q.n} <b style="color:#00f0ff">(+${q.x})</b></div></div>
+      <button onclick="tg(${q.id})" style="padding:6px 10px;border-radius:7px;border:none;background:${q.ok ? '#22c55e' : '#00f0ff'};color:#031208;font-weight:900;cursor:pointer">${q.ok ? '✅ FEITO' : '✅'}</button>
+    </div>
+  `).join("");
+  const f = qs.filter(q => q.ok), xo = f.reduce((s, q) => s + q.x, 0), tot = 350 + xo + xg;
+  const lv = Math.floor(tot / 250) + 2;
+  const rk = tot >= 1800 ? "RANK S" : tot >= 1200 ? "RANK A" : tot >= 850 ? "RANK B" : tot >= 600 ? "RANK C" : "RANK D";
+  const ar = document.getElementById("arank") || document.getElementById("anime-rank");
+  if (ar) ar.textContent = rk + " • LV " + lv;
+  const rx = document.getElementById("rxp");
+  if (rx) rx.textContent = tot + " XP (+" + (xo + xg) + ")";
+  const xb = document.getElementById("xbar") || document.getElementById("xp-bar");
+  if (xb) xb.style.width = Math.min(100, (tot % 1000) / 10 || 100) + "%";
+  if (document.getElementById("sdev")) document.getElementById("sdev").textContent = 24 + cg * 2;
+  if (document.getElementById("sint")) document.getElementById("sint").textContent = 21 + f.length * 2;
+  if (document.getElementById("sstr")) document.getElementById("sstr").textContent = 18 + f.length * 3;
+  if (document.getElementById("sfoc")) document.getElementById("sfoc").textContent = 20 + f.length + cg;
+}
+async function lerGit() {
+  const l = document.getElementById("lgit");
+  const pq = document.getElementById("ia-perguntas");
+  if (l) l.textContent = "⏳ Lendo telemetria da IA e GitHub...";
+  try {
+    const r = await fetch("./missoes-ia.json?t=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    xg = d.xp_git || 0;
+    cg = (d.commits_hoje || []).length;
+    if (pq && Array.isArray(d.perguntas)) {
+      pq.innerHTML = "<b style='color:#00f0ff'>🧠 PERGUNTAS DA IA PARA EVOLUÇÃO:</b><br>• " + d.perguntas.join("<br>• ");
+    }
+    if (l) {
+      l.innerHTML = cg
+        ? `<b style="color:#22c55e">✅ ${cg} ações lidas hoje (+${xg} XP):</b>` + d.commits_hoje.map(c => `<div><b style="color:#00f0ff">[${c.repo}]</b> ${c.msg}</div>`).join("")
+        : "⚠️ Nenhum commit registrado hoje em missoes-ia.json.";
+    }
+  } catch (e) {
+    if (l) l.textContent = "⚠️ Rode ia_git_missions.py no Termux para sincronizar.";
+  }
+  rd();
+}
+rd();
+lerGit();
+</script>
+
 </body>
 </html>
