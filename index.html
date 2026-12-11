@@ -294,5 +294,80 @@ body.rym-sun,body.rym-sun *{background-color:#000!important;backdrop-filter:none
 })();
 </script>
 
+<style id="rym-v5-css">
+body[data-theme="matrix"]{--aura:#00ff88;--glow:rgba(0,255,136,.32);--sec:#008f4c}
+body[data-theme="crimson"]{--aura:#ff2a6d;--glow:rgba(255,42,109,.4);--sec:#9d0208}
+body[data-theme="cyan"]{--aura:#00f5d4;--glow:rgba(0,245,212,.32);--sec:#0077b6}
+body[data-theme="abyss"]{--aura:#c77dff;--glow:rgba(199,125,255,.35);--sec:#5a189a}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(circle at 20% 20%,rgba(123,44,191,.16),transparent 45%),radial-gradient(circle at 80% 80%,rgba(0,245,212,.12),transparent 45%),linear-gradient(rgba(0,245,212,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.03) 1px,transparent 1px);background-size:100% 100%,100% 100%,28px 28px,28px 28px;animation:rymNebula 14s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9990;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0px,rgba(255,255,255,.018) 1px,transparent 1px,transparent 3px)}
+@keyframes rymNebula{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+#rym-mana-cv{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.65}
+h1{animation:rymGlitch 11s infinite;text-shadow:0 0 14px var(--glow)}
+@keyframes rymGlitch{0%,96%,100%{transform:none;text-shadow:0 0 14px var(--glow)}97%{transform:translate(-2px,1px);text-shadow:2px 0 #ff2a6d,-2px 0 #00f5d4}98%{transform:translate(2px,-1px)}}
+#hora{font-variant-numeric:tabular-nums;text-shadow:0 0 18px var(--glow);position:relative}
+#hora::after{content:attr(data-ref);display:block;font-size:.42em;opacity:.14;transform:scaleY(-1);margin-top:-6px;letter-spacing:2px;pointer-events:none}
+#guilda{position:relative;overflow:hidden;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#guilda::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,var(--aura) 85%,transparent 100%);animation:rymSpin 6s linear infinite;z-index:0;opacity:.22;pointer-events:none}
+#guilda::after{content:"❖";position:absolute;right:14px;bottom:8px;font-size:64px;color:var(--aura);opacity:.06;animation:rymSpin 24s linear infinite;pointer-events:none}
+@keyframes rymSpin{100%{transform:rotate(360deg)}}
+.rym-tile,.card{position:relative;overflow:hidden;animation:rymFadeUp .5s ease both}
+.rym-tile:active::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.18) 50%,transparent 80%);animation:rymHolo .45s ease}
+@keyframes rymHolo{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes rymFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#rym-poly{filter:drop-shadow(0 0 6px var(--aura))}
+.rym-cursor::after{content:" █";color:var(--aura);animation:rymBlink 1s steps(2) infinite}
+@keyframes rymBlink{50%{opacity:0}}
+</style>
+<canvas id="rym-mana-cv"></canvas>
+<script id="rym-v5-js">
+(function(){
+  if(window.__RYM_V5) return; window.__RYM_V5=true;
+  const savedTh=localStorage.getItem("rym_theme");
+  if(savedTh) document.body.setAttribute("data-theme",savedTh);
+
+  const cv=document.getElementById("rym-mana-cv");
+  if(cv){
+    const ctx=cv.getContext("2d");
+    const resize=()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;};
+    resize(); window.addEventListener("resize",resize,{passive:true});
+    const pts=Array.from({length:26},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.8+0.6,vy:-(Math.random()*0.35+0.12),vx:(Math.random()-0.5)*0.2}));
+    (function loop(){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      const col=getComputedStyle(document.body).getPropertyValue("--aura").trim()||"#00f5d4";
+      ctx.fillStyle=col;
+      pts.forEach(p=>{
+        p.y+=p.vy; p.x+=p.vx;
+        if(p.y<0){p.y=cv.height;p.x=Math.random()*cv.width;}
+        ctx.globalAlpha=0.35;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  function mountV5(){
+    const h=document.getElementById("hora");
+    if(h) h.setAttribute("data-ref",h.textContent||"");
+    document.querySelectorAll("div,span").forEach(el=>{
+      if(el.children.length===0 && (el.textContent||"").includes("SISTEMA OPERACIONAL 100% ONLINE")) el.classList.add("rym-cursor");
+    });
+    const rail=document.getElementById("rym-rail");
+    if(rail && !document.getElementById("rym-t-theme")){
+      rail.insertAdjacentHTML("beforeend",`<div class="rym-tile" id="rym-t-theme"><div class="rym-tt"><span>🎨 TEMA AURA</span><span>V5</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px"><button class="rym-btn sec" onclick="setRymTh('abyss')">💜 Roxo</button><button class="rym-btn sec" onclick="setRymTh('crimson')">❤️ Monarca</button><button class="rym-btn sec" onclick="setRymTh('matrix')">💚 Matrix</button><button class="rym-btn sec" onclick="setRymTh('cyan')">🩵 Ciano</button></div></div>`);
+    }
+  }
+  window.setRymTh=function(t){
+    document.body.setAttribute("data-theme",t);
+    localStorage.setItem("rym_theme",t);
+    const toast=document.getElementById("rym-toast");
+    if(toast){toast.textContent="🎨 TEMA ALTERADO: "+t.toUpperCase();toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2400);}
+  };
+
+  setTimeout(mountV5,800);
+  setInterval(()=>{const h=document.getElementById("hora");if(h)h.setAttribute("data-ref",h.textContent||"");},1000);
+})();
+</script>
+
 </body>
 </html>
