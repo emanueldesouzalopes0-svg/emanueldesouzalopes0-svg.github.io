@@ -717,7 +717,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 <style id="rym-v18-cursor">.rym-cursor::after{color:var(--t-main)!important;text-shadow:0 0 10px var(--t-main)!important}</style>
 <script id="rym-v19-polish">setTimeout(()=>{const g=document.getElementById("rym-t-git");if(g){[...g.querySelectorAll("div,p,span")].forEach(el=>{if((el.textContent||"").includes("Repos sincronizados"))el.remove();});if(!document.getElementById("rym-rst-btn")){g.insertAdjacentHTML("beforeend","<button id=\"rym-rst-btn\" class=\"rym-btn sec\" style=\"margin-top:6px;font-size:10px\" onclick=\"resetarERecalcularXP()\">⚖️ Zerar & Recalcular Git</button>");}}const seal=document.getElementById("rym-seal");if(seal)seal.textContent="◈ SOBERANO DIGITAL • RYMURO ◈";},700);</script>
 <style id="rym-v20-fit">.rym-tile{padding:11px 10px!important;overflow:hidden!important}.rym-tt{font-size:9.5px!important;gap:4px!important}.rym-tt span{font-size:8.5px!important;flex-shrink:0}#rym-t-boss div[style*="height:"]{height:8px!important;border-radius:99px!important;margin:8px 0!important}#rym-t-net div,#rym-t-titles div{font-size:10.5px!important;white-space:nowrap}</style>
-<style id="rym-v21-boss">#rym-boss-clk{font-family:monospace;font-size:26px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center;letter-spacing:2px;margin:2px 0;text-shadow:0 0 14px var(--t-glow)}#rym-t-boss > div:nth-child(2){background:transparent!important;height:auto!important}</style><script id="rym-v21-boss-js">setTimeout(()=>{const b=document.getElementById("rym-t-boss");if(!b||document.getElementById("rym-boss-clk"))return;const bar=b.children[1];if(bar){bar.insertAdjacentHTML("beforebegin","<div id=\"rym-boss-clk\">25:00</div>");}let sec=1500,iv=null;const btn=b.querySelector("button");if(btn){btn.textContent="▶ Iniciar";btn.onclick=()=>{if(iv){clearInterval(iv);iv=null;btn.textContent="▶ Retomar";return;}btn.textContent="⏸ Pausar";iv=setInterval(()=>{sec--;const m=String(Math.floor(sec/60)).padStart(2,"0"),s=String(sec%60).padStart(2,"0");const c=document.getElementById("rym-boss-clk");if(c)c.textContent=m+":"+s;if(sec<=0){clearInterval(iv);iv=null;sec=1500;if(c)c.textContent="25:00";btn.textContent="▶ Iniciar";const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;localStorage.setItem("rym_man_xp",String(man));}},1000);};}},650);</script>
+<style id="rym-v21-boss">#rym-boss-clk{font-family:monospace;font-size:26px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center;letter-spacing:2px;margin:2px 0;text-shadow:0 0 14px var(--t-glow)}#rym-t-boss > div:nth-child(2){background:transparent!important;height:auto!important}</style><script id="rym-v21-boss-js">setTimeout(()=>{const b=document.getElementById("rym-t-boss");if(!b||document.getElementById("rym-boss-clk"))return;const bar=b.children[1];if(bar){bar.insertAdjacentHTML("beforebegin","<div id=\"rym-boss-clk\">25:00</div><div id=\"rym-boss-bar-wrap\" style=\"width:100%;height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:4px 0 8px\"><div id=\"rym-boss-bar-fill\" style=\"width:100%;height:100%;background:linear-gradient(90deg,var(--t-main),var(--t-sub));transition:width .5s linear\"></div></div>");}let sec=1500,iv=null;const btn=b.querySelector("button");if(btn){btn.textContent="▶ Iniciar";btn.onclick=()=>{if(iv){clearInterval(iv);iv=null;btn.textContent="▶ Retomar";return;}btn.textContent="⏸ Pausar";iv=setInterval(()=>{sec--;const m=String(Math.floor(sec/60)).padStart(2,"0"),s=String(sec%60).padStart(2,"0");const c=document.getElementById("rym-boss-clk");if(c)c.textContent=m+":"+s;if(sec<=0){clearInterval(iv);iv=null;sec=1500;if(c)c.textContent="25:00";btn.textContent="▶ Iniciar";const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;localStorage.setItem("rym_man_xp",String(man));}},1000);};}},650);</script>
 <script id="rym-v22-js">
 (function(){
   if(window.__RYM_V22) return; window.__RYM_V22=true;
@@ -780,9 +780,9 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         if(iv){clearInterval(iv);iv=null;playBtn.textContent="▶ Retomar";return;}
         playBtn.textContent="⏸ Pausar";
         iv=setInterval(()=>{
-          sec--; renderClk();
+          sec--; renderClk();const bf=document.getElementById("rym-boss-bar-fill");if(bf)bf.style.width=((sec/1500)*100)+"%";
           if(sec<=0){
-            clearInterval(iv);iv=null;sec=1500;renderClk();playBtn.textContent="▶ Iniciar";
+            clearInterval(iv);iv=null;sec=1500;renderClk();const bf=document.getElementById("rym-boss-bar-fill");if(bf)bf.style.width=((sec/1500)*100)+"%";playBtn.textContent="▶ Iniciar";
             const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;
             localStorage.setItem("rym_man_xp",String(man));
             window.__rymAllowSave=true;
@@ -795,7 +795,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     if(rstBtn){
       rstBtn.onclick=()=>{
         if(iv){clearInterval(iv);iv=null;}
-        sec=1500; renderClk();
+        sec=1500; renderClk();const bf=document.getElementById("rym-boss-bar-fill");if(bf)bf.style.width=((sec/1500)*100)+"%";
         if(playBtn) playBtn.textContent="▶ Iniciar";
       };
     }
