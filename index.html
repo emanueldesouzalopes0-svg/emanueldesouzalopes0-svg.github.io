@@ -372,5 +372,95 @@ h1{animation:rymGlitch 11s infinite;text-shadow:0 0 14px var(--glow)}
 <script>if(typeof lerGit==="function"){const _lg=lerGit;let _lastSig="";window.lerGit=async function(){const r=await fetch("./commits-hoje.json?t="+Date.now()).then(x=>x.json()).catch(()=>({}));const sig=(r.data||"")+":"+(r.total||0)+":"+((r.commits||[])[0]?.msg||"");if(sig===localStorage.getItem("rym_git_sig")){const t=document.getElementById("rym-toast");if(t){t.textContent="🛡️ ANTI-FARM: Nenhum commit novo desde o ultimo resgate!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}return;}localStorage.setItem("rym_git_sig",sig);return _lg.apply(this,arguments);};}</script>
 <script>window.resetarERecalcularXP=async function(){Object.keys(localStorage).forEach(k=>{if(k.includes("rym")||k.includes("rpg")||k.includes("git")){if(k!=="rym_theme"&&k!=="rym_sound")localStorage.removeItem(k);}});localStorage.removeItem("rym_paid_shas");location.reload();return;(()=>{const t=document.getElementById("rym-toast");if(t){t.textContent="⚖️ XP RESETADO E RECALCULADO PELO GIT REAL!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200);}},300);};setTimeout(()=>{const g=document.getElementById("rym-t-git");if(g&&!document.getElementById("rym-rst-btn")){g.insertAdjacentHTML("beforeend","<button id=\"rym-rst-btn\" class=\"rym-btn sec\" style=\"margin-top:4px;font-size:10px\" onclick=\"resetarERecalcularXP()\">⚖️ Zerar & Recalcular Git</button>");}},1200);</script>
 <script>setTimeout(()=>{const r=document.getElementById("rym-rail"),t=document.getElementById("rym-t-theme"),dots=document.getElementById("rym-dots");if(r&&t&&r.children[1]){r.insertBefore(t,r.children[1]);}if(r&&dots){dots.innerHTML=[...r.children].map((_,i)=>`<span class="rym-dot ${i===0?"on":""}"></span>`).join("");}document.querySelectorAll(".card,#guilda,.rym-tile").forEach((el,idx)=>{el.style.opacity="0";el.style.animation="rymFadeUp .55s cubic-bezier(.22,1,.36,1) "+(idx*0.07)+"s forwards";});},350);</script>
+<style id="rym-v6-css">
+body{box-shadow:inset 0 0 70px rgba(0,0,0,.78)}
+.rym-rift{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--aura),#fff,var(--aura),transparent);box-shadow:0 0 14px var(--aura);z-index:9995;animation:rymRift 3.5s ease-in-out infinite}
+@keyframes rymRift{0%,100%{opacity:.55;transform:scaleX(.92)}50%{opacity:1;transform:scaleX(1)}}
+.card,#guilda{backdrop-filter:blur(8px);outline:1px solid rgba(255,255,255,.06);outline-offset:-4px;background-image:linear-gradient(var(--aura),var(--aura)),linear-gradient(var(--aura),var(--aura)),linear-gradient(var(--aura),var(--aura)),linear-gradient(var(--aura),var(--aura));background-repeat:no-repeat;background-size:10px 2px,2px 10px;background-position:top left,top left,bottom right,bottom right}
+#guilda[data-rk="RANK E"]{--aura:#00f5d4;--glow:rgba(0,245,212,.35)}
+#guilda[data-rk="RANK D"]{--aura:#22c55e;--glow:rgba(34,197,94,.35)}
+#guilda[data-rk="RANK C"]{--aura:#38bdf8;--glow:rgba(56,189,248,.4)}
+#guilda[data-rk="RANK B"]{--aura:#c084fc;--glow:rgba(192,132,252,.42)}
+#guilda[data-rk="RANK A"]{--aura:#fbbf24;--glow:rgba(251,191,36,.45)}
+#guilda[data-rk*="RANK S"],#guilda[data-rk*="MONARCA"]{--aura:#ff2a6d;--glow:rgba(255,42,109,.5)}
+#xbar{position:relative;overflow:hidden;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 2px,transparent 2px 14px),linear-gradient(90deg,var(--aura),#a855f7)!important}
+#xbar::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:rymShimmer 2.2s infinite}
+@keyframes rymShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.rym-hex{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);background:rgba(255,255,255,.07)}
+button,.btn,.rym-btn{box-shadow:0 2px 0 rgba(0,0,0,.6);transition:transform .08s,box-shadow .08s}
+button:active,.btn:active,.rym-btn:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.6)}
+.rym-ripple{position:fixed;width:14px;height:14px;border:2px solid var(--aura);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:rymRip .55s ease-out forwards;z-index:9998}
+@keyframes rymRip{to{transform:translate(-50%,-50%) scale(4.2);opacity:0}}
+.rym-glyph{position:fixed;pointer-events:none;color:var(--aura);opacity:.16;font-size:13px;z-index:-1;animation:rymGlyphUp 14s linear infinite}
+@keyframes rymGlyphUp{0%{transform:translateY(105vh) rotate(0deg);opacity:0}20%{opacity:.18}80%{opacity:.18}100%{transform:translateY(-10vh) rotate(180deg);opacity:0}}
+.rym-div{text-align:center;font-size:9px;letter-spacing:3px;color:var(--aura);opacity:.55;margin:10px 0;font-weight:900}
+.rym-sys-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:rgba(6,11,24,.94);border:2px solid var(--aura);outline:1px solid #fff4;outline-offset:-5px;box-shadow:0 0 36px var(--glow);padding:16px 24px;border-radius:12px;color:#fff;font-weight:900;text-align:center;z-index:9999;opacity:0;pointer-events:none;transition:.25s}
+.rym-sys-pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rym-seal{text-align:center;font-size:10px;letter-spacing:2px;color:#64748b;padding:14px 0 6px;font-weight:800}
+</style>
+<div class="rym-rift"></div>
+<div id="rym-sys-pop" class="rym-sys-pop">[ SYSTEM NOTIFICATION ]<br><span id="rym-sys-txt" style="color:var(--aura);font-size:15px">LEVEL UP!</span></div>
+<script id="rym-v6-js">
+(function(){
+  if(window.__RYM_V6) return; window.__RYM_V6=true;
+  const glyphs=["◈","⬡","✧","❖"];
+  for(let i=0;i<10;i++){
+    const g=document.createElement("span"); g.className="rym-glyph";
+    g.textContent=glyphs[i%glyphs.length];
+    g.style.left=(8+i*9)+"%"; g.style.animationDelay=(i*1.3)+"s";
+    document.body.appendChild(g);
+  }
+  document.addEventListener("pointerdown",e=>{
+    const r=document.createElement("span"); r.className="rym-ripple";
+    r.style.left=e.clientX+"px"; r.style.top=e.clientY+"px";
+    document.body.appendChild(r); setTimeout(()=>r.remove(),600);
+  },{passive:true});
+
+  function scramble(el){
+    if(!el||el.dataset.sc) return; el.dataset.sc="1";
+    const fin=el.textContent.trim(); const num=parseInt(fin.replace(/\D/g,""),10);
+    if(isNaN(num)||num<=0) return;
+    let step=0; const iv=setInterval(()=>{
+      step++; el.textContent=fin.replace(/\d+/,Math.floor(Math.random()*num*1.2));
+      if(step>=8){clearInterval(iv);el.textContent=fin;}
+    },45);
+  }
+
+  let prevLv="";
+  function syncV6(){
+    const g=document.getElementById("guilda"), ar=document.getElementById("arank");
+    if(g && ar){
+      const txt=(ar.textContent||"").toUpperCase();
+      const rk=txt.split("•")[0].trim();
+      g.setAttribute("data-rk",rk);
+      if(prevLv && prevLv!==txt){
+        const pop=document.getElementById("rym-sys-pop"), st=document.getElementById("rym-sys-txt");
+        if(pop&&st){st.textContent="EVOLUCAO: "+txt;pop.classList.add("on");setTimeout(()=>pop.classList.remove("on"),3000);}
+      }
+      prevLv=txt;
+    }
+    ["sdev","sint","sstr","sfoc"].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el && el.parentElement && !el.parentElement.classList.contains("rym-hex-done")){
+        el.parentElement.classList.add("rym-hex-done");
+        const first=el.parentElement.firstElementChild;
+        if(first) first.classList.add("rym-hex");
+      }
+      scramble(el);
+    });
+    scramble(document.getElementById("latencia"));
+    const ml=document.getElementById("mlist");
+    if(ml && !document.getElementById("rym-qdiv")){
+      ml.insertAdjacentHTML("beforebegin",`<div id="rym-qdiv" class="rym-div">// QUEST LOG • SISTEMA ATIVO //</div>`);
+    }
+    if(!document.getElementById("rym-seal")){
+      document.body.insertAdjacentHTML("beforeend",`<div id="rym-seal" class="rym-seal">◈ SOBERANO DAS SOMBRAS • SYNCED 24/7 ◈</div>`);
+    }
+  }
+  setTimeout(syncV6,600);
+  setInterval(syncV6,3000);
+})();
+</script>
+
 </body>
 </html>
