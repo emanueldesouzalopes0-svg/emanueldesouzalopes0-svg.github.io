@@ -109,5 +109,88 @@ body[data-tier="MONARCA"]{--aura:#ff2a6d;--glow:rgba(255,42,109,.45);--sec:#9d4e
 })();
 </script>
 <!-- RYM-RAIL-END -->
+<script id="rym-v3-cards">
+(function(){
+  if(window.__RYM_V3) return; window.__RYM_V3=true;
+  function addExtraTiles(){
+    const rail=document.getElementById("rym-rail");
+    if(!rail || document.getElementById("rym-t-lv30")) return;
+    const extra=`
+      <div class="rym-tile" id="rym-t-lv30">
+        <div class="rym-tt"><span>👑 PROJECAO LV 30</span><span>MONARCA</span></div>
+        <div id="rym-lv-info" style="font-size:12px;font-weight:800;color:#fff;margin:2px 0">Calculando XP...</div>
+        <div id="rym-lv-days" style="font-size:10px;color:#94a3b8">Ritmo: 25+ acoes/dia</div>
+      </div>
+      <div class="rym-tile" id="rym-t-titles">
+        <div class="rym-tt"><span>📜 TITULOS ATIVOS</span><span>GUILD</span></div>
+        <div id="rym-titles-box" style="font-size:11px;line-height:1.45;color:#e2e8f0"></div>
+      </div>
+      <div class="rym-tile" id="rym-t-git">
+        <div class="rym-tt"><span>⚡ PULSO DO GIT</span><span>LIVE</span></div>
+        <div id="rym-git-info" style="font-size:11px;color:#cbd5e1;margin-bottom:6px">Repos sincronizados 24/7</div>
+        <button class="rym-btn" onclick="if(typeof lerGit==='function')lerGit()">🔄 Ler Git Agora</button>
+      </div>
+      <div class="rym-tile" id="rym-t-flash">
+        <div class="rym-tt"><span>🎲 QUEST RELAMPAGO</span><span>2X XP</span></div>
+        <div id="rym-fq-txt" style="font-size:11px;font-weight:700;color:#fff;margin-bottom:6px">Revisar 1 skill do Jarvis</div>
+        <button class="rym-btn" id="rym-fq-btn">⚡ Concluir (+200 XP)</button>
+      </div>
+      <div class="rym-tile" id="rym-t-save">
+        <div class="rym-tt"><span>☁️ SAVE RPG</span><span>BACKUP</span></div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:6px">Exporta XP, Rank e Atributos</div>
+        <button class="rym-btn sec" id="rym-save-btn">💾 Copiar Save JSON</button>
+      </div>`;
+    rail.insertAdjacentHTML("beforeend", extra);
+
+    const quests=["Revisar 1 skill do Jarvis","Beber 500ml de agua agora","Rodar jarvis-scan no Termux","Organizar 1 pasta do repo","15 min foco sem celular"];
+    let qi=0;
+    document.getElementById("rym-fq-btn").onclick=function(){
+      try{
+        const k=Object.keys(localStorage).find(x=>x.includes("rymuro")||x.includes("rpg"));
+        if(k){const o=JSON.parse(localStorage.getItem(k));if(typeof o.xp==="number"){o.xp+=200;localStorage.setItem(k,JSON.stringify(o));if(typeof rd==="function")rd();}}
+      }catch(e){}
+      qi=(qi+1)%quests.length;
+      document.getElementById("rym-fq-txt").textContent=quests[qi];
+      const t=document.getElementById("rym-toast");if(t){t.textContent="⚡ QUEST RELAMPAGO +200 XP!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+    };
+
+    document.getElementById("rym-save-btn").onclick=function(){
+      const dump={};
+      Object.keys(localStorage).forEach(k=>{if(k.includes("rym")||k.includes("rpg")||k.includes("git"))dump[k]=localStorage.getItem(k);});
+      navigator.clipboard?.writeText(JSON.stringify(dump));
+      this.textContent="✅ Save Copiado!";
+      setTimeout(()=>{this.textContent="💾 Copiar Save JSON";},2500);
+    };
+  }
+
+  function refreshV3(){
+    addExtraTiles();
+    const rxp=document.getElementById("rxp");
+    const lvInfo=document.getElementById("rym-lv-info");
+    if(rxp && lvInfo){
+      const m=(rxp.textContent||"").match(/(\d+)\s*XP/);
+      const cur=m?parseInt(m[1],10):93630;
+      const meta=300000;
+      const faltam=Math.max(0,meta-cur);
+      lvInfo.textContent=faltam===0?"👑 MONARCA ALCANCADO!":`Faltam ${faltam.toLocaleString("pt-BR")} XP`;
+      const dias=Math.max(1,Math.ceil(faltam/4500));
+      document.getElementById("rym-lv-days").textContent=faltam===0?"Nivel Maximo Ativo":`Estimativa: ~${dias} dia(s) no ritmo atual`;
+    }
+    const tb=document.getElementById("rym-titles-box");
+    if(tb){
+      const dev=parseInt(document.getElementById("sdev")?.textContent||"0",10);
+      const str=parseInt(document.getElementById("sstr")?.textContent||"0",10);
+      const list=[];
+      if(dev>=100) list.push("⚔️ Arquiteto das Sombras");
+      if(str>=400) list.push("🛡️ Tita Imparavel");
+      list.push("🔥 Soberano 24/7");
+      tb.innerHTML=list.join("<br>");
+    }
+  }
+  setTimeout(refreshV3,500);
+  setInterval(refreshV3,4000);
+})();
+</script>
+
 </body>
 </html>
