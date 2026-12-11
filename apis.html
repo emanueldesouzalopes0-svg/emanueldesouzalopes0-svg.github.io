@@ -43,20 +43,12 @@ const LKEY = "rym_vault_apis_v1";
 let visivel = false;
 let confirmId = null;
 
-function prefixoSeguro(k) {
-  k = (k || "").trim();
-  if (!k) return "***";
-  if (k.includes("_")) {
-    const p = k.split("_")[0];
-    return p + "_***" + k.slice(-3);
-  }
-  return k.slice(0, 4) + "***" + k.slice(-3);
-}
+function prefixoSeguro(k){k=(k||"").trim();if(!k)return"***";if(k.includes("_")){const p=k.split("_")[0];return p+"_***"+k.slice(-3)}return k.slice(0,4)+"***"+k.slice(-3)}
 
 async function checarPonte() {
   const st = document.getElementById("status-ponte");
   try {
-    const r = await fetch("http://127.0.0");
+    const r = await fetch("http://127.0.0.1:8082/apis");
     const d = await r.json();
     st.innerHTML = `<b style="color:#22c55e">🟢 PONTE 8082 → 8080 ATIVA</b> • ${d.total} APIs sincronizadas com as IAs locais.`;
   } catch (e) {
@@ -75,7 +67,7 @@ async function salvarApi() {
   localStorage.setItem(LKEY, JSON.stringify(local));
 
   try {
-    await fetch("http://127.0.0", {
+    await fetch("http://127.0.0.1:8082/apis", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(item)
@@ -105,7 +97,7 @@ async function renderLista() {
   });
 
   try {
-    const r = await fetch("http://127.0.0");
+    const r = await fetch("http://127.0.0.1:8082/apis");
     const d = await r.json();
     (d.apis || []).forEach(x => mapa.set(String(x.id), { id: String(x.id), nome: x.nome, prefixo: x.prefixo }));
   } catch (e) {}
@@ -146,7 +138,7 @@ async function pedirOuExcluir(id) {
   confirmId = null;
   const local = JSON.parse(localStorage.getItem(LKEY) || "[]").filter(x => String(x.id) !== String(id));
   localStorage.setItem(LKEY, JSON.stringify(local));
-  try { await fetch("http://127.0.0" + id, { method: "DELETE" }); } catch (e) {}
+  try { await fetch("http://127.0.0.1:8082/apis/" + id, { method: "DELETE" }); } catch (e) {}
   checarPonte();
   renderLista();
 }
