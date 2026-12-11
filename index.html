@@ -192,5 +192,107 @@ body[data-tier="MONARCA"]{--aura:#ff2a6d;--glow:rgba(255,42,109,.45);--sec:#9d4e
 })();
 </script>
 
+<style id="rym-v4-css">
+.rym-dots{display:flex;justify-content:center;gap:5px;margin:4px 0 10px}
+.rym-dot{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);transition:.3s}
+.rym-dot.on{width:16px;background:var(--aura);box-shadow:0 0 8px var(--glow)}
+.rym-daybar{width:70%;height:3px;background:rgba(255,255,255,.1);border-radius:9px;margin:6px auto 0;overflow:hidden}
+.rym-dayfill{height:100%;background:linear-gradient(90deg,#00f5d4,#b5179e)}
+.rym-ecg{width:100%;height:18px;margin-top:4px;overflow:hidden}
+.rym-ecg path{fill:none;stroke:var(--aura);stroke-width:2;stroke-dasharray:120;animation:rymPulse 2.4s linear infinite}
+@keyframes rymPulse{0%{stroke-dashoffset:240}100%{stroke-dashoffset:0}}
+.rym-q-dev{border-left:3px solid #38bdf8!important}
+.rym-q-int{border-left:3px solid #c084fc!important}
+.rym-q-str{border-left:3px solid #fb923c!important}
+.rym-q-foc{border-left:3px solid #34d399!important}
+.rym-rare-epic{color:#fbbf24;font-weight:800}
+.rym-rare-rare{color:#38bdf8;font-weight:800}
+body.rym-night{filter:brightness(.82) saturate(.9)}
+body.rym-sun,body.rym-sun *{background-color:#000!important;backdrop-filter:none!important}
+</style>
+<script id="rym-v4-js">
+(function(){
+  if(window.__RYM_V4) return; window.__RYM_V4=true;
+  let sun=false, startXp=null, startTs=Date.now();
+  const hr=new Date().getHours();
+  if(hr>=22||hr<6) document.body.classList.add("rym-night");
+
+  function initV4(){
+    const rail=document.getElementById("rym-rail");
+    if(rail && !document.getElementById("rym-dots")){
+      const dots=document.createElement("div"); dots.id="rym-dots"; dots.className="rym-dots";
+      const n=rail.children.length||9;
+      for(let i=0;i<n;i++) dots.innerHTML+=`<span class="rym-dot ${i===0?'on':''}"></span>`;
+      rail.parentNode.insertBefore(dots,rail.nextSibling);
+      rail.addEventListener("scroll",()=>{
+        const idx=Math.min(n-1,Math.round(rail.scrollLeft/195));
+        [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===idx));
+      },{passive:true});
+
+      rail.insertAdjacentHTML("beforeend",`<div class="rym-tile"><div class="rym-tt"><span>☀️ VISOR & RITMO</span><span id="rym-xph">⚡ 0 XP/h</span></div><div style="font-size:10px;color:#94a3b8;margin-bottom:6px">Contraste sob sol forte</div><button class="rym-btn sec" id="rym-sun-btn">☀️ Modo Sol: OFF</button></div>`);
+      document.getElementById("rym-sun-btn").onclick=function(){
+        sun=!sun; document.body.classList.toggle("rym-sun",sun);
+        this.textContent=sun?"🌑 Modo Neon: ON":"☀️ Modo Sol: OFF";
+      };
+    }
+
+    const hEl=document.getElementById("hora");
+    if(hEl && !hEl.dataset.v4){
+      hEl.dataset.v4="1";
+      hEl.title="Duplo toque: Ler Git + Recarregar";
+      hEl.ondblclick=()=>{if(typeof lerGit==="function")lerGit();setTimeout(()=>location.reload(),900);};
+      const bar=document.createElement("div"); bar.className="rym-daybar";
+      const pct=Math.round(((new Date().getHours()*60+new Date().getMinutes())/1440)*100);
+      bar.innerHTML=`<div class="rym-dayfill" style="width:${pct}%"></div>`;
+      hEl.parentNode.appendChild(bar);
+    }
+
+    const lat=document.getElementById("latencia");
+    if(lat && lat.parentElement && !lat.parentElement.querySelector(".rym-ecg")){
+      lat.parentElement.insertAdjacentHTML("beforeend",`<svg class="rym-ecg" viewBox="0 0 120 20"><path d="M0,10 L35,10 L42,3 L48,18 L55,6 L60,10 L120,10"/></svg>`);
+    }
+  }
+
+  function enhanceLists(){
+    const rxp=document.getElementById("rxp");
+    if(rxp){
+      const m=(rxp.textContent||"").match(/(\d+)\s*XP/);
+      if(m){
+        const cur=parseInt(m[1],10);
+        if(startXp===null) startXp=cur;
+        const hrs=Math.max(0.05,(Date.now()-startTs)/3600000);
+        const rate=Math.max(0,Math.round((cur-startXp)/hrs));
+        const xph=document.getElementById("rym-xph");
+        if(xph) xph.textContent=`⚡ ${rate} XP/h`;
+      }
+    }
+    const ml=document.getElementById("mlist");
+    if(ml){
+      [...ml.children].forEach(c=>{
+        const t=c.textContent||"";
+        if(t.includes("Skill")||t.includes("Projeto")||t.includes("Codigo")) c.classList.add("rym-q-dev");
+        else if(t.includes("Estudo")||t.includes("Docs")) c.classList.add("rym-q-int");
+        else if(t.includes("Treino")||t.includes("Agua")) c.classList.add("rym-q-str");
+        else c.classList.add("rym-q-foc");
+        const cb=c.querySelector("input[type=checkbox]");
+        if(cb && cb.checked) c.style.order="99";
+      });
+      ml.style.display="flex"; ml.style.flexDirection="column";
+    }
+    const lg=document.getElementById("lgit");
+    if(lg && !lg.dataset.r4 && lg.innerHTML.includes("feat(")){
+      lg.dataset.r4="1";
+      lg.innerHTML=lg.innerHTML
+        .replace(/feat\(([^)]+)\):/g,'<span class="rym-rare-epic">[EPICO] feat($1):</span>')
+        .replace(/fix\(([^)]+)\):/g,'<span class="rym-rare-rare">[RARO] fix($1):</span>');
+      setTimeout(()=>{lg.dataset.r4="";},500);
+    }
+  }
+
+  setTimeout(()=>{initV4();enhanceLists();},700);
+  setInterval(enhanceLists,3500);
+})();
+</script>
+
 </body>
 </html>
