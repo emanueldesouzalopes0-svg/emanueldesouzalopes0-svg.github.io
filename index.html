@@ -454,7 +454,7 @@ button:active,.btn:active,.rym-btn:active{transform:translateY(2px);box-shadow:0
       ml.insertAdjacentHTML("beforebegin",`<div id="rym-qdiv" class="rym-div">// QUEST LOG • SISTEMA ATIVO //</div>`);
     }
     if(!document.getElementById("rym-seal")){
-      document.body.insertAdjacentHTML("beforeend",`<div id="rym-seal" class="rym-seal">◈ SOBERANO DAS SOMBRAS • SYNCED 24/7 ◈</div>`);
+      document.body.insertAdjacentHTML("beforeend",`<div id="rym-seal" class="rym-seal">◈ SOBERANO DIGITAL • RYMURO ◈</div>`);
     }
   }
   setTimeout(syncV6,600);
@@ -715,5 +715,6 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 <style id="rym-v16-final">h1,h1 *{color:var(--t-main)!important;-webkit-text-fill-color:var(--t-main)!important;background:none!important;text-shadow:0 0 18px var(--t-glow)!important}.rym-ripple{border-color:var(--t-main)!important;box-shadow:0 0 14px var(--t-main)!important}.rym-glyph{color:var(--t-main)!important}.rym-dot.on{background:var(--t-main)!important;box-shadow:0 0 10px var(--t-main)!important}.card:first-of-type,[class*="clock"],[id*="clock"]{border-color:var(--t-main)!important}</style><script>const _o16=window.aplicarTemaSL;window.aplicarTemaSL=function(k){if(_o16)_o16(k);const cv=document.getElementById("rym-mana-cv");if(cv)cv.style.filter=k==="crimson"?"hue-rotate(165deg) saturate(2)":k==="purple"?"hue-rotate(105deg) saturate(1.8)":k==="matrix"?"hue-rotate(-35deg) saturate(1.8)":"none";};setTimeout(()=>window.aplicarTemaSL(localStorage.getItem("rym_theme_sl")||"crimson"),450);</script>
 <style id="rym-v17-rift">.rym-rift{background:linear-gradient(90deg,transparent,var(--t-main),var(--t-sub),#fff,var(--t-sub),var(--t-main),transparent)!important;box-shadow:0 0 14px var(--t-main)!important}.rym-dayfill{background:linear-gradient(90deg,var(--t-main),var(--t-sub))!important}</style>
 <style id="rym-v18-cursor">.rym-cursor::after{color:var(--t-main)!important;text-shadow:0 0 10px var(--t-main)!important}</style>
+<script id="rym-v19-polish">setTimeout(()=>{const g=document.getElementById("rym-t-git");if(g){[...g.querySelectorAll("div,p,span")].forEach(el=>{if((el.textContent||"").includes("Repos sincronizados"))el.remove();});if(!document.getElementById("rym-rst-btn")){g.insertAdjacentHTML("beforeend","<button id=\"rym-rst-btn\" class=\"rym-btn sec\" style=\"margin-top:6px;font-size:10px\" onclick=\"resetarERecalcularXP()\">⚖️ Zerar & Recalcular Git</button>");}}const seal=document.getElementById("rym-seal");if(seal)seal.textContent="◈ SOBERANO DIGITAL • RYMURO ◈";},700);</script>
 </body>
 </html>
