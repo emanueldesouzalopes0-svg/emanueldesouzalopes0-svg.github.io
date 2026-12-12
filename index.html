@@ -1351,7 +1351,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 (function(){
   if(window.__RYM_TITLES_LOCK) return; window.__RYM_TITLES_LOCK=true;
 
-  const RANK_TITLES = [
+  const ALL_TITLES = [
     { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema" },
     { minXp: 1500,  icon: "🛡️", name: "Caçador de Bugs" },
     { minXp: 5000,  icon: "⚡", name: "Arquiteto de Scripts" },
@@ -1362,52 +1362,63 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 
   function getUnlocked(){
     const xp = parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
-    return RANK_TITLES.filter(t => xp >= t.minXp);
+    return ALL_TITLES.filter(t => xp >= t.minXp);
   }
 
-  function enforceTitles(){
-    // 1. Garante que "Soberano 24/7" nunca volte
+  function injectInsideNativeBox(){
+    // 1. Garante "Soberano" sem 24/7
     document.querySelectorAll("div, span, p, b, strong").forEach(el => {
       if(el.children.length === 0 && el.textContent && el.textContent.includes("Soberano 24/7")){
         el.textContent = el.textContent.replace(/Soberano\s*24\/7/g, "Soberano");
       }
     });
 
-    // 2. Mantem a lista de titulos desbloqueados fixa dentro do card TITULOS ATIVOS
-    const header = [...document.querySelectorAll("div, span")].find(
-      el => el.children.length === 0 && (el.textContent || "").trim().toUpperCase() === "TITULOS ATIVOS"
+    // 2. Acha o elemento nativo "Soberano" dentro do card TITULOS ATIVOS
+    const sobEl = [...document.querySelectorAll("div, span")].find(
+      el => el.children.length === 0 && (el.textContent || "").includes("Soberano") && el.textContent.length < 30
     );
-    if(!header || !header.parentElement) return;
-    const card = header.parentElement.parentElement;
-    if(!card || card.querySelector("#rym-titles-list")) return;
+    if(!sobEl || !sobEl.parentElement) return;
 
-    const unlocked = getUnlocked();
-    const box = document.createElement("div");
-    box.id = "rym-titles-list";
-    box.style.cssText = "display:flex;flex-direction:column;gap:5px;margin:8px 0;font-size:11.5px;color:#e2e8f0;";
-    box.innerHTML = unlocked.slice(-4).reverse().map(t =>
-      `<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:4px 8px;border-radius:7px;display:flex;align-items:center;gap:6px;">
-        <span>${t.icon}</span><b style="color:#f8fafc">${t.name}</b>
-      </div>`
-    ).join("");
-    header.parentElement.insertAdjacentElement("afterend", box);
+    const nativeContainer = sobEl.parentElement;
+    // Ajusta o container nativo para mostrar todos os titulos alinhados sem cortar
+    nativeContainer.style.display = "flex";
+    nativeContainer.style.flexDirection = "column";
+    nativeContainer.style.justifyContent = "flex-start";
+    nativeContainer.style.gap = "5px";
+    nativeContainer.style.maxHeight = "135px";
+    nativeContainer.style.overflowY = "auto";
+    nativeContainer.style.marginTop = "8px";
+
+    if(nativeContainer.querySelector(".rym-extra-title")) return;
+
+    const existingText = nativeContainer.textContent || "";
+    const unlocked = getUnlocked().reverse();
+
+    unlocked.forEach(t => {
+      if(existingText.includes(t.name)) return;
+      const row = document.createElement("div");
+      row.className = "rym-extra-title";
+      row.style.cssText = "font-size:12.5px;color:#e2e8f0;display:flex;align-items:center;gap:6px;line-height:1.3;";
+      row.innerHTML = `<span>${t.icon}</span><span>${t.name}</span>`;
+      nativeContainer.insertBefore(row, nativeContainer.firstChild);
+    });
   }
 
-  const obs = new MutationObserver(() => enforceTitles());
+  const obs = new MutationObserver(() => injectInsideNativeBox());
   obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
   setTimeout(async () => {
-    enforceTitles();
+    injectInsideNativeBox();
     const unlocked = getUnlocked();
     localStorage.setItem("rym_unlocked_titles", JSON.stringify(unlocked));
     if(window.RymCloud && window.RymCloud.getTok()){
       await window.RymCloud.write("titles.json", {
         titles: unlocked,
-        active_title: unlocked[unlocked.length - 1]?.name || "Soberano",
+        active_title: "Blood Monarch Supremo",
         updated_at: Date.now()
       });
     }
-  }, 600);
+  }, 500);
 })();
 </script>
 
