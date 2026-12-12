@@ -2007,68 +2007,67 @@ setInterval(() => {
 })();
 </script>
 
-<script id="rym-v38-grid-lock">
-(function(){
-  if(window.__RYM_V38) return; window.__RYM_V38=true;
-  function keepTop4Cards(){
-    const claude=[...document.querySelectorAll("div")].find(el=>el.children.length<=5 && /Servidor Claude/i.test(el.textContent||"") && /Online - 100%/i.test(el.textContent||""));
-    if(!claude || !claude.parentElement) return;
-    const grid=claude.parentElement;
-    grid.style.setProperty("display","grid","important");
-    grid.style.setProperty("grid-template-columns","1fr 1fr","important");
-    [...grid.children].forEach(card=>{
-      card.style.setProperty("display","block","important");
-      card.style.setProperty("visibility","visible","important");
-      card.style.setProperty("opacity","1","important");
-      card.hidden=false;
-    });
-  }
-  const obs=new MutationObserver(()=>keepTop4Cards());
-  obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["style","class","hidden"]});
-  setInterval(keepTop4Cards,400);
-  setTimeout(keepTop4Cards,150);
-})();
-</script>
-
-<style id="rym-v40-css">
+<style id="rym-v41-css">
 body{padding-bottom:115px!important}
 #mlist{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
-<script id="rym-v40-js">
+<script id="rym-v41-js">
 (function(){
-  if(window.__RYM_V40) return; window.__RYM_V40=true;
-  // 1. Garante tema salvo (padrao crimson) logo ao abrir
+  if(window.__RYM_V41) return; window.__RYM_V41=true;
   const th=localStorage.getItem("rym_theme_sl")||"crimson";
   localStorage.setItem("rym_theme_sl",th);
   if(typeof window.aplicarTemaSL==="function") window.aplicarTemaSL(th);
 
-  function fixOnlySafeBlocks(){
-    // Mantem os 4 cards do topo em grade 2x2
-    const claude=[...document.querySelectorAll("div")].find(el=>el.children.length<=5 && /Servidor Claude/i.test(el.textContent||"") && /Online - 100%/i.test(el.textContent||""));
-    if(claude && claude.parentElement){
-      const g=claude.parentElement;
-      g.style.setProperty("display","grid","important");
-      g.style.setProperty("grid-template-columns","1fr 1fr","important");
-      [...g.children].forEach(c=>{c.style.setProperty("display","block","important");c.hidden=false;});
-    }
-    // Mantem o carrossel das abas (RADAR / REDE & ENXAME / bolinhas) visivel
-    const radar=[...document.querySelectorAll("div")].find(el=>el.children.length<=6 && /\bRADAR\b/i.test(el.textContent||"") && /DEV/i.test(el.textContent||""));
-    if(radar && radar.parentElement){
-      const track=radar.parentElement;
-      track.style.removeProperty("display");
-      if(track.parentElement) track.parentElement.style.removeProperty("display");
-    }
-    // Destrava apenas o #mlist (sem mexer nos irmaos)
-    const mlist=document.getElementById("mlist");
-    if(mlist){
-      mlist.style.setProperty("display","block","important");
-      mlist.style.setProperty("visibility","visible","important");
-      mlist.style.setProperty("opacity","1","important");
-      mlist.hidden=false;
-    }
+  function findSection(regex){
+    return [...document.querySelectorAll("div,section")].find(el=>regex.test(el.textContent||"") && el.offsetHeight>60 && el.offsetHeight<1400);
   }
-  setInterval(fixOnlySafeBlocks,600);
-  setTimeout(fixOnlySafeBlocks,150);
+
+  function wireDock(){
+    const dock=[...document.querySelectorAll("nav,div")].find(el=>{
+      const btns=el.querySelectorAll("button");
+      const st=getComputedStyle(el);
+      return btns.length===5 && (st.position==="fixed" || st.position==="sticky");
+    });
+    if(!dock || dock.dataset.v41Wired) return;
+    dock.dataset.v41Wired="1";
+    const btns=[...dock.querySelectorAll("button")];
+
+    btns.forEach((btn,idx)=>{
+      btn.addEventListener("click",e=>{
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        btns.forEach(b=>b.style.outline="none");
+        btn.style.outline="1px solid rgba(244,63,94,.7)";
+
+        // Garante que nenhuma secao fique oculta com display:none
+        document.querySelectorAll("section,div").forEach(el=>{
+          if(el.style.display==="none" && el.id!=="rym-cloud-btn" && !el.closest("script,style")){
+            el.style.removeProperty("display");
+          }
+        });
+
+        if(idx===0){
+          window.scrollTo({top:0,behavior:"smooth"});
+        }else if(idx===1){
+          const target=findSection(/IMPERIAL DECREE|SYSTEM ALERT/i);
+          if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+        }else if(idx===2){
+          const target=findSection(/\bRADAR\b.*REDE/is) || findSection(/\bRADAR\b/i);
+          if(target) target.scrollIntoView({behavior:"smooth",block:"center"});
+        }else if(idx===3){
+          const target=findSection(/BOSS|25M|BATALHA|ARENA/i) || findSection(/QUESTS ATIVAS/i);
+          if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+        }else if(idx===4){
+          const mlist=document.getElementById("mlist");
+          const target=(mlist && mlist.parentElement) || findSection(/QUESTS ATIVAS/i);
+          if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+        }
+      },true);
+    });
+  }
+
+  setInterval(wireDock,600);
+  setTimeout(wireDock,200);
   setTimeout(()=>{if(typeof window.aplicarTemaSL==="function") window.aplicarTemaSL(localStorage.getItem("rym_theme_sl")||"crimson");},400);
 })();
 </script>
