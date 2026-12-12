@@ -2625,5 +2625,135 @@ body.rym-night-shadow::after{content:"";position:fixed;inset:0;pointer-events:no
 })();
 </script>
 
+<style id="rym-v49-css">
+button,a,[role="button"],.rym-gate-btn,.rym-sw-chip,.rym-q-card{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important}
+#rym-rank-crest{display:inline-block!important;font-size:9px!important;padding:2px 7px!important;margin-left:6px!important;vertical-align:middle!important}
+.rym-q-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:12px;background:rgba(15,12,26,.92);border:1px solid rgba(244,63,94,.32);color:#f1f5f9;font-size:12.5px}
+.rym-q-card.done{opacity:.55;border-color:rgba(74,222,128,.4);text-decoration:line-through}
+.rym-q-btn{padding:6px 11px;border-radius:9px;border:1px solid rgba(244,63,94,.6);background:rgba(244,63,94,.18);color:#fda4af;font-weight:800;font-size:11px;white-space:nowrap}
+.rym-q-card.done .rym-q-btn{border-color:#4ade80;background:rgba(74,222,128,.18);color:#86efac}
+</style>
+<script id="rym-v49-js">
+(function(){
+  if(window.__RYM_V51) return; window.__RYM_V51=true;
+
+  const QUEST_POOL=[
+    ["Escrever ou refatorar 1 script no Termux",90],
+    ["Fazer 25 min de foco profundo sem celular",85],
+    ["Commitar progresso tecnico no GitHub",95],
+    ["Treino fisico rapido (flexoes e agachamentos)",80],
+    ["Estudar 20 min de arquitetura, IA ou APIs",85],
+    ["Ler 15 paginas tecnicas ou documentacao",70],
+    ["Organizar pastas e limpar arquivos temporarios",65],
+    ["Resolver 1 bug ou pendencia de codigo",100],
+    ["Revisar metas, XP e atributos do dia",60],
+    ["Hidratacao + alongamento rapido (10 min)",55],
+    ["Testar 1 nova ideia ou endpoint no projeto",85],
+    ["Ler 1 capitulo de manga ou assistir episodio",50],
+    ["Documentar 1 comando ou aprendizado util",70],
+    ["Manter 45 min sem abrir redes sociais",90]
+  ];
+
+  function buildDaily10(forceNew){
+    const day=new Date().toISOString().slice(0,10);
+    const cacheKey="rym_daily10_set_"+day;
+    if(!forceNew){
+      try{
+        const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");
+        if(saved && Array.isArray(saved) && saved.length===10) return saved;
+      }catch(e){}
+    }
+    const shuffled=[...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0,10);
+    const pack=shuffled.map(([title,xp],i)=>({id:`q10_${day}_${i}_${title.slice(0,8)}`,title,xp}));
+    localStorage.setItem(cacheKey,JSON.stringify(pack));
+    return pack;
+  }
+
+  function renderQuests(forceNew=false){
+    const mlist=document.getElementById("mlist");
+    if(!mlist) return;
+    const pack=buildDaily10(forceNew);
+    const ledger=JSON.parse(localStorage.getItem("rym_quest_ledger")||"[]");
+    const doneIds=new Set(ledger.map(x=>x.id));
+
+    mlist.style.setProperty("display","block","important");
+    mlist.innerHTML=`<div style="font-size:11px;color:#fb7185;font-weight:800;margin-bottom:8px;letter-spacing:1px">🎯 10 MISSOES ATIVAS DO DIA</div>`+
+      pack.map(q=>{
+        const done=doneIds.has(q.id);
+        return `<div class="rym-q-card ${done?"done":""}" data-qid="${q.id}" data-qtitle="${q.title}" data-qxp="${q.xp}">
+          <span>${q.title}</span>
+          <button class="rym-q-btn">${done?"✓ Feito":"+"+q.xp+" XP"}</button>
+        </div>`;
+      }).join("");
+  }
+
+  document.addEventListener("pointerup",e=>{
+    const anyBtn=e.target.closest("button");
+    if(anyBtn && /Novas Miss/i.test(anyBtn.textContent||"")){
+      renderQuests(true);
+      return;
+    }
+
+    const card=e.target.closest(".rym-q-card");
+    if(card && !card.classList.contains("done")){
+      const id=card.dataset.qid, title=card.dataset.qtitle, xp=parseInt(card.dataset.qxp,10)||70;
+      card.classList.add("done");
+      const btn=card.querySelector(".rym-q-btn");
+      if(btn) btn.textContent="✓ Feito";
+      window.__rymAllowSave=true;
+      const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+xp;
+      const curMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+xp;
+      localStorage.setItem("rym_bank_v12",String(curXp));
+      localStorage.setItem("rym_man_xp",String(curMan));
+      const ledger=JSON.parse(localStorage.getItem("rym_quest_ledger")||"[]");
+      if(!ledger.some(x=>x.id===id)){
+        ledger.push({id,title,xp,at:Date.now()});
+        localStorage.setItem("rym_quest_ledger",JSON.stringify(ledger));
+      }
+      if(typeof rd==="function") rd();
+      if(typeof up==="function") up();
+      return;
+    }
+
+    const y=e.clientY, h=window.innerHeight, x=e.clientX, w=window.innerWidth;
+    if(y >= h - 95){
+      const r=x/w;
+      const sw=document.getElementById("rym-sword-view");
+      if(r>=0.59 && r<=0.78){
+        if(sw){
+          [...document.body.children].forEach(el=>{
+            if(el===sw || el.tagName==="SCRIPT" || el.tagName==="STYLE") return;
+            const st=getComputedStyle(el);
+            if((st.position==="fixed"||st.position==="sticky") && parseInt(st.bottom||"999",10)<60) return;
+            el.style.setProperty("display","none","important");
+          });
+          sw.style.setProperty("display","block","important");
+          window.scrollTo(0,0);
+        }
+      }else if(r>=0.12 && r<=0.92){
+        if(sw && sw.style.display==="block"){
+          [...document.body.children].forEach(el=>{
+            if(el===sw || el.tagName==="SCRIPT" || el.tagName==="STYLE") return;
+            el.style.removeProperty("display");
+          });
+          sw.style.setProperty("display","none","important");
+        }
+        if(r<0.28) window.scrollTo({top:0,behavior:"smooth"});
+        else if(r>0.78){
+          const m=document.getElementById("mlist");
+          if(m) m.scrollIntoView({behavior:"smooth",block:"start"});
+        }
+      }
+    }
+  });
+
+  setTimeout(()=>renderQuests(false),250);
+  setInterval(()=>{
+    const m=document.getElementById("mlist");
+    if(m && m.children.length===0) renderQuests(false);
+  },2500);
+})();
+</script>
+
 </body>
 </html>
