@@ -1347,112 +1347,6 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
-<script id="rym-dots-nav-fix">
-(function(){
-  if(window.__RYM_DOTS_NAV) return; window.__RYM_DOTS_NAV=true;
-
-  const st = document.createElement("style");
-  st.textContent = `
-    .rym-dots-bar {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 10px !important;
-      padding: 10px 14px !important;
-      margin-top: 8px !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-      z-index: 20 !important;
-    }
-    .rym-dot-pill {
-      height: 14px !important;
-      min-width: 14px !important;
-      width: 14px !important;
-      border-radius: 999px !important;
-      cursor: pointer !important;
-      transition: all 0.22s ease !important;
-      border: 1px solid rgba(255,255,255,0.22) !important;
-      background: rgba(255,255,255,0.16) !important;
-      flex-shrink: 0 !important;
-    }
-    .rym-dot-pill.active {
-      width: 34px !important;
-      background: #ef4444 !important;
-      border-color: #fda4af !important;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.75) !important;
-    }
-  `;
-  document.head.appendChild(st);
-
-  function upgradeDots(){
-    // Localiza a faixa de cards onde esta TITULOS ATIVOS / PULSO DO GIT
-    const card = [...document.querySelectorAll("div, section, article")].find(el => {
-      const t = (el.innerText || "").toUpperCase();
-      return t.includes("TITULOS ATIVOS") && t.includes("GUILD") && !t.includes("PULSO DO GIT");
-    });
-    if(!card || !card.parentElement) return;
-
-    const track = card.parentElement;
-    const slides = [...track.children].filter(el => el.offsetWidth > 60);
-    if(slides.length < 2) return;
-
-    // Procura a barra de bolinhas logo abaixo do carrossel
-    let dotsWrap = track.nextElementSibling;
-    if(!dotsWrap || dotsWrap.children.length < 2){
-      const parent = track.parentElement;
-      if(parent){
-        dotsWrap = [...parent.children].find(el =>
-          el !== track && el.children.length >= 2 && el.children.length <= 15 && (el.innerText || "").trim() === ""
-        );
-      }
-    }
-    if(!dotsWrap) return;
-
-    dotsWrap.classList.add("rym-dots-bar");
-    const dots = [...dotsWrap.children];
-
-    function syncActiveDot(){
-      const scrollLeft = track.scrollLeft;
-      let activeIdx = 0;
-      let minDist = Infinity;
-      slides.forEach((sl, idx) => {
-        const dist = Math.abs(sl.offsetLeft - scrollLeft);
-        if(dist < minDist){
-          minDist = dist;
-          activeIdx = idx;
-        }
-      });
-      dots.forEach((d, idx) => {
-        d.classList.add("rym-dot-pill");
-        if(idx === activeIdx) d.classList.add("active");
-        else d.classList.remove("active");
-      });
-    }
-
-    if(!dotsWrap.dataset.rymWired){
-      dotsWrap.dataset.rymWired = "1";
-      dots.forEach((dot, idx) => {
-        dot.classList.add("rym-dot-pill");
-        dot.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const targetSlide = slides[idx] || slides[slides.length - 1];
-          if(targetSlide){
-            track.scrollTo({ left: targetSlide.offsetLeft, behavior: "smooth" });
-          }
-          setTimeout(syncActiveDot, 260);
-        });
-      });
-      track.addEventListener("scroll", syncActiveDot, { passive: true });
-    }
-
-    syncActiveDot();
-  }
-
-  setInterval(upgradeDots, 600);
-  setTimeout(upgradeDots, 400);
-})();
-</script>
-
 <script id="rym-atomic-clock">
 (function(){
   if(window.__RYM_ATOMIC_CLOCK) return; window.__RYM_ATOMIC_CLOCK=true;
@@ -1557,15 +1451,15 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 
   const st = document.createElement("style");
   st.textContent = `
-    #rym-guild-scroll-box { box-sizing: border-box; width: 100%; max-width: 100%; display:flex; flex-direction:column; gap:5px; max-height: 155px; overflow-y:auto; overflow-x:hidden; padding-right:2px; margin-top:8px; touch-action:pan-y; }
-    #rym-guild-scroll-box.compact { max-height: 82px; }
+    #rym-guild-scroll-box { box-sizing: border-box; display:flex; flex-direction:column; gap:5px; max-height: 155px; overflow-y:auto; overflow-x:hidden; padding-right:2px; margin-top:8px; touch-action:pan-y; }
+    #rym-guild-scroll-box.compact { max-height: 76px; }
     #rym-guild-scroll-box::-webkit-scrollbar { width: 4px; }
     #rym-guild-scroll-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
     #rym-guild-scroll-box::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
-    .rym-t-btn { box-sizing: border-box; width: 100%; max-width: 100%; cursor: pointer; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; color: #f8fafc; user-select: none; }
+    .rym-t-btn { box-sizing: border-box; width: 100%; cursor: pointer; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; color: #f8fafc; user-select: none; }
     .rym-t-btn:active { border-color: #ef4444; background: rgba(239,68,68,0.18); }
     .rym-t-btn.locked { opacity: 0.45; }
-    #rym-t-explain { box-sizing: border-box; width: 100%; max-width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(10,15,28,0.97); border: 1px solid #ef4444; font-size: 10px; color: #e2e8f0; line-height: 1.3; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; display: none; }
+    #rym-t-explain { box-sizing: border-box; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(10,15,28,0.97); border: 1px solid #ef4444; font-size: 10px; color: #e2e8f0; line-height: 1.3; white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; display: none; }
   `;
   document.head.appendChild(st);
 
@@ -1575,29 +1469,34 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     return parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
   }
 
+  function restoreImperialPanel(){
+    // Destrava o painel IMPERIAL DECREE caso alguma regra tenha esmagado a altura dele
+    const imp = [...document.querySelectorAll("div, section, article")].find(el =>
+      (el.innerText || "").toUpperCase().includes("IMPERIAL DECREE") && el.offsetWidth > 260
+    );
+    if(imp){
+      imp.style.height = "auto";
+      imp.style.minHeight = "auto";
+      imp.style.maxHeight = "none";
+      imp.style.overflow = "visible";
+      if(imp.parentElement && imp.parentElement.offsetWidth > 260){
+        imp.parentElement.style.height = "auto";
+        imp.parentElement.style.minHeight = "auto";
+        imp.parentElement.style.maxHeight = "none";
+      }
+    }
+  }
+
   function mountGuildTitles(){
-    // Pega APENAS o card pequeno de TITULOS ATIVOS (largura < 260px) para NUNCA tocar no painel de baixo
+    restoreImperialPanel();
+
     const card = [...document.querySelectorAll("div, section, article")].find(el => {
       const t = (el.innerText || "").toUpperCase();
       return el.offsetWidth > 100 && el.offsetWidth < 260 && t.includes("TITULOS ATIVOS") && t.includes("GUILD");
     });
     if(!card) return;
 
-    // Deixa apenas os cards do carrossel (largura < 260px) quadrados e com mesma altura
-    const track = card.parentElement;
-    if(track && track.children.length >= 2){
-      const side = Math.max(card.offsetWidth, 185) + "px";
-      [...track.children].forEach(sib => {
-        if(sib && sib.offsetWidth > 100 && sib.offsetWidth < 260){
-          sib.style.boxSizing = "border-box";
-          sib.style.height = side;
-          sib.style.minHeight = side;
-          sib.style.maxHeight = side;
-          sib.style.overflow = "hidden";
-        }
-      });
-    }
-
+    const exactInnerW = Math.max(110, card.clientWidth - 26) + "px";
     card.style.boxSizing = "border-box";
     card.style.overflow = "hidden";
 
@@ -1607,19 +1506,22 @@ svg path,svg polyline{stroke:var(--t-main)!important}
       }
     });
 
-    if(card.querySelector("#rym-guild-scroll-box")) return;
+    const existingBox = card.querySelector("#rym-guild-scroll-box");
+    const existingExp = card.querySelector("#rym-t-explain");
+    if(existingBox && existingExp){
+      existingBox.style.width = exactInnerW;
+      existingExp.style.width = exactInnerW;
+      return;
+    }
 
     const curXp = getXp();
     const box = document.createElement("div");
     box.id = "rym-guild-scroll-box";
+    box.style.width = exactInnerW;
 
     const explain = document.createElement("div");
     explain.id = "rym-t-explain";
-
-    // Garante que a explicacao nunca ultrapasse a largura interna real do card
-    const innerW = Math.max(120, card.clientWidth - 28) + "px";
-    box.style.maxWidth = innerW;
-    explain.style.maxWidth = innerW;
+    explain.style.width = exactInnerW;
 
     [...ALL_TITLES].reverse().forEach(t => {
       const unlocked = curXp >= t.minXp;
@@ -1636,13 +1538,14 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         e.stopPropagation();
         if(hideTimer) clearTimeout(hideTimer);
         box.classList.add("compact");
+        explain.style.width = Math.max(110, card.clientWidth - 26) + "px";
         explain.style.display = "block";
         explain.innerHTML = `
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px;margin-bottom:2px;">
             <b style="color:#fda4af;font-size:10px;">${t.icon} ${t.name}</b>
             <span style="font-size:9px;font-weight:700;color:${unlocked?'#34d399':'#94a3b8'}">${unlocked ? '✅ ATIVO' : '🔒 ' + t.minXp + ' XP'}</span>
           </div>
-          <div style="color:#cbd5e1;font-size:9.5px;">${t.desc}</div>
+          <div style="color:#cbd5e1;font-size:9.5px;white-space:normal;word-break:break-word;">${t.desc}</div>
         `;
         hideTimer = setTimeout(() => {
           explain.style.display = "none";
@@ -1656,8 +1559,8 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     card.appendChild(explain);
   }
 
-  setInterval(mountGuildTitles, 700);
-  setTimeout(mountGuildTitles, 400);
+  setInterval(mountGuildTitles, 600);
+  setTimeout(mountGuildTitles, 300);
 })();
 </script>
 
