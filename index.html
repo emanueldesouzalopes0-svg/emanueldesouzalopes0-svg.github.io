@@ -878,98 +878,12 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 <script id="rym-v27-boss-rebuild">setTimeout(()=>{const b=document.getElementById("rym-t-boss");if(!b)return;b.innerHTML="<div class=\"rym-tt\">⏱️ BOSS 25M <span>+150XP</span></div><div id=\"rym-b27-clk\" style=\"font-family:monospace;font-size:28px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center;margin:4px 0;text-shadow:0 0 12px var(--t-glow)\">25:00</div><div style=\"width:100%;height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-bottom:8px\"><div id=\"rym-b27-bar\" style=\"width:100%;height:100%;background:linear-gradient(90deg,var(--t-main),var(--t-sub));transition:width .5s linear\"></div></div><div style=\"display:flex;gap:6px\"><button id=\"rym-b27-play\" class=\"rym-btn\" style=\"flex:1\">▶ Iniciar</button><button id=\"rym-b27-rst\" class=\"rym-btn sec\" style=\"width:38px\">↺</button></div>";let sec=1500,iv=null;const clk=document.getElementById("rym-b27-clk"),bar=document.getElementById("rym-b27-bar"),play=document.getElementById("rym-b27-play"),rst=document.getElementById("rym-b27-rst");const draw=()=>{clk.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");bar.style.width=((sec/1500)*100)+"%";};play.onclick=()=>{if(iv){clearInterval(iv);iv=null;play.textContent="▶ Retomar";return;}play.textContent="⏸ Pausar";iv=setInterval(()=>{sec--;draw();if(sec<=0){clearInterval(iv);iv=null;sec=1500;draw();play.textContent="▶ Iniciar";const m=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;localStorage.setItem("rym_man_xp",String(m));window.__rymAllowSave=true;localStorage.setItem("rym_bank_v12",String(parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+150));}},1000);};rst.onclick=()=>{if(iv){clearInterval(iv);iv=null;}sec=1500;draw();play.textContent="▶ Iniciar";};},900);</script>
 <script id="rym-v28-lock">(function(){let sec=1500,iv=null;function paintBoss(){const b=document.getElementById("rym-t-boss");if(!b||document.getElementById("rym-b28-clk"))return;b.innerHTML="<div class=\"rym-tt\">⏱️ BOSS 25M <span>+150XP</span></div><div id=\"rym-b28-clk\" style=\"font-family:monospace;font-size:28px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center;margin:2px 0;text-shadow:0 0 12px var(--t-glow)\">"+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")+"</div><div style=\"width:100%;height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-bottom:8px\"><div id=\"rym-b28-bar\" style=\"width:"+((sec/1500)*100)+"%;height:100%;background:linear-gradient(90deg,var(--t-main),var(--t-sub))\"></div></div><div style=\"display:flex;gap:6px\"><button id=\"rym-b28-play\" class=\"rym-btn\" style=\"flex:1\">"+(iv?"⏸ Pausar":"▶ Iniciar")+"</button><button id=\"rym-b28-rst\" class=\"rym-btn sec\" style=\"width:38px\">↺</button></div>";const play=document.getElementById("rym-b28-play"),rst=document.getElementById("rym-b28-rst");const upd=()=>{const c=document.getElementById("rym-b28-clk"),r=document.getElementById("rym-b28-bar");if(c)c.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");if(r)r.style.width=((sec/1500)*100)+"%";};play.onclick=()=>{if(iv){clearInterval(iv);iv=null;play.textContent="▶ Retomar";return;}play.textContent="⏸ Pausar";iv=setInterval(()=>{sec--;upd();if(sec<=0){clearInterval(iv);iv=null;sec=1500;upd();play.textContent="▶ Iniciar";const m=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;localStorage.setItem("rym_man_xp",String(m));window.__rymAllowSave=true;localStorage.setItem("rym_bank_v12",String(parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+150));}},1000);};rst.onclick=()=>{if(iv){clearInterval(iv);iv=null;}sec=1500;upd();play.textContent="▶ Iniciar";};}setInterval(paintBoss,350);})();</script>
 <script id="rym-v29-boss-text">(function(){let sec=1500,iv=null;function fixB(){const b=[...document.querySelectorAll(".rym-tile,div")].find(el=>el.children.length>=2&&el.children.length<=5&&(el.firstElementChild?.textContent||"").includes("BOSS 25M"));if(!b||document.getElementById("rym-b29-clk"))return;b.innerHTML="<div class=\"rym-tt\">⏱️ BOSS 25M <span>+150XP</span></div><div id=\"rym-b29-clk\" style=\"font-family:monospace;font-size:28px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center;margin:2px 0;text-shadow:0 0 12px var(--t-glow)\">"+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")+"</div><div style=\"width:100%;height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-bottom:8px\"><div id=\"rym-b29-bar\" style=\"width:"+((sec/1500)*100)+"%;height:100%;background:linear-gradient(90deg,var(--t-main),var(--t-sub))\"></div></div><div style=\"display:flex;gap:6px\"><button id=\"rym-b29-play\" class=\"rym-btn\" style=\"flex:1\">"+(iv?"⏸ Pausar":"▶ Iniciar")+"</button><button id=\"rym-b29-rst\" class=\"rym-btn sec\" style=\"width:38px\">↺</button></div>";const play=document.getElementById("rym-b29-play"),rst=document.getElementById("rym-b29-rst");const upd=()=>{const c=document.getElementById("rym-b29-clk"),r=document.getElementById("rym-b29-bar");if(c)c.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");if(r)r.style.width=((sec/1500)*100)+"%";};play.onclick=()=>{if(iv){clearInterval(iv);iv=null;play.textContent="▶ Retomar";return;}play.textContent="⏸ Pausar";iv=setInterval(()=>{sec--;upd();if(sec<=0){clearInterval(iv);iv=null;sec=1500;upd();play.textContent="▶ Iniciar";const m=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;localStorage.setItem("rym_man_xp",String(m));window.__rymAllowSave=true;localStorage.setItem("rym_bank_v12",String(parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+150));}},1000);};rst.onclick=()=>{if(iv){clearInterval(iv);iv=null;}sec=1500;upd();play.textContent="▶ Iniciar";};}setInterval(fixB,350);})();</script>
-<script id="rym-v30-cloud-sync">
+<style id="rym-v33-css">#rym-cloud-btn{display:none!important}</style>
+<script id="rym-v33-auto-sync">
 (function(){
-  if(window.__RYM_V30) return; window.__RYM_V30=true;
-  const API="https://github.com";
-
-  function getTok(){
-    for(const k of Object.keys(localStorage)){
-      const v=localStorage.getItem(k)||"";
-      if(v.startsWith("ghp_")||v.startsWith("github_pat_")) return v.trim();
-    }
-    return "";
-  }
-
-  async function pullCloud(){
-    try{
-      const r=await fetch("./save-rpg.json?t="+Date.now()).then(x=>x.json());
-      const locXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
-      const locMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
-      const cldXp=parseInt(r.xp||"0",10);
-      const cldMan=parseInt(r.man_xp||"0",10);
-      if(cldXp>locXp || cldMan>locMan){
-        window.__rymAllowSave=true;
-        localStorage.setItem("rym_bank_v12",String(Math.max(locXp,cldXp)));
-        localStorage.setItem("rym_man_xp",String(Math.max(locMan,cldMan)));
-        const shas=new Set([...JSON.parse(localStorage.getItem("rym_paid_shas")||"[]"),...(r.shas||[])]);
-        localStorage.setItem("rym_paid_shas",JSON.stringify([...shas].slice(-1000)));
-        if(r.theme) localStorage.setItem("rym_theme_sl",r.theme);
-        const t=document.getElementById("rym-toast");
-        if(t){t.textContent="☁️ CLOUD SYNC: "+Math.max(locXp,cldXp)+" XP carregados!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
-        if(typeof rd==="function") rd();
-        if(typeof up==="function") up();
-      }else if(locXp>cldXp){
-        pushCloud();
-      }
-    }catch(e){}
-  }
-
-  window.pushCloud=async function(manual){
-    const tok=getTok();
-    const payload={
-      xp:parseInt(localStorage.getItem("rym_bank_v12")||"350",10),
-      man_xp:parseInt(localStorage.getItem("rym_man_xp")||"0",10),
-      shas:JSON.parse(localStorage.getItem("rym_paid_shas")||"[]").slice(-500),
-      theme:localStorage.getItem("rym_theme_sl")||"crimson",
-      updated_at:Date.now()
-    };
-    const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
-    if(tok){
-      try{
-        const meta=await fetch(API,{headers:{Authorization:"Bearer "+tok}}).then(x=>x.json());
-        await fetch(API,{
-          method:"PUT",
-          headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},
-          body:JSON.stringify({message:"sync(rpg): "+payload.xp+" XP",content:b64,sha:meta.sha})
-        });
-        if(manual){
-          const t=document.getElementById("rym-toast");
-          if(t){t.textContent="☁️ SAVE ENVIADO PARA NUVEM ("+payload.xp+" XP)!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
-        }
-        return;
-      }catch(e){}
-    }
-    try{
-      await fetch("http://127.0.0",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    }catch(e){}
-  };
-
-  document.addEventListener("click",e=>{
-    if(e.target.closest("#mlist button, #rym-b29-play, .rym-btn")){
-      setTimeout(()=>window.pushCloud(false),1200);
-    }
-  });
-
-  setTimeout(()=>{
-    pullCloud();
-    const sv=[...document.querySelectorAll(".rym-tile")].find(el=>(el.textContent||"").includes("SAVE RPG"));
-    if(sv && !document.getElementById("rym-cloud-btn")){
-      sv.insertAdjacentHTML("beforeend","<button id=\"rym-cloud-btn\" class=\"rym-btn\" style=\"margin-top:6px\" onclick=\"pushCloud(true)\">☁️ Sincronizar Nuvem</button>");
-    }
-  },900);
-})();
-</script>
-
-<script id="rym-v31-cloud-fix">
-(function(){
-  if(window.__RYM_V31) return; window.__RYM_V31=true;
-  const GH_URL="https://github.com";
-
-  function toast(msg){
-    const t=document.getElementById("rym-toast");
-    if(t){t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
-  }
+  if(window.__RYM_V33) return; window.__RYM_V33=true;
+  const GH_API="https://github.com";
+  let syncTimer=null, syncing=false;
 
   function getTok(){
     for(const k of Object.keys(localStorage)){
@@ -979,158 +893,46 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     return "";
   }
 
-  // Garante que Quest Relampago (+200 XP) tambem entre no rym_man_xp protegido
-  document.addEventListener("click",e=>{
-    const btn=e.target.closest("button");
-    if(!btn) return;
-    const txt=(btn.textContent||"");
-    if(txt.includes("Concluir (+200")){
-      const m=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+200;
-      localStorage.setItem("rym_man_xp",String(m));
-    }
-  },true);
-
-  window.pushCloud=async function(manual){
+  async function autoPush(){
+    if(syncing) return;
     const tok=getTok();
-    const payload={
-      xp:parseInt(localStorage.getItem("rym_bank_v12")||"350",10),
-      man_xp:parseInt(localStorage.getItem("rym_man_xp")||"0",10),
-      shas:JSON.parse(localStorage.getItem("rym_paid_shas")||"[]").slice(-600),
-      theme:localStorage.getItem("rym_theme_sl")||"crimson",
-      updated_at:Date.now()
-    };
-    if(!tok){
-      if(manual) toast("⚠️ Cole seu Token GitHub no PAINEL APIS primeiro!");
-      return;
-    }
+    if(!tok) return;
+    syncing=true;
     try{
-      const meta=await fetch(GH_URL+"?t="+Date.now(),{
+      const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+      const curMan=Math.max(parseInt(localStorage.getItem("rym_man_xp")||"0",10),Math.max(0,curXp-350));
+      localStorage.setItem("rym_man_xp",String(curMan));
+      const payload={
+        xp:curXp,
+        man_xp:curMan,
+        shas:JSON.parse(localStorage.getItem("rym_paid_shas")||"[]").slice(-600),
+        theme:localStorage.getItem("rym_theme_sl")||"crimson",
+        updated_at:Date.now()
+      };
+      const meta=await fetch(GH_API+"?t="+Date.now(),{
         headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}
       }).then(x=>x.json());
       const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
-      const res=await fetch(GH_URL,{
-        method:"PUT",
-        headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","Content-Type":"application/json"},
-        body:JSON.stringify({message:"sync(rpg): "+payload.xp+" XP",content:b64,sha:meta.sha})
-      });
-      if(res.ok){
-        if(manual) toast("☁️ SALVO NO GITHUB: "+payload.xp+" XP!");
-      }else{
-        if(manual) toast("❌ Erro GitHub ("+res.status+") — confira permissão repo do Token");
-      }
-    }catch(e){
-      if(manual) toast("❌ Falha de rede ao sincronizar nuvem");
-    }
-  };
-
-  window.pullCloudNow=async function(){
-    const tok=getTok();
-    try{
-      const headers=tok?{Authorization:"Bearer "+tok,Accept:"application/vnd.github.raw"}:{};
-      const url=tok?(GH_URL+"?t="+Date.now()):("./save-rpg.json?t="+Date.now());
-      const r=await fetch(url,{headers}).then(x=>x.json());
-      const locXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
-      const locMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
-      const cldXp=parseInt(r.xp||"0",10);
-      const cldMan=parseInt(r.man_xp||"0",10);
-      if(cldXp>locXp || cldMan>locMan){
-        window.__rymAllowSave=true;
-        const bestXp=Math.max(locXp,cldXp);
-        const bestMan=Math.max(locMan,cldMan);
-        localStorage.setItem("rym_bank_v12",String(bestXp));
-        localStorage.setItem("rym_man_xp",String(bestMan));
-        const shas=new Set([...JSON.parse(localStorage.getItem("rym_paid_shas")||"[]"),...(r.shas||[])]);
-        localStorage.setItem("rym_paid_shas",JSON.stringify([...shas].slice(-1000)));
-        if(r.theme) localStorage.setItem("rym_theme_sl",r.theme);
-        toast("☁️ CLOUD SYNC: "+bestXp+" XP restaurados da nuvem!");
-        if(typeof rd==="function") rd();
-        if(typeof up==="function") up();
-      }
-    }catch(e){}
-  };
-
-  setTimeout(()=>window.pullCloudNow(),600);
-})();
-</script>
-
-<script id="rym-v32-sync-universal">
-(function(){
-  if(window.__RYM_V32) return; window.__RYM_V32=true;
-  const GH_URL="https://github.com";
-
-  function toast(msg){
-    const t=document.getElementById("rym-toast");
-    if(t){t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
-  }
-
-  function getTok(){
-    for(const k of Object.keys(localStorage)){
-      const v=(localStorage.getItem(k)||"").trim();
-      if(v.startsWith("ghp_")||v.startsWith("github_pat_")) return v;
-    }
-    return "";
-  }
-
-  // Vigia qualquer aumento de XP (Quest Normal, Quest Relampago, Boss 25M) e salva no rym_man_xp + Nuvem
-  let lastXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
-  setInterval(()=>{
-    const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
-    if(curXp>lastXp){
-      const diff=curXp-lastXp;
-      lastXp=curXp;
-      const curMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
-      localStorage.setItem("rym_man_xp",String(curMan+diff));
-      window.pushCloud(false);
-    }else if(curXp<lastXp){
-      lastXp=curXp;
-    }
-  },800);
-
-  window.pushCloud=async function(manual){
-    const tok=getTok();
-    const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
-    const curMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
-    const safeMan=Math.max(curMan,Math.max(0,curXp-350));
-    localStorage.setItem("rym_man_xp",String(safeMan));
-
-    const payload={
-      xp:curXp,
-      man_xp:safeMan,
-      shas:JSON.parse(localStorage.getItem("rym_paid_shas")||"[]").slice(-600),
-      theme:localStorage.getItem("rym_theme_sl")||"crimson",
-      updated_at:Date.now()
-    };
-    if(!tok){
-      if(manual) toast("⚠️ Cole seu Token GitHub no PAINEL APIS primeiro!");
-      return;
-    }
-    try{
-      const meta=await fetch(GH_URL+"?t="+Date.now(),{
-        headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}
-      }).then(x=>x.json());
-      const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
-      const body={message:"sync(rpg): "+payload.xp+" XP",content:b64};
+      const body={message:"autosync(rpg): "+curXp+" XP",content:b64};
       if(meta && meta.sha) body.sha=meta.sha;
-      const res=await fetch(GH_URL,{
+      await fetch(GH_API,{
         method:"PUT",
         headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","Content-Type":"application/json"},
         body:JSON.stringify(body)
       });
-      if(res.ok){
-        if(manual) toast("☁️ SALVO NO GITHUB: "+payload.xp+" XP!");
-      }else{
-        if(manual) toast("❌ Erro GitHub ("+res.status+") — confira permissão repo");
-      }
-    }catch(e){
-      if(manual) toast("❌ Falha de rede ao sincronizar nuvem");
-    }
-  };
+    }catch(e){}finally{syncing=false;}
+  }
 
-  window.pullCloudNow=async function(){
+  function schedulePush(){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(autoPush,1200);
+  }
+
+  async function autoPull(){
     const tok=getTok();
     try{
       const headers=tok?{Authorization:"Bearer "+tok,Accept:"application/vnd.github.raw"}:{};
-      const url=tok?(GH_URL+"?t="+Date.now()):("./save-rpg.json?t="+Date.now());
+      const url=tok?(GH_API+"?t="+Date.now()):("./save-rpg.json?t="+Date.now());
       const r=await fetch(url,{headers}).then(x=>x.json());
       const locXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
       const locMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
@@ -1140,20 +942,35 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         window.__rymAllowSave=true;
         const bestXp=Math.max(locXp,cldXp);
         const bestMan=Math.max(locMan,cldMan);
-        lastXp=bestXp;
+        lastSeenXp=bestXp;
         localStorage.setItem("rym_bank_v12",String(bestXp));
         localStorage.setItem("rym_man_xp",String(bestMan));
         const shas=new Set([...JSON.parse(localStorage.getItem("rym_paid_shas")||"[]"),...(r.shas||[])]);
         localStorage.setItem("rym_paid_shas",JSON.stringify([...shas].slice(-1000)));
         if(r.theme) localStorage.setItem("rym_theme_sl",r.theme);
-        toast("☁️ CLOUD SYNC: "+bestXp+" XP restaurados da nuvem!");
         if(typeof rd==="function") rd();
         if(typeof up==="function") up();
+      }else if(locXp>cldXp){
+        schedulePush();
       }
     }catch(e){}
-  };
+  }
 
-  setTimeout(()=>window.pullCloudNow(),500);
+  let lastSeenXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+  setInterval(()=>{
+    const b=document.getElementById("rym-cloud-btn");
+    if(b) b.remove();
+    const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+    if(curXp>lastSeenXp){
+      lastSeenXp=curXp;
+      schedulePush();
+    }else if(curXp<lastSeenXp){
+      lastSeenXp=curXp;
+    }
+  },700);
+
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden) autoPull();});
+  setTimeout(autoPull,450);
 })();
 </script>
 
