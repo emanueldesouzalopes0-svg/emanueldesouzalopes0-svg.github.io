@@ -1,0 +1,15 @@
+{
+  "name": "Central Rymuro 24h",
+  "short_name": "Rymuro 24h",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090a0f",
+  "theme_color": "#ff2a6d",
+  "icons": [
+    {
+      "src": "https://githubusercontent.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
