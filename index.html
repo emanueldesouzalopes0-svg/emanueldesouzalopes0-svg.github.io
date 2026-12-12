@@ -1911,5 +1911,39 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<style id="rym-kill-footer-pink">
+  html, body, #app, #root, main {
+    background: #07050a !important;
+    background-color: #07050a !important;
+    background-image: none !important;
+  }
+  footer, [class*="footer"], [id*="footer"], [class*="bottom-glow"], [class*="aurora"] {
+    display: none !important;
+    background: #07050a !important;
+  }
+</style>
+<script id="rym-kill-footer-pink-js">
+(function(){
+  function nukePinkBottom(){
+    document.querySelectorAll("div, section, footer, aside").forEach(el => {
+      if(el.id === "rym-main-imperial-wrap") return;
+      const txt = (el.innerText || "").trim();
+      if(txt.length === 0 && el.offsetHeight > 80){
+        el.style.display = "none";
+      }
+      const st = getComputedStyle(el);
+      if(st.backgroundColor && (st.backgroundColor.includes("255, 0") || st.backgroundColor.includes("255, 46") || st.backgroundColor.includes("244, 63") || st.backgroundColor.includes("236, 72") || st.backgroundColor.includes("255, 20"))){
+        if(el.offsetWidth > 250 && el.offsetHeight > 60){
+          el.style.background = "#07050a";
+          el.style.display = "none";
+        }
+      }
+    });
+  }
+  setInterval(nukePinkBottom, 500);
+  setTimeout(nukePinkBottom, 150);
+})();
+</script>
+
 </body>
 </html>
