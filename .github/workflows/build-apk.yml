@@ -1,0 +1,68 @@
+name: Build Rymuro APK
+on: [workflow_dispatch, push]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '17', distribution: 'temurin' }
+      - uses: android-actions/setup-android@v3
+      - name: Compile & Sign APK
+        run: |
+          mkdir -p src/com/rymuro/hub res/mipmap-xxxhdpi assets out
+          cp -f index.html assets/ && cp -f icon-512.png res/mipmap-xxxhdpi/ic_launcher.png
+          cat << 'XML' > AndroidManifest.xml
+          <manifest xmlns:android="http://android.com" package="com.rymuro.hub" android:versionCode="1" android:versionName="1.0">
+            <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33"/>
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+            <application android:label="Rymuro Hub" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true">
+              <activity android:name=".MainActivity" android:exported="true" android:theme="@android:style/Theme.NoTitleBar">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          cat << 'JAVA' > src/com/rymuro/hub/MainActivity.java
+          package com.rymuro.hub;
+          import android.app.Activity;import android.graphics.Color;import android.os.*;import android.webkit.*;import java.io.*;
+          public class MainActivity extends Activity {
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().setStatusBarColor(Color.parseColor("#07050a"));
+              getWindow().setNavigationBarColor(Color.parseColor("#07050a"));
+              WebView w = new WebView(this);
+              w.getSettings().setJavaScriptEnabled(true);
+              w.getSettings().setDomStorageEnabled(true);
+              w.getSettings().setAllowFileAccess(true);
+              w.addJavascriptInterface(new Object(){
+                @JavascriptInterface public void save(String s){
+                  try{ File d=new File("/sdcard/RymuroDB"); d.mkdirs();
+                    FileOutputStream f=new FileOutputStream(new File(d,"db_local.json")); f.write(s.getBytes()); f.close();
+                  }catch(Exception e){}
+                }
+              }, "RymNative");
+              w.setWebViewClient(new WebViewClient(){
+                public void onPageFinished(WebView v, String u){
+                  v.evaluateJavascript("setInterval(()=>{try{let o={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);o[k]=localStorage.getItem(k);}RymNative.save(JSON.stringify(o));}catch(e){}},4000);",null);
+                }
+                public void onReceivedError(WebView v, int c, String d, String u){ if(!u.startsWith("file:")) v.loadUrl("file:///android_asset/index.html"); }
+              });
+              setContentView(w);
+              w.loadUrl("https://" + "emanueldesouzalopes0-svg.github.io" + "/index.html");
+            }
+          }
+          JAVA
+          SDK_JAR=$(ls $ANDROID_HOME/platforms/android-*/android.jar | tail -n 1)
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          $BT/aapt2 compile --dir res -o out/res.zip
+          $BT/aapt2 link -o out/unaligned.apk -I $SDK_JAR --manifest AndroidManifest.xml out/res.zip -A assets --auto-add-overlay
+          javac -source 11 -target 11 -cp $SDK_JAR -d out src/com/rymuro/hub/MainActivity.java
+          $BT/d8 --output out out/com/rymuro/hub/*.class
+          zip -uj out/unaligned.apk out/classes.dex
+          $BT/zipalign -p 4 out/unaligned.apk out/aligned.apk
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias key -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Rymuro"
+          $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out RymuroApp.apk out/aligned.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: RymuroApp-APK, path: RymuroApp.apk }
