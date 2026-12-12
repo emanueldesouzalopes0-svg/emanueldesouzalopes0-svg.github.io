@@ -1122,5 +1122,96 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-tema-aura-cloud">
+(function(){
+  if(window.__RYM_AURA_SYNC) return; window.__RYM_AURA_SYNC=true;
+
+  const AURA_MAP = {
+    "BLOOD MONARCH": "blood",
+    "SHADOW DOMAIN": "shadow",
+    "ARCHITECT SYSTEM": "architect",
+    "MONARCH OF ZERO": "zero"
+  };
+
+  function detectActiveAura(){
+    const btns = [...document.querySelectorAll("button, [role='button'], div")];
+    for(const el of btns){
+      const txt = (el.textContent || "").toUpperCase();
+      for(const label of Object.keys(AURA_MAP)){
+        if(txt.includes(label) && txt.length < 40){
+          const cls = (el.className || "").toLowerCase();
+          const st = getComputedStyle(el);
+          if(cls.includes("active") || cls.includes("selected") || st.borderColor.includes("239") || st.borderColor.includes("220") || st.borderColor.includes("255")){
+            return label;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function clickAuraLabel(targetLabel){
+    if(!targetLabel) return;
+    const target = targetLabel.toUpperCase();
+    const btns = [...document.querySelectorAll("button, [role='button'], div")];
+    for(const el of btns){
+      const txt = (el.textContent || "").toUpperCase();
+      if(txt.includes(target) && txt.length < 40){
+        el.click();
+        break;
+      }
+    }
+  }
+
+  function detectModoSol(){
+    const el = [...document.querySelectorAll("button, [role='button'], div")].find(x => (x.textContent||"").includes("Modo Sol:"));
+    if(!el) return null;
+    return (el.textContent || "").includes("ON") ? "ON" : "OFF";
+  }
+
+  function applyModoSol(state){
+    if(!state) return;
+    const cur = detectModoSol();
+    if(cur && cur !== state){
+      const el = [...document.querySelectorAll("button, [role='button'], div")].find(x => (x.textContent||"").includes("Modo Sol:"));
+      if(el) el.click();
+    }
+  }
+
+  async function syncAuraCloud(){
+    if(!window.RymCloud || !window.RymCloud.getTok()) return;
+    const st = await window.RymCloud.read("settings.json");
+    if(st && st.aura_label){
+      const curAura = detectActiveAura();
+      if(curAura !== st.aura_label) clickAuraLabel(st.aura_label);
+      if(st.modo_sol) applyModoSol(st.modo_sol);
+    }
+  }
+
+  // Salva na nuvem sempre que voce clicar em um dos 4 temas do TEMA AURA V5 ou no Modo Sol
+  document.addEventListener("click", (ev) => {
+    const t = ev.target && ev.target.closest("button, [role='button'], div");
+    if(!t) return;
+    const txt = (t.textContent || "").toUpperCase();
+    const matched = Object.keys(AURA_MAP).find(k => txt.includes(k) && txt.length < 40);
+    const isSol = txt.includes("MODO SOL:");
+    if((matched || isSol) && window.RymCloud && window.RymCloud.getTok()){
+      setTimeout(async () => {
+        const auraNow = matched || detectActiveAura() || "BLOOD MONARCH";
+        const solNow = detectModoSol() || "OFF";
+        await window.RymCloud.write("settings.json", {
+          aura_label: auraNow,
+          aura_code: AURA_MAP[auraNow] || "blood",
+          modo_sol: solNow,
+          updated_at: Date.now()
+        });
+      }, 250);
+    }
+  }, true);
+
+  setTimeout(syncAuraCloud, 900);
+})();
+</script>
+
 </body>
 </html>
