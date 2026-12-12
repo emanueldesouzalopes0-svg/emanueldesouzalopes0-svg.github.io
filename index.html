@@ -1868,5 +1868,46 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<style id="rym-kill-pink-bottom-css">
+  html {
+    background: #07050a !important;
+    background-image: none !important;
+  }
+  body {
+    background: #07050a !important;
+    background-image: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.12), transparent 60%) !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    min-height: 100vh !important;
+  }
+  body::before, body::after, html::before, html::after {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+  }
+</style>
+<script id="rym-kill-pink-bottom-js">
+(function(){
+  if(window.__RYM_KILL_PINK) return; window.__RYM_KILL_PINK=true;
+
+  function purgePinkFloor(){
+    // Remove qualquer div decorativa vazia de fundo com gradiente rosa/vermelho gigante embaixo
+    document.querySelectorAll("div").forEach(el => {
+      if((el.innerText || "").trim() === "" && el.children.length === 0){
+        const st = getComputedStyle(el);
+        const bg = (st.background + " " + st.backgroundImage + " " + st.boxShadow).toLowerCase();
+        if(el.offsetHeight > 140 && (bg.includes("gradient") || bg.includes("255, 0") || bg.includes("239, 68") || bg.includes("244, 63") || bg.includes("ec4899"))){
+          el.style.display = "none";
+        }
+      }
+    });
+  }
+
+  const obs = new MutationObserver(purgePinkFloor);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(purgePinkFloor, 200);
+})();
+</script>
+
 </body>
 </html>
