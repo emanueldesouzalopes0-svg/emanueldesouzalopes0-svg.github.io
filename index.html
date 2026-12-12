@@ -991,5 +991,109 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-v37-everything">
+(function(){
+  if(window.__RYM_V37) return; window.__RYM_V37=true;
+  const USER="emanueldesouzalopes0-svg";
+  const API="https://github.com";
+
+  function getTok(){
+    for(const k of Object.keys(localStorage)){
+      const v=(localStorage.getItem(k)||"").trim();
+      if(v.startsWith("ghp_")||v.startsWith("gho_")||v.startsWith("github_pat_")) return v;
+    }
+    return "";
+  }
+
+  async function scanAllGitHubHistory(){
+    const tok=getTok();
+    const headers={Accept:"application/vnd.github+json"};
+    if(tok) headers.Authorization="Bearer "+tok;
+
+    const reposRes=await fetch(`${API}/users/${USER}/repos?per_page=100&type=owner`,{headers});
+    const repos=reposRes.ok?await reposRes.json():[];
+    const allShas=new Set();
+    let totalFiles=0;
+
+    for(const repo of repos){
+      if(!repo || !repo.name) continue;
+      // 1. Varrer TODOS os commits desde a criacao
+      let page=1;
+      while(page<=30){
+        const r=await fetch(`${API}/repos/${USER}/${repo.name}/commits?per_page=100&page=${page}`,{headers});
+        if(!r.ok) break;
+        const list=await r.json();
+        if(!Array.isArray(list) || list.length===0) break;
+        list.forEach(c=>{ if(c && c.sha) allShas.add(c.sha); });
+        if(list.length<100) break;
+        page++;
+      }
+      // 2. Varrer TODOS os arquivos/scripts criados/editados na arvore do repo
+      const branch=repo.default_branch||"main";
+      const tr=await fetch(`${API}/repos/${USER}/${repo.name}/git/trees/${branch}?recursive=1`,{headers});
+      if(tr.ok){
+        const td=await tr.json();
+        if(Array.isArray(td.tree)){
+          totalFiles+=td.tree.filter(item=>item.type==="blob").length;
+        }
+      }
+    }
+
+    return {
+      repoCount: repos.length,
+      shas: [...allShas],
+      fileCount: totalFiles
+    };
+  }
+
+  window.resetarERecalcularXP=async function(){
+    try{
+      const qDb=window.RymDB?await window.RymDB.read("quests"):null;
+      const locQ=JSON.parse(localStorage.getItem("rym_quest_ledger")||"[]");
+      const qMap=new Map();
+      [...((qDb&&qDb.done_quests)||[]),...locQ].forEach(q=>{if(q&&q.id)qMap.set(q.id,q);});
+      const mergedQ=[...qMap.values()];
+      const qXp=mergedQ.reduce((a,b)=>a+(parseInt(b.xp,10)||0),0);
+
+      const hist=await scanAllGitHubHistory();
+      const repoXp=hist.repoCount*250;
+      const commitXp=hist.shas.length*100;
+      const fileXp=hist.fileCount*50;
+      const gitTotalXp=repoXp+commitXp+fileXp;
+      const totalXp=350+qXp+gitTotalXp;
+
+      const keepTh=localStorage.getItem("rym_theme_sl")||"crimson";
+      const savedKeys={};
+      for(const k of Object.keys(localStorage)){
+        const v=localStorage.getItem(k)||"";
+        if(v.includes("ghp_")||v.includes("gho_")||v.includes("github_pat_")||v.includes("gsk_")||k.toLowerCase().includes("api")||k.toLowerCase().includes("key")){
+          savedKeys[k]=v;
+        }
+      }
+
+      localStorage.clear();
+      Object.entries(savedKeys).forEach(([k,v])=>localStorage.setItem(k,v));
+      localStorage.setItem("rym_theme_sl",keepTh);
+      localStorage.setItem("rym_quest_ledger",JSON.stringify(mergedQ));
+      localStorage.setItem("rym_man_xp",String(qXp));
+      localStorage.setItem("rym_paid_shas",JSON.stringify(hist.shas));
+      window.__rymAllowSave=true;
+      localStorage.setItem("rym_bank_v12",String(totalXp));
+
+      if(window.RymDB){
+        await window.RymDB.write("quests",{done_quests:mergedQ,total_quest_xp:qXp});
+        await window.RymDB.write("git_commits",{shas:hist.shas,total_commits:hist.shas.length,repos:hist.repoCount,files:hist.fileCount});
+        await window.RymDB.write("xp_ledger",{base_xp:350,quest_xp:qXp,repo_xp:repoXp,commit_xp:commitXp,file_xp:fileXp,git_xp:gitTotalXp,total_xp:totalXp});
+      }
+
+      if("caches" in window){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));}
+      location.replace(location.pathname+"?full_recalc=1&t="+Date.now());
+    }catch(e){
+      location.reload();
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
