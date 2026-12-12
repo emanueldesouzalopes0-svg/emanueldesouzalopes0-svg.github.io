@@ -1,361 +1,170 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script id="rym-valpha-mesh">
-(function(){
-  if(window.__RYM_MESH) return; window.__RYM_MESH=true;
-  const MASTER="http://192.168.4.107:8082";
-  const LOCAL="http://127.0.0.1:8082";
-
-  // Intercepta chamadas para 127.0.0.1:8080/8081/8082 ou localhost e roteia para a Ponte Mestre Unificada
-  const origFetch=window.fetch.bind(window);
-  window.fetch=async function(input, init){
-    const url=typeof input==="string"?input:(input&&input.url)||"";
-    const isBridge=/^https?:\/\/(127\.0\.0\.1|localhost):(8080|8081|8082)/.test(url);
-    if(isBridge){
-      const path=url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):(8080|8081|8082)/,"");
-      try{
-        const r=await origFetch(MASTER+path, init);
-        if(r.ok) return r;
-      }catch(e){}
-      return origFetch(LOCAL+path, init);
-    }
-    return origFetch(input, init);
-  };
-})();
-</script>
-
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Painel de APIs • Central Rymuro 24h</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cofre de APIs • Ponte Mestre V.Alpha</title>
 <style>
-  body{margin:0;background:#040711;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;padding:16px}
-  .box{max-width:760px;margin:0 auto;background:radial-gradient(circle at top,#111936 0%,#060913 75%);border:2px solid #00f0ff88;border-radius:18px;padding:18px;box-shadow:0 0 32px rgba(0,240,255,0.2)}
-  .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #00f0ff44;padding-bottom:12px;margin-bottom:14px}
-  .badge{font-size:11px;font-weight:900;color:#00f0ff;background:rgba(0,240,255,0.12);border:1px solid #00f0ff77;padding:5px 10px;border-radius:8px}
-  input{width:100%;box-sizing:border-box;background:#03060d;border:1px solid #1e293b;border-radius:10px;padding:11px;color:#f8fafc;font-size:14px;margin-bottom:8px}
-  .btn{padding:11px 14px;border:none;border-radius:10px;font-weight:900;cursor:pointer;font-size:13px}
-  .btn-cyan{background:linear-gradient(90deg,#00f0ff,#22c55e);color:#031208;width:100%}
-  .btn-purp{background:rgba(168,85,247,0.22);border:1px solid #a855f788;color:#e9d5ff;width:100%;margin-top:10px}
-  .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#060b16;border:1px solid #1e293b;border-left:3px solid #a855f7;border-radius:10px;margin-top:8px}
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#070b14;color:#e2e8f0;padding:16px;display:flex;justify-content:center}
+  .card{width:100%;max-width:460px;background:#0d1424;border:1px solid #1e293b;border-radius:18px;padding:18px;box-shadow:0 0 30px rgba(0,255,170,.08)}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .sub{font-size:11px;letter-spacing:1.5px;color:#38bdf8;font-weight:700}
+  h1{margin:4px 0 0;font-size:20px;color:#f8fafc}
+  .hub{background:#0f2942;color:#38bdf8;border:1px solid #1d4ed8;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px}
+  .status{background:#091a16;border:1px solid #065f46;border-radius:12px;padding:12px;font-size:13px;color:#6ee7b7;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;flex-shrink:0}
+  input{width:100%;background:#131c31;border:1px solid #26344f;color:#f8fafc;padding:13px;border-radius:11px;margin-bottom:10px;font-size:14px;outline:none}
+  input:focus{border-color:#10b981}
+  .btn-save{width:100%;background:linear-gradient(90deg,#06b6d4,#10b981);color:#041311;font-weight:800;border:none;padding:14px;border-radius:12px;font-size:14px;cursor:pointer;margin-bottom:14px}
+  .item{background:#11192c;border:1px solid #1e293b;border-left:3px solid #a855f7;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .info{min-width:0;flex:1}
+  .prov{font-weight:700;font-size:15px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font-size:12px;color:#94a3b8;font-family:monospace;margin-top:2px}
+  .actions{display:flex;gap:8px;flex-shrink:0}
+  .btn-ping{background:#09221c;border:1px solid #10b981;color:#34d399;padding:8px 12px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:86px;justify-content:center}
+  .btn-ping.err{background:#2a1015;border-color:#ef4444;color:#f87171}
+  .btn-del{background:#261218;border:1px solid #7f1d1d;color:#fca5a5;padding:8px 12px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="box">
+<div class="card">
   <div class="top">
     <div>
-      <div style="font-size:10px;letter-spacing:2px;color:#00f0ff;font-weight:900">[ SYSTEM VAULT • API GATEWAY ]</div>
-      <div style="font-size:16px;font-weight:900;color:#e9d5ff;margin-top:2px">🔑 Cofre de APIs • Ponte 8082 → 8080</div>
+      <div class="sub">[ SYSTEM VAULT • V.ALPHA ]</div>
+      <h1>🔑 Cofre de APIs • Ponte Mestre</h1>
     </div>
-    <a href="./index.html" class="badge" style="text-decoration:none">⬅ HUB</a>
+    <a class="hub" href="./index.html">← HUB</a>
   </div>
 
-  <div id="status-ponte" style="font-size:12px;padding:9px;border-radius:9px;background:#070c1a;border:1px solid #1e293b;margin-bottom:12px;color:#94a3b8">
-    ⏳ Verificando ponte local 127.0.0.1:8082 → 8080...
+  <div class="status" id="stBox">
+    <span class="dot"></span>
+    <span id="stText">Conectando na Ponte Mestre (192.168.4.107)...</span>
   </div>
 
-  <input id="api-nome" placeholder="Nome / Provedor (ex: Groq, GitHub, Gemini, OpenAI)">
-  <input id="api-chave" type="password" placeholder="Cole a chave API aqui (ex: gsk_..., github_pat_...)">
-  <button class="btn btn-cyan" onclick="salvarApi()">⚡ Salvar & Injetar na Ponte 8082 → 8080</button>
+  <input id="inProv" placeholder="Nome / Provedor (ex: Groq, GitHub Models, Gemini)">
+  <input id="inKey" placeholder="Cole a chave API aqui (ex: gsk_..., gho_...)">
+  <button class="btn-save" onclick="salvarApi()">⚡ Salvar & Injetar na Ponte Mestre</button>
 
-  <button class="btn btn-purp" onclick="toggleLista()">📋 Ver / Ocultar Lista de APIs (Prefixos Seguros)</button>
-  <div id="lista-apis" style="display:none;margin-top:10px"></div>
+  <div id="lista"></div>
 </div>
 
 <script>
-const LKEY = "rym_vault_apis_v1";
-let visivel = false;
-let confirmId = null;
+const MASTER = "http://192.168.4.107:8082";
+const LOCAL  = "http://127.0.0.1:8082";
+let ACTIVE_URL = MASTER;
+let APIS = [];
 
-function prefixoSeguro(k){k=(k||"").trim();if(!k)return"***";if(k.includes("_")){const p=k.split("_")[0];return p+"_***"+k.slice(-3)}return k.slice(0,4)+"***"+k.slice(-3)}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+}
+if("caches" in window){
+  caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
+}
 
-async function checarPonte() {
-  const st = document.getElementById("status-ponte");
-  try {
-    const r = await fetch("http://127.0.0.1:8082/apis");
-    const d = await r.json();
-    st.innerHTML = `<b style="color:#22c55e">🟢 PONTE 8082 → 8080 ATIVA</b> • ${d.total} APIs sincronizadas com as IAs locais.`;
-  } catch (e) {
-    st.innerHTML = `<b style="color:#fbbf24">🟡 MODO NUVEM (GitHub Pages)</b> • Abra via Termux com <code>api_bridge_8082.py</code> ativo para sincronizar a porta 8082→8080.`;
+function mask(k){
+  if(!k || k.length < 8) return "***";
+  return k.slice(0,4) + "***" + k.slice(-3);
+}
+
+async function apiReq(path, opts){
+  try{
+    const r = await fetch(ACTIVE_URL + path, opts);
+    if(r.ok) return await r.json();
+  }catch(e){}
+  ACTIVE_URL = (ACTIVE_URL === MASTER) ? LOCAL : MASTER;
+  const r2 = await fetch(ACTIVE_URL + path, opts);
+  return await r2.json();
+}
+
+async function carregar(){
+  try{
+    const d = await apiReq("/status", {cache:"no-store"});
+    APIS = (d.apis || []).map(x => ({
+      prov: String(x.prov || x.provider || x.name || "").trim(),
+      val:  String(x.val  || x.key      || x.apiKey || "").trim()
+    })).filter(x => x.prov && x.val && x.prov !== "undefined");
+
+    document.getElementById("stText").innerHTML =
+      `<b>PONTE MESTRE ATIVA</b> (${ACTIVE_URL.replace("http://","")}) • ${APIS.length} APIs sincronizadas`;
+    render();
+    APIS.forEach((_, idx) => pingar(idx));
+  }catch(e){
+    document.getElementById("stText").textContent = "Ponte offline — inicie ~/ponte_mestre.py no Termux";
   }
 }
 
-async function salvarApi() {
-  const nome = document.getElementById("api-nome").value.trim() || "API Sem Nome";
-  const chave = document.getElementById("api-chave").value.trim();
-  if (!chave) return alert("Cole a chave API primeiro!");
-  const item = { id: Date.now(), nome, chave };
-
-  const local = JSON.parse(localStorage.getItem(LKEY) || "[]");
-  local.push(item);
-  localStorage.setItem(LKEY, JSON.stringify(local));
-
-  try {
-    await fetch("http://127.0.0.1:8082/apis", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(item)
-    });
-  } catch (e) {}
-
-  document.getElementById("api-nome").value = "";
-  document.getElementById("api-chave").value = "";
-  checarPonte();
-  if (visivel) renderLista();
-}
-
-function toggleLista() {
-  visivel = !visivel;
-  const box = document.getElementById("lista-apis");
-  box.style.display = visivel ? "block" : "none";
-  confirmId = null;
-  if (visivel) renderLista();
-}
-
-async function renderLista() {
-  const box = document.getElementById("lista-apis");
-  let mapa = new Map();
-
-  JSON.parse(localStorage.getItem(LKEY) || "[]").forEach(x => {
-    mapa.set(String(x.id), { id: String(x.id), nome: x.nome, prefixo: prefixoSeguro(x.chave) });
-  });
-
-  try {
-    const r = await fetch("http://127.0.0.1:8082/apis");
-    const d = await r.json();
-    (d.apis || []).forEach(x => mapa.set(String(x.id), { id: String(x.id), nome: x.nome, prefixo: x.prefixo }));
-  } catch (e) {}
-
-  const lista = Array.from(mapa.values());
-  if (!lista.length) {
-    box.innerHTML = `<div style="font-size:12px;color:#94a3b8;padding:8px">Nenhuma API registrada na memória ainda.</div>`;
+function render(){
+  const box = document.getElementById("lista");
+  if(APIS.length === 0){
+    box.innerHTML = `<div style="text-align:center;color:#64748b;padding:16px;font-size:13px">Nenhuma API no cofre ainda. Adicione acima!</div>`;
     return;
   }
-
-  box.innerHTML = lista.map(a => {
-    const emConfirm = confirmId === a.id;
-    return `
-      <div class="item">
-        <div>
-          <div style="font-size:12px;font-weight:900;color:#00f0ff">${a.nome}</div>
-          <div style="font-size:13px;font-family:monospace;color:#cbd5e1;margin-top:2px">Tag: <b>${a.prefixo}</b></div>
-        </div>
-        <div style="display:flex;gap:6px"><button onclick="testarApi('${a.id}')" id="ping-${a.id}" style="padding:7px 9px;border-radius:7px;border:1px solid #00f0ff77;background:rgba(0,240,255,0.12);color:#00f0ff;font-weight:900;cursor:pointer">⚡ Ping</button><button onclick="testarApi('${a.id}')" id="ping-${a.id}" style="padding:7px 9px;border-radius:7px;border:1px solid #00f0ff77;background:rgba(0,240,255,0.12);color:#00f0ff;font-weight:900;cursor:pointer">⚡ Ping</button>
-          ${emConfirm ? `<button onclick="cancelarDel()" style="padding:7px 9px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#cbd5e1;font-weight:800;cursor:pointer">Cancelar</button>` : ""}
-          <button onclick="pedirOuExcluir('${a.id}')" style="padding:7px 11px;border-radius:7px;border:none;background:${emConfirm ? "#ef4444" : "rgba(239,68,68,0.2)"};color:${emConfirm ? "#fff" : "#fca5a5"};font-weight:900;cursor:pointer">
-            ${emConfirm ? "⚠️ Confirmar Exclusão?" : "🗑️ Excluir"}
-          </button>
-        </div>
+  box.innerHTML = APIS.map((a, i) => `
+    <div class="item">
+      <div class="info">
+        <div class="prov">${a.prov}</div>
+        <div class="tag">Tag: ${mask(a.val)}</div>
       </div>
-    `;
-  }).join("");
+      <div class="actions">
+        <button class="btn-ping" id="pg-${i}" onclick="pingar(${i})">⚡ ...ms</button>
+        <button class="btn-del" onclick="excluir(${i})">🗑️ Excluir</button>
+      </div>
+    </div>
+  `).join("");
 }
 
-async function testarApi(id){const b=document.getElementById("ping-"+id);if(!b)return;b.textContent="⏳...";try{const r=await fetch("http://127.0.0.1:8082/test/"+id);const d=await r.json();b.textContent=d.ok?`🟢 ${d.ms}ms`:`🔴 ${d.status}`;b.style.color=d.ok?"#4ade80":"#f87171"}catch(e){b.textContent="🔴 OFF"}}
-async function testarApi(id){const b=document.getElementById("ping-"+id);if(!b)return;b.textContent="⏳...";try{const r=await fetch("http://127.0.0.1"+":8082/test/"+id);const d=await r.json();b.textContent=d.ok?`🟢 ${d.ms}ms`:`🔴 ${d.status}`;b.style.color=d.ok?"#4ade80":"#f87171"}catch(e){b.textContent="🔴 OFF"}}
-function cancelarDel() { confirmId = null; renderLista(); }
-
-async function pedirOuExcluir(id) {
-  if (confirmId !== id) {
-    confirmId = id;
-    renderLista();
-    return;
-  }
-  confirmId = null;
-  const local = JSON.parse(localStorage.getItem(LKEY) || "[]").filter(x => String(x.id) !== String(id));
-  localStorage.setItem(LKEY, JSON.stringify(local));
-  try { await fetch("http://127.0.0.1:8082/apis/" + id, { method: "DELETE" }); } catch (e) {}
-  checarPonte();
-  renderLista();
-}
-
-checarPonte();
-</script>
-<script id="rym-apis-ms-fix">setInterval(()=>{document.querySelectorAll("span,div,button").forEach(el=>{if(el.childNodes.length===1&&el.textContent.includes("undefinedms"))el.textContent=el.textContent.replace("undefinedms","ONLINE");});},400);</script>
-<script id="rym-valpha-core">
-(function(){
-  if(window.__RYM_VALPHA) return; window.__RYM_VALPHA=true;
-  const USER="emanueldesouzalopes0-svg";
-  const GH_API="https://api.github.com";
-
-  // 1. Mata Service Workers e caches antigos para Celular e Tablet ficarem 100% iguais
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>r.unregister()));
-  }
-  if("caches" in window){
-    caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
-  }
-
-  function getTok(){
-    for(const k of Object.keys(localStorage)){
-      const v=(localStorage.getItem(k)||"").trim();
-      if(v.startsWith("gho_")||v.startsWith("ghp_")||v.startsWith("github_pat_")) return v;
-    }
-    return "";
-  }
-
-  // 2. Varredura Historica Completa (Repos + Commits + Arquivos/Scripts desde o dia 1)
-  async function scanFullHistory(){
-    const tok=getTok();
-    const headers={Accept:"application/vnd.github+json"};
-    if(tok) headers.Authorization="Bearer "+tok;
-
-    const reposRes=await fetch(`${GH_API}/users/${USER}/repos?per_page=100&type=owner`,{headers});
-    const repos=reposRes.ok?await reposRes.json():[];
-    const allShas=new Set();
-    let totalFiles=0;
-
-    for(const repo of repos){
-      if(!repo || !repo.name) continue;
-      const rName=encodeURIComponent(repo.name);
-      let page=1;
-      while(page<=30){
-        const r=await fetch(`${GH_API}/repos/${USER}/${rName}/commits?per_page=100&page=${page}`,{headers});
-        if(!r.ok) break;
-        const list=await r.json();
-        if(!Array.isArray(list) || list.length===0) break;
-        list.forEach(c=>{ if(c && c.sha) allShas.add(c.sha); });
-        if(list.length<100) break;
-        page++;
-      }
-      const branch=encodeURIComponent(repo.default_branch||"main");
-      const tr=await fetch(`${GH_API}/repos/${USER}/${rName}/git/trees/${branch}?recursive=1`,{headers});
-      if(tr.ok){
-        const td=await tr.json();
-        if(Array.isArray(td.tree)){
-          totalFiles+=td.tree.filter(item=>item.type==="blob").length;
-        }
-      }
-    }
-    return {repoCount:repos.length, shas:[...allShas], fileCount:totalFiles};
-  }
-
-  // 3. Zerar & Recalcular Tudo Desde a Criacao (Protegendo Chaves e Gravando nos 6 Bancos)
-  window.resetarERecalcularXP=async function(){
-    try{
-      const qDb=window.RymDB?await window.RymDB.read("quests"):null;
-      const locQ=JSON.parse(localStorage.getItem("rym_quest_ledger")||"[]");
-      const qMap=new Map();
-      [...((qDb&&qDb.done_quests)||[]),...locQ].forEach(q=>{if(q&&q.id)qMap.set(q.id,q);});
-      const mergedQ=[...qMap.values()];
-      const qXp=mergedQ.reduce((a,b)=>a+(parseInt(b.xp,10)||0),0);
-
-      const hist=await scanFullHistory();
-      const repoXp=hist.repoCount*250;
-      const commitXp=hist.shas.length*100;
-      const fileXp=hist.fileCount*50;
-      const gitTotalXp=repoXp+commitXp+fileXp;
-      const totalXp=350+qXp+gitTotalXp;
-
-      const keepTh=localStorage.getItem("rym_theme_sl")||"crimson";
-      const savedKeys={};
-      for(const k of Object.keys(localStorage)){
-        const v=localStorage.getItem(k)||"";
-        if(v.includes("gho_")||v.includes("ghp_")||v.includes("github_pat_")||v.includes("gsk_")||k.toLowerCase().includes("api")||k.toLowerCase().includes("key")){
-          savedKeys[k]=v;
-        }
-      }
-
-      localStorage.clear();
-      Object.entries(savedKeys).forEach(([k,v])=>localStorage.setItem(k,v));
-      localStorage.setItem("rym_theme_sl",keepTh);
-      localStorage.setItem("rym_quest_ledger",JSON.stringify(mergedQ));
-      localStorage.setItem("rym_man_xp",String(qXp));
-      localStorage.setItem("rym_paid_shas",JSON.stringify(hist.shas));
-      window.__rymAllowSave=true;
-      localStorage.setItem("rym_bank_v12",String(totalXp));
-
-      if(window.RymDB){
-        await window.RymDB.write("quests",{done_quests:mergedQ,total_quest_xp:qXp});
-        await window.RymDB.write("git_commits",{shas:hist.shas,total_commits:hist.shas.length,repos:hist.repoCount,files:hist.fileCount});
-        await window.RymDB.write("xp_ledger",{base_xp:350,quest_xp:qXp,repo_xp:repoXp,commit_xp:commitXp,file_xp:fileXp,git_xp:gitTotalXp,total_xp:totalXp});
-      }
-
-      location.replace(location.pathname+"?valpha=1&t="+Date.now());
-    }catch(e){
-      location.reload();
-    }
-  };
-})();
-</script>
-
-<script id="rym-valpha-vault-pull">
-(function(){
-  if(window.__RYM_V_PULL) return; window.__RYM_V_PULL=true;
-
-  function maskKey(k){
-    if(!k || k.length<8) return "***";
-    return k.slice(0,4)+"***"+k.slice(-3);
-  }
-
-  function normalizeItem(x){
-    if(!x || typeof x!=="object") return null;
-    const p=String(x.provider||x.prov||x.name||"").trim();
-    const v=String(x.key||x.val||x.apiKey||"").trim();
-    if(!p || !v || p==="undefined" || v==="undefined") return null;
-    const t=maskKey(v);
-    return {provider:p, prov:p, name:p, key:v, val:v, tag:t};
-  }
-
-  // 1. Limpa qualquer item undefined do localStorage na hora
-  for(const k of Object.keys(localStorage)){
-    try{
-      const arr=JSON.parse(localStorage.getItem(k)||"null");
-      if(Array.isArray(arr)){
-        const clean=arr.map(normalizeItem).filter(Boolean);
-        localStorage.setItem(k,JSON.stringify(clean));
-      }
-    }catch(e){}
-  }
-
-  // 2. Puxa da Ponte Mestre Unificada (192.168.4.107:8082 -> fallback 127.0.0.1:8082)
-  async function syncMasterVault(){
-    try{
-      const r=await fetch("http://127.0.0",{cache:"no-store"});
-      if(!r.ok) return;
-      const d=await r.json();
-      if(!Array.isArray(d.apis) || d.apis.length===0) return;
-
-      let targetKey="rym_apis_vault";
-      for(const k of Object.keys(localStorage)){
-        try{
-          const p=JSON.parse(localStorage.getItem(k)||"null");
-          if(Array.isArray(p)){ targetKey=k; break; }
-        }catch(e){}
-      }
-
-      let cur=[];
-      try{ cur=(JSON.parse(localStorage.getItem(targetKey)||"[]")).map(normalizeItem).filter(Boolean); }catch(e){}
-      let changed=false;
-
-      d.apis.forEach(raw=>{
-        const item=normalizeItem(raw);
-        if(item && !cur.some(c=>c.key===item.key)){
-          cur.push(item);
-          changed=true;
-        }
-      });
-
-      if(changed){
-        localStorage.setItem(targetKey,JSON.stringify(cur));
-        location.reload();
-      }
-    }catch(e){}
-  }
-
-  // 3. Remove botao Ping duplicado caso algum patch velho tenha criado dois
-  const obs=new MutationObserver(()=>{
-    document.querySelectorAll("button").forEach(btn=>{
-      if(btn.textContent && btn.textContent.includes("Ping") && btn.nextElementSibling && btn.nextElementSibling.textContent.includes("Ping")){
-        btn.nextElementSibling.remove();
-      }
+async function pingar(i){
+  const btn = document.getElementById("pg-" + i);
+  if(!btn) return;
+  btn.classList.remove("err");
+  btn.innerHTML = "⏳ ...";
+  try{
+    const d = await apiReq("/ping", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({val: APIS[i].val, key: APIS[i].val})
     });
+    const ms = d.ms || d.latency || 0;
+    if(d.ok){
+      btn.innerHTML = `<span class="dot"></span> ${ms}ms`;
+    }else{
+      btn.classList.add("err");
+      btn.innerHTML = `⚠️ ${ms}ms`;
+    }
+  }catch(e){
+    btn.classList.add("err");
+    btn.innerHTML = `❌ Erro`;
+  }
+}
+
+async function salvarApi(){
+  const prov = document.getElementById("inProv").value.trim();
+  const val  = document.getElementById("inKey").value.trim();
+  if(!prov || !val) return;
+  APIS = APIS.filter(x => x.val !== val);
+  APIS.unshift({prov, val});
+  await apiReq("/save", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({apis: APIS})
   });
-  obs.observe(document.documentElement,{childList:true,subtree:true});
+  document.getElementById("inProv").value = "";
+  document.getElementById("inKey").value = "";
+  carregar();
+}
 
-  setTimeout(syncMasterVault,250);
-})();
+async function excluir(i){
+  APIS.splice(i, 1);
+  await apiReq("/save", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({apis: APIS})
+  });
+  carregar();
+}
+
+carregar();
 </script>
-
 </body>
 </html>
