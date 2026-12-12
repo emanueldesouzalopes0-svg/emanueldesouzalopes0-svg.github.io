@@ -2500,5 +2500,130 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<style id="rym-v48-css">
+@keyframes rymShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
+@keyframes rymBolt{0%{opacity:0;transform:scaleX(.2) rotate(-18deg)}30%{opacity:1;transform:scaleX(1.1) rotate(-18deg)}100%{opacity:0;transform:scaleX(1.3) rotate(-18deg)}}
+@keyframes rymVortexSpin{0%{transform:translate(-50%,-50%) rotate(0deg) scale(.6);opacity:.9}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1.35);opacity:0}}
+@keyframes rymHeart{0%,100%{transform:scale(1);color:#fff}30%{transform:scale(1.12);color:#f43f5e;text-shadow:0 0 18px #f43f5e}}
+.rym-shake-fx{animation:rymShake .38s ease}
+#rym-lightning-slash{position:fixed;top:38%;left:-10%;width:120%;height:4px;background:linear-gradient(90deg,transparent,#fde047,#fff,#fb7185,transparent);box-shadow:0 0 28px #fde047;pointer-events:none;z-index:99999;display:none}
+#rym-portal-ring{position:fixed;top:36%;left:50%;width:210px;height:210px;border-radius:50%;border:3px dashed #a855f7;box-shadow:0 0 35px rgba(168,85,247,.7),inset 0 0 25px rgba(244,63,94,.5);pointer-events:none;z-index:99998;display:none}
+body.rym-night-shadow::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 20%,transparent 45%,rgba(3,2,8,.55) 100%);z-index:9990}
+</style>
+<script id="rym-v48-js">
+(function(){
+  if(window.__RYM_V48) return; window.__RYM_V48=true;
+
+  function isNight(){ const h=new Date().getHours(); return h>=22 || h<6; }
+  if(isNight()) document.body.classList.add("rym-night-shadow");
+
+  function mkCtx(){
+    const C=window.AudioContext||window.webkitAudioContext;
+    const ctx=new C();
+    const filt=ctx.createBiquadFilter();
+    filt.type="lowpass";
+    filt.frequency.value=isNight()?650:8000;
+    filt.connect(ctx.destination);
+    return {ctx,out:filt};
+  }
+
+  // #2 Relampago + Acorde Celestial
+  window.fxLevelUpBolt=function(){
+    let el=document.getElementById("rym-lightning-slash");
+    if(!el){ el=document.createElement("div"); el.id="rym-lightning-slash"; document.body.appendChild(el); }
+    el.style.display="block"; el.style.animation="none"; void el.offsetWidth;
+    el.style.animation="rymBolt .55s ease-out forwards";
+    setTimeout(()=>{el.style.display="none";},580);
+    try{
+      const {ctx,out}=mkCtx(), now=ctx.currentTime;
+      [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type="triangle"; o.frequency.setValueAtTime(f,now+i*0.07);
+        g.gain.setValueAtTime(0.001,now+i*0.07);
+        g.gain.exponentialRampToValueAtTime(0.18,now+i*0.07+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,now+i*0.07+0.35);
+        o.connect(g); g.connect(out); o.start(now+i*0.07); o.stop(now+i*0.07+0.38);
+      });
+    }catch(e){}
+  };
+
+  // #10 Pulso do Dragao no Emblema Rank
+  window.fxDragonPulse=function(){
+    document.body.classList.remove("rym-shake-fx"); void document.body.offsetWidth;
+    document.body.classList.add("rym-shake-fx");
+    try{
+      if(navigator.vibrate) navigator.vibrate([90,40,140]);
+      const {ctx,out}=mkCtx(), now=ctx.currentTime;
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sawtooth"; o.frequency.setValueAtTime(95,now);
+      o.frequency.exponentialRampToValueAtTime(38,now+0.42);
+      g.gain.setValueAtTime(0.28,now);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+0.45);
+      o.connect(g); g.connect(out); o.start(now); o.stop(now+0.46);
+    }catch(e){}
+  };
+
+  // #12 Vortice de Portal
+  window.fxPortalVortex=function(){
+    let r=document.getElementById("rym-portal-ring");
+    if(!r){ r=document.createElement("div"); r.id="rym-portal-ring"; document.body.appendChild(r); }
+    r.style.display="block"; r.style.animation="none"; void r.offsetWidth;
+    r.style.animation="rymVortexSpin .7s ease-out forwards";
+    setTimeout(()=>{r.style.display="none";},720);
+    try{
+      const {ctx,out}=mkCtx(), now=ctx.currentTime;
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine"; o.frequency.setValueAtTime(140,now);
+      o.frequency.exponentialRampToValueAtTime(520,now+0.45);
+      g.gain.setValueAtTime(0.001,now);
+      g.gain.exponentialRampToValueAtTime(0.16,now+0.15);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+0.5);
+      o.connect(g); g.connect(out); o.start(now); o.stop(now+0.52);
+    }catch(e){}
+  };
+
+  // #4 Batimento Cardiaco nos ultimos 60s do Boss
+  function playHeartbeat(){
+    try{
+      const {ctx,out}=mkCtx(), now=ctx.currentTime;
+      [0,0.18].forEach(dt=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type="sine"; o.frequency.setValueAtTime(62,now+dt);
+        o.frequency.exponentialRampToValueAtTime(34,now+dt+0.12);
+        g.gain.setValueAtTime(0.24,now+dt);
+        g.gain.exponentialRampToValueAtTime(0.0001,now+dt+0.14);
+        o.connect(g); g.connect(out); o.start(now+dt); o.stop(now+dt+0.15);
+      });
+    }catch(e){}
+  }
+
+  let lastLv=Math.floor(Math.sqrt((parseInt(localStorage.getItem("rym_bank_v12")||"350",10))/100));
+  setInterval(()=>{
+    // Detecta Level Up (#2)
+    const xp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+    const lv=Math.floor(Math.sqrt(xp/100));
+    if(lv>lastLv){ lastLv=lv; window.fxLevelUpBolt(); }
+
+    // Detecta ultimos 60s no Boss Clock (#4)
+    const clk=document.getElementById("rym-boss-clock");
+    const stBtn=document.getElementById("rym-boss-start");
+    if(clk && stBtn && /Pausar/.test(stBtn.textContent||"")){
+      const [mm,ss]=(clk.textContent||"25:00").split(":").map(Number);
+      if(mm===0 && ss>0 && ss<=59){
+        clk.style.animation="rymHeart .95s infinite";
+        playHeartbeat();
+      }else{
+        clk.style.animation="none";
+      }
+    }
+  },1000);
+
+  document.addEventListener("click",e=>{
+    if(e.target.closest("#rym-rank-crest")) window.fxDragonPulse();
+    if(e.target.closest(".rym-gate-btn")) window.fxPortalVortex();
+  },true);
+})();
+</script>
+
 </body>
 </html>
