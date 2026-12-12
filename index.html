@@ -1677,5 +1677,101 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<style id="rym-polish-3-css">
+  /* 1. Bolinhas do carrossel grandes e clicaveis (sem tocar no painel IMPERIAL DECREE) */
+  .rym-safe-dots-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    padding: 8px 12px !important;
+    margin-top: 6px !important;
+  }
+  .rym-safe-dot {
+    height: 12px !important;
+    min-width: 12px !important;
+    width: 12px !important;
+    border-radius: 999px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    border: 1px solid rgba(255,255,255,0.25) !important;
+    background: rgba(255,255,255,0.16) !important;
+    flex-shrink: 0 !important;
+  }
+  .rym-safe-dot.active {
+    width: 30px !important;
+    background: #ef4444 !important;
+    border-color: #fda4af !important;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.75) !important;
+  }
+</style>
+<script id="rym-polish-3-js">
+(function(){
+  if(window.__RYM_POLISH_3) return; window.__RYM_POLISH_3=true;
+
+  function applyPolish3(){
+    // 1. Esconde o slot fantasma vazio onde a Dock ficava antes de ser fixada
+    const dock = document.getElementById("rym-fixed-dock");
+    if(dock && dock.parentElement && dock.parentElement !== document.body){
+      const holder = dock.parentElement;
+      if((holder.innerText || "").trim() === "" && holder.offsetHeight < 120){
+        holder.style.background = "transparent";
+        holder.style.border = "none";
+        holder.style.boxShadow = "none";
+        holder.style.height = "0px";
+        holder.style.minHeight = "0px";
+        holder.style.margin = "0px";
+        holder.style.padding = "0px";
+      }
+    }
+
+    // 2. Melhora apenas as bolinhas logo abaixo do carrossel (largura < 260px nos cards)
+    const titlesCard = [...document.querySelectorAll("div, section, article")].find(el => {
+      const t = (el.innerText || "").toUpperCase();
+      return el.offsetWidth > 100 && el.offsetWidth < 260 && t.includes("TITULOS ATIVOS") && t.includes("GUILD");
+    });
+    if(titlesCard && titlesCard.parentElement){
+      const track = titlesCard.parentElement;
+      const slides = [...track.children].filter(el => el.offsetWidth > 100 && el.offsetWidth < 260);
+      const dotsWrap = track.nextElementSibling;
+      if(slides.length >= 2 && dotsWrap && dotsWrap.children.length >= 2 && (dotsWrap.innerText || "").trim() === ""){
+        dotsWrap.classList.add("rym-safe-dots-bar");
+        const dots = [...dotsWrap.children];
+
+        function syncDots(){
+          const slLeft = track.scrollLeft;
+          let activeIdx = 0, minD = Infinity;
+          slides.forEach((s, i) => {
+            const d = Math.abs(s.offsetLeft - slLeft);
+            if(d < minD){ minD = d; activeIdx = i; }
+          });
+          dots.forEach((dot, i) => {
+            dot.classList.add("rym-safe-dot");
+            dot.classList.toggle("active", i === activeIdx);
+          });
+        }
+
+        if(!dotsWrap.dataset.rymDotsOk){
+          dotsWrap.dataset.rymDotsOk = "1";
+          dots.forEach((dot, i) => {
+            dot.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const target = slides[i] || slides[slides.length - 1];
+              if(target) track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+              setTimeout(syncDots, 260);
+            });
+          });
+          track.addEventListener("scroll", syncDots, { passive: true });
+        }
+        syncDots();
+      }
+    }
+  }
+
+  setInterval(applyPolish3, 700);
+  setTimeout(applyPolish3, 300);
+})();
+</script>
+
 </body>
 </html>
