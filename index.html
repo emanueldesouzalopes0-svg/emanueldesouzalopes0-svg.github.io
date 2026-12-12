@@ -1451,8 +1451,8 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 
   const st = document.createElement("style");
   st.textContent = `
-    #rym-guild-scroll-box { box-sizing: border-box; display:flex; flex-direction:column; gap:5px; max-height: 155px; overflow-y:auto; overflow-x:hidden; padding-right:2px; margin-top:8px; touch-action:pan-y; }
-    #rym-guild-scroll-box.compact { max-height: 76px; }
+    #rym-guild-scroll-box { box-sizing: border-box; display:flex; flex-direction:column; gap:5px; max-height: 145px; overflow-y:auto; overflow-x:hidden; padding-right:2px; margin-top:8px; touch-action:pan-y; }
+    #rym-guild-scroll-box.compact { max-height: 70px; }
     #rym-guild-scroll-box::-webkit-scrollbar { width: 4px; }
     #rym-guild-scroll-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
     #rym-guild-scroll-box::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
@@ -1469,26 +1469,32 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     return parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
   }
 
-  function restoreImperialPanel(){
-    // Destrava o painel IMPERIAL DECREE caso alguma regra tenha esmagado a altura dele
-    const imp = [...document.querySelectorAll("div, section, article")].find(el =>
-      (el.innerText || "").toUpperCase().includes("IMPERIAL DECREE") && el.offsetWidth > 260
-    );
-    if(imp){
-      imp.style.height = "auto";
-      imp.style.minHeight = "auto";
-      imp.style.maxHeight = "none";
-      imp.style.overflow = "visible";
-      if(imp.parentElement && imp.parentElement.offsetWidth > 260){
-        imp.parentElement.style.height = "auto";
-        imp.parentElement.style.minHeight = "auto";
-        imp.parentElement.style.maxHeight = "none";
+  function uncrushAllBottomSections(){
+    // Desamassa TODA a secao de baixo (IMPERIAL DECREE, EXPERIENCIA, QUESTS ATIVAS / MISSOES e ancestrais)
+    const anchors = [...document.querySelectorAll("div, section, article")].filter(el => {
+      const t = (el.innerText || "").toUpperCase();
+      return (t.includes("IMPERIAL DECREE") || t.includes("QUESTS ATIVAS") || t.includes("QUEST LOG")) && el.offsetWidth > 260;
+    });
+
+    anchors.forEach(el => {
+      let cur = el;
+      for(let depth = 0; depth < 4 && cur && cur !== document.body; depth++){
+        if(cur.offsetWidth > 260){
+          cur.style.height = "auto";
+          cur.style.minHeight = "auto";
+          cur.style.maxHeight = "none";
+          cur.style.overflow = "visible";
+          if(getComputedStyle(cur).display === "flex" && getComputedStyle(cur).flexDirection === "row"){
+            cur.style.display = "block";
+          }
+        }
+        cur = cur.parentElement;
       }
-    }
+    });
   }
 
   function mountGuildTitles(){
-    restoreImperialPanel();
+    uncrushAllBottomSections();
 
     const card = [...document.querySelectorAll("div, section, article")].find(el => {
       const t = (el.innerText || "").toUpperCase();
@@ -1560,7 +1566,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
   }
 
   setInterval(mountGuildTitles, 600);
-  setTimeout(mountGuildTitles, 300);
+  setTimeout(mountGuildTitles, 250);
 })();
 </script>
 
