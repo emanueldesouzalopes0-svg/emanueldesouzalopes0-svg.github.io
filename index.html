@@ -2459,5 +2459,46 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<script id="rym-v47-sword-fix">
+(function(){
+  if(window.__RYM_V47) return; window.__RYM_V47=true;
+
+  function setSwordScreen(open){
+    const sw=document.getElementById("rym-sword-view");
+    if(!sw) return;
+    [...document.body.children].forEach(el=>{
+      if(el===sw || el.tagName==="SCRIPT" || el.tagName==="STYLE") return;
+      const st=getComputedStyle(el);
+      // Nunca esconde a barra fixa inferior
+      if((st.position==="fixed" || st.position==="sticky") && parseInt(st.bottom||"999",10)<60) return;
+      if(open){
+        if(el.dataset.v47Disp===undefined) el.dataset.v47Disp=el.style.display||"";
+        el.style.setProperty("display","none","important");
+      }else if(el.dataset.v47Disp!==undefined){
+        el.style.display=el.dataset.v47Disp;
+        delete el.dataset.v47Disp;
+      }
+    });
+    sw.style.setProperty("display",open?"block":"none","important");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  // Captura qualquer toque na regiao da barra inferior (ultimos 95px da tela)
+  document.addEventListener("click",e=>{
+    const y=e.clientY, h=window.innerHeight, x=e.clientX, w=window.innerWidth;
+    if(y < h - 95) return;
+    // Os 5 icones ficam centralizados: 4o icone (Espadas) fica entre 60% e 78% da largura
+    const ratio=x/w;
+    if(ratio>=0.59 && ratio<=0.78){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      setSwordScreen(true);
+    }else if(ratio>=0.12 && ratio<=0.92){
+      setSwordScreen(false);
+    }
+  },true);
+})();
+</script>
+
 </body>
 </html>
