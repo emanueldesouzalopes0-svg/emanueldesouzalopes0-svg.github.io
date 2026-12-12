@@ -2205,5 +2205,86 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<style id="rym-v43-css">
+@keyframes rymPop{0%{transform:scale(.75);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rymPulseGlow{0%,100%{box-shadow:0 0 25px rgba(244,63,94,.55)}50%{box-shadow:0 0 45px rgba(251,191,36,.8)}}
+#rym-boss-modal{position:fixed;inset:0;background:rgba(5,3,10,.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:99999;padding:18px}
+#rym-boss-box{width:100%;max-width:360px;background:linear-gradient(160deg,#140c1f,#090611);border:2px solid #fb7185;border-radius:20px;padding:22px 18px;text-align:center;color:#fff;animation:rymPop .35s ease,rymPulseGlow 2s infinite}
+</style>
+<script id="rym-v43-js">
+(function(){
+  if(window.__RYM_V43) return; window.__RYM_V43=true;
+
+  window.playAnimeVictoryFX=function(bossName="Igris, Comandante Sangrento",xpGain=150){
+    // 1. Vibracao tátil no Android
+    try{ if(navigator.vibrate) navigator.vibrate([120,60,180,60,300]); }catch(e){}
+
+    // 2. Sintetizador Estilo Anime (Impacto + Fanfarra Epica)
+    try{
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      const ctx=new Ctx();
+      const now=ctx.currentTime;
+      const notes=[
+        {f:110,t:0.00,d:0.25,type:"sawtooth",g:0.22},
+        {f:440,t:0.08,d:0.16,type:"triangle",g:0.25},
+        {f:554.37,t:0.22,d:0.16,type:"triangle",g:0.25},
+        {f:659.25,t:0.36,d:0.18,type:"triangle",g:0.28},
+        {f:880,t:0.54,d:0.55,type:"sawtooth",g:0.24},
+        {f:1108.73,t:0.54,d:0.55,type:"sine",g:0.20}
+      ];
+      notes.forEach(n=>{
+        const osc=ctx.createOscillator(), gain=ctx.createGain();
+        osc.type=n.type; osc.frequency.setValueAtTime(n.f,now+n.t);
+        gain.gain.setValueAtTime(0.001,now+n.t);
+        gain.gain.exponentialRampToValueAtTime(n.g,now+n.t+0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001,now+n.t+n.d);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now+n.t); osc.stop(now+n.t+n.d+0.02);
+      });
+    }catch(e){}
+
+    // 3. Banner Holografico na Tela
+    let modal=document.getElementById("rym-boss-modal");
+    if(!modal){
+      modal=document.createElement("div");
+      modal.id="rym-boss-modal";
+      modal.innerHTML=`
+        <div id="rym-boss-box">
+          <div style="font-size:11px;letter-spacing:2.2px;color:#fbbf24;font-weight:900">[ SYSTEM NOTIFICATION • DUNGEON CLEAR ]</div>
+          <div style="font-size:36px;margin:10px 0">⚔️👑🔥</div>
+          <div style="font-size:21px;font-weight:900;color:#fb7185;letter-spacing:1px">BOSS DERROTADO!</div>
+          <div id="rym-boss-sub" style="font-size:13px;color:#cbd5e1;margin-top:6px"></div>
+          <div id="rym-boss-xp" style="margin:14px auto;padding:8px 14px;border-radius:12px;background:rgba(74,222,128,.14);border:1px solid #4ade80;color:#4ade80;font-weight:900;font-size:16px;display:inline-block"></div>
+          <button id="rym-boss-close" style="width:100%;margin-top:12px;padding:11px;border-radius:12px;border:1px solid #fb7185;background:linear-gradient(135deg,#be123c,#881337);color:#fff;font-weight:800;font-size:13px;cursor:pointer">⚡ Coletar & Continuar</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      document.getElementById("rym-boss-close").onclick=()=>{modal.style.display="none";};
+    }
+    document.getElementById("rym-boss-sub").textContent=bossName;
+    document.getElementById("rym-boss-xp").textContent=`+${xpGain} XP • AURA ELEVADA`;
+    modal.style.display="flex";
+  };
+
+  // Injeta botao de teste rapido dentro do card do Boss e dispara FX ao zerar
+  setInterval(()=>{
+    const startBtn=document.getElementById("rym-boss-start");
+    if(!startBtn) return;
+    if(!document.getElementById("rym-boss-test")){
+      const tBtn=document.createElement("button");
+      tBtn.id="rym-boss-test";
+      tBtn.textContent="🔊 Testar Som & Efeito de Vitoria";
+      tBtn.style.cssText="width:100%;margin-top:8px;padding:8px;border-radius:10px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:#fcd34d;font-size:12px;font-weight:700;cursor:pointer";
+      tBtn.onclick=()=>window.playAnimeVictoryFX("Igris, Comandante Sangrento",150);
+      startBtn.parentElement.appendChild(tBtn);
+    }
+    if(startBtn.textContent.includes("Boss Derrotado") && !startBtn.dataset.fxFired){
+      startBtn.dataset.fxFired="1";
+      window.playAnimeVictoryFX("Igris, Comandante Sangrento",150);
+    }
+  },500);
+})();
+</script>
+
 </body>
 </html>
