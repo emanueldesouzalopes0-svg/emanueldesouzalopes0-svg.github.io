@@ -1347,5 +1347,68 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-titulos-cloud-fix">
+(function(){
+  if(window.__RYM_TITLES_FIX) return; window.__RYM_TITLES_FIX=true;
+
+  const RANK_TITLES = [
+    { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema" },
+    { minXp: 1500,  icon: "🛡️", name: "Caçador de Bugs" },
+    { minXp: 5000,  icon: "⚡", name: "Arquiteto de Scripts" },
+    { minXp: 12000, icon: "🐉", name: "Domador de APIs" },
+    { minXp: 25000, icon: "👑", name: "Monarca das Sombras" },
+    { minXp: 35000, icon: "🩸", name: "Blood Monarch Supremo" }
+  ];
+
+  function getUnlockedTitles(){
+    const xp = parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
+    return RANK_TITLES.filter(t => xp >= t.minXp);
+  }
+
+  function fixTitlesUI(){
+    // 1. Deixa o título "Soberano 24/7" limpo apenas como "🔥 Soberano"
+    document.querySelectorAll("div, span, p").forEach(el => {
+      if(el.children.length === 0 && el.textContent && el.textContent.includes("Soberano 24/7")){
+        el.textContent = el.textContent.replace("Soberano 24/7", "Soberano");
+      }
+    });
+
+    // 2. Preenche os títulos desbloqueados pelo seu XP no card TITULOS ATIVOS
+    const header = [...document.querySelectorAll("div, span")].find(
+      el => el.children.length === 0 && (el.textContent || "").trim().toUpperCase() === "TITULOS ATIVOS"
+    );
+    if(header){
+      const card = header.parentElement && header.parentElement.parentElement;
+      if(card && !card.querySelector("#rym-titles-list")){
+        const unlocked = getUnlockedTitles();
+        const box = document.createElement("div");
+        box.id = "rym-titles-list";
+        box.style.cssText = "display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:12px;color:#e2e8f0;";
+        box.innerHTML = unlocked.slice(-4).reverse().map(t =>
+          `<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:5px 8px;border-radius:8px;display:flex;align-items:center;gap:6px;">
+            <span>${t.icon}</span><b style="color:#f8fafc">${t.name}</b>
+          </div>`
+        ).join("");
+        header.parentElement.insertAdjacentElement("afterend", box);
+      }
+    }
+  }
+
+  async function syncTitlesCloud(){
+    const unlocked = getUnlockedTitles();
+    localStorage.setItem("rym_unlocked_titles", JSON.stringify(unlocked));
+    if(window.RymCloud && window.RymCloud.getTok()){
+      await window.RymCloud.write("titles.json", {
+        titles: unlocked,
+        active_title: unlocked[unlocked.length - 1]?.name || "Soberano",
+        updated_at: Date.now()
+      });
+    }
+  }
+
+  setTimeout(() => { fixTitlesUI(); syncTitlesCloud(); }, 700);
+})();
+</script>
+
 </body>
 </html>
