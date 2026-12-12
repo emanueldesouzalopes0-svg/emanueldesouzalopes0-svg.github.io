@@ -1970,5 +1970,26 @@ setInterval(() => {
 }, 5000);
 </script>
 
+<script id="rym-app-autoupdate">
+(function(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js?v=4').then(reg => {
+      reg.update().catch(()=>{});
+    }).catch(()=>{});
+  }
+  // Gesto puxar para baixo no topo da tela para forcar reload do App
+  let startY = 0;
+  window.addEventListener('touchstart', e => {
+    if(window.scrollY <= 2) startY = e.touches[0].clientY;
+  }, {passive: true});
+  window.addEventListener('touchend', e => {
+    if(startY > 0 && window.scrollY <= 2 && (e.changedTouches[0].clientY - startY) > 110){
+      location.reload();
+    }
+    startY = 0;
+  }, {passive: true});
+})();
+</script>
+
 </body>
 </html>
