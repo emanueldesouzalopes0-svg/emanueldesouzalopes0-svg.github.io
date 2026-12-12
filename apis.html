@@ -282,38 +282,78 @@ checarPonte();
 <script id="rym-valpha-vault-pull">
 (function(){
   if(window.__RYM_V_PULL) return; window.__RYM_V_PULL=true;
-  async function pullFromBridge(){
+
+  function maskKey(k){
+    if(!k || k.length<8) return "***";
+    return k.slice(0,4)+"***"+k.slice(-3);
+  }
+
+  function normalizeItem(x){
+    if(!x || typeof x!=="object") return null;
+    const p=String(x.provider||x.prov||x.name||"").trim();
+    const v=String(x.key||x.val||x.apiKey||"").trim();
+    if(!p || !v || p==="undefined" || v==="undefined") return null;
+    const t=maskKey(v);
+    return {provider:p, prov:p, name:p, key:v, val:v, tag:t};
+  }
+
+  // 1. Limpa qualquer item undefined do localStorage na hora
+  for(const k of Object.keys(localStorage)){
+    try{
+      const arr=JSON.parse(localStorage.getItem(k)||"null");
+      if(Array.isArray(arr)){
+        const clean=arr.map(normalizeItem).filter(Boolean);
+        localStorage.setItem(k,JSON.stringify(clean));
+      }
+    }catch(e){}
+  }
+
+  // 2. Puxa da Ponte Mestre Unificada (192.168.4.107:8082 -> fallback 127.0.0.1:8082)
+  async function syncMasterVault(){
     try{
       const r=await fetch("http://127.0.0",{cache:"no-store"});
       if(!r.ok) return;
       const d=await r.json();
-      if(Array.isArray(d.apis) && d.apis.length>0){
-        let rawList=[];
-        for(const k of Object.keys(localStorage)){
-          try{
-            const parsed=JSON.parse(localStorage.getItem(k)||"null");
-            if(Array.isArray(parsed) && parsed.some(x=>x && (x.key||x.apiKey))){
-              rawList=parsed;
-              d.apis.forEach(b=>{
-                if(!rawList.some(l=>(l.key||l.apiKey)===b.key)){
-                  rawList.push({name:b.name||"API",key:b.key});
-                }
-              });
-              localStorage.setItem(k,JSON.stringify(rawList));
-              if(typeof renderApis==="function") renderApis();
-              else if(typeof render==="function") render();
-              return;
-            }
-          }catch(e){}
+      if(!Array.isArray(d.apis) || d.apis.length===0) return;
+
+      let targetKey="rym_apis_vault";
+      for(const k of Object.keys(localStorage)){
+        try{
+          const p=JSON.parse(localStorage.getItem(k)||"null");
+          if(Array.isArray(p)){ targetKey=k; break; }
+        }catch(e){}
+      }
+
+      let cur=[];
+      try{ cur=(JSON.parse(localStorage.getItem(targetKey)||"[]")).map(normalizeItem).filter(Boolean); }catch(e){}
+      let changed=false;
+
+      d.apis.forEach(raw=>{
+        const item=normalizeItem(raw);
+        if(item && !cur.some(c=>c.key===item.key)){
+          cur.push(item);
+          changed=true;
         }
-        if(rawList.length===0){
-          localStorage.setItem("rym_apis_vault",JSON.stringify(d.apis));
-          location.reload();
-        }
+      });
+
+      if(changed){
+        localStorage.setItem(targetKey,JSON.stringify(cur));
+        location.reload();
       }
     }catch(e){}
   }
-  setTimeout(pullFromBridge,350);
+
+  // 3. Remove botao Ping duplicado caso algum patch velho tenha criado dois
+  const obs=new MutationObserver(()=>{
+    document.querySelectorAll("button").forEach(btn=>{
+      if(btn.textContent && btn.textContent.includes("Ping") && btn.nextElementSibling && btn.nextElementSibling.textContent.includes("Ping")){
+        btn.nextElementSibling.remove();
+      }
+    });
+  });
+  obs.observe(document.documentElement,{childList:true,subtree:true});
+
+  setTimeout(syncMasterVault,250);
 })();
 </script>
 
