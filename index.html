@@ -2635,7 +2635,7 @@ button,a,[role="button"],.rym-gate-btn,.rym-sw-chip,.rym-q-card{touch-action:man
 </style>
 <script id="rym-v49-js">
 (function(){
-  if(window.__RYM_V50) return; window.__RYM_V50=true;
+  if(window.__RYM_V51) return; window.__RYM_V51=true;
 
   const QUEST_POOL=[
     ["Escrever ou refatorar 1 script no Termux",90],
@@ -2654,19 +2654,17 @@ button,a,[role="button"],.rym-gate-btn,.rym-sw-chip,.rym-q-card{touch-action:man
     ["Manter 45 min sem abrir redes sociais",90]
   ];
 
-  function buildDailySet(forceNew){
+  function buildDaily10(forceNew){
     const day=new Date().toISOString().slice(0,10);
-    const cacheKey="rym_daily_set_"+day;
+    const cacheKey="rym_daily10_set_"+day;
     if(!forceNew){
       try{
         const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");
-        if(saved && Array.isArray(saved) && [7,8,10].includes(saved.length)) return saved;
+        if(saved && Array.isArray(saved) && saved.length===10) return saved;
       }catch(e){}
     }
-    const counts=[7,8,10];
-    const targetCount=counts[Math.floor(Math.random()*counts.length)];
-    const shuffled=[...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0,targetCount);
-    const pack=shuffled.map(([title,xp],i)=>({id:`q_${day}_${targetCount}_${i}_${title.slice(0,8)}`,title,xp}));
+    const shuffled=[...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0,10);
+    const pack=shuffled.map(([title,xp],i)=>({id:`q10_${day}_${i}_${title.slice(0,8)}`,title,xp}));
     localStorage.setItem(cacheKey,JSON.stringify(pack));
     return pack;
   }
@@ -2674,12 +2672,12 @@ button,a,[role="button"],.rym-gate-btn,.rym-sw-chip,.rym-q-card{touch-action:man
   function renderQuests(forceNew=false){
     const mlist=document.getElementById("mlist");
     if(!mlist) return;
-    const pack=buildDailySet(forceNew);
+    const pack=buildDaily10(forceNew);
     const ledger=JSON.parse(localStorage.getItem("rym_quest_ledger")||"[]");
     const doneIds=new Set(ledger.map(x=>x.id));
 
     mlist.style.setProperty("display","block","important");
-    mlist.innerHTML=`<div style="font-size:11px;color:#fb7185;font-weight:800;margin-bottom:8px;letter-spacing:1px">🎯 ${pack.length} MISSOES SORTEADAS HOJE</div>`+
+    mlist.innerHTML=`<div style="font-size:11px;color:#fb7185;font-weight:800;margin-bottom:8px;letter-spacing:1px">🎯 10 MISSOES ATIVAS DO DIA</div>`+
       pack.map(q=>{
         const done=doneIds.has(q.id);
         return `<div class="rym-q-card ${done?"done":""}" data-qid="${q.id}" data-qtitle="${q.title}" data-qxp="${q.xp}">
@@ -2690,14 +2688,12 @@ button,a,[role="button"],.rym-gate-btn,.rym-sw-chip,.rym-q-card{touch-action:man
   }
 
   document.addEventListener("pointerup",e=>{
-    // Botao Novas Missoes resorteia 7, 8 ou 10 missoes na hora
     const anyBtn=e.target.closest("button");
     if(anyBtn && /Novas Miss/i.test(anyBtn.textContent||"")){
       renderQuests(true);
       return;
     }
 
-    // Concluir missao no primeiro toque
     const card=e.target.closest(".rym-q-card");
     if(card && !card.classList.contains("done")){
       const id=card.dataset.qid, title=card.dataset.qtitle, xp=parseInt(card.dataset.qxp,10)||70;
@@ -2719,7 +2715,6 @@ button,a,[role="button"],.rym-gate-btn,.rym-sw-chip,.rym-q-card{touch-action:man
       return;
     }
 
-    // Navegacao instantanea dos 5 icones do rodape
     const y=e.clientY, h=window.innerHeight, x=e.clientX, w=window.innerWidth;
     if(y >= h - 95){
       const r=x/w;
