@@ -2404,5 +2404,60 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<style id="rym-v46-css">
+#rym-rank-crest{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:1.2px;border:1px solid rgba(251,191,36,.55);background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(244,63,94,.18));color:#fde68a;box-shadow:0 0 12px rgba(251,191,36,.28);vertical-align:middle;margin-left:8px}
+.rym-spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:99999;animation:rymSparkFly .65s ease-out forwards}
+@keyframes rymSparkFly{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+</style>
+<script id="rym-v46-js">
+(function(){
+  if(window.__RYM_V46) return; window.__RYM_V46=true;
+
+  function getRankLabel(xp){
+    if(xp>=50000) return "👑 MONARCA";
+    if(xp>=25000) return "🔥 RANK S";
+    if(xp>=12000) return "⚡ RANK A";
+    if(xp>=5000) return "💠 RANK B";
+    if(xp>=2000) return "🛡️ RANK C";
+    return "🌀 RANK E";
+  }
+
+  function spawnSparks(x,y){
+    const colors=["#fb7185","#fbbf24","#38bdf8","#a855f7","#4ade80"];
+    for(let i=0;i<16;i++){
+      const s=document.createElement("div");
+      s.className="rym-spark";
+      const ang=(Math.PI*2*i)/16, dist=35+Math.random()*45;
+      s.style.left=x+"px"; s.style.top=y+"px";
+      s.style.background=colors[i%colors.length];
+      s.style.setProperty("--dx",Math.cos(ang)*dist+"px");
+      s.style.setProperty("--dy",Math.sin(ang)*dist+"px");
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(),700);
+    }
+  }
+
+  document.addEventListener("click",e=>{
+    const btn=e.target.closest("button");
+    if(btn && /Concluir|QUEST|\+XP|Entrar no Portal/i.test(btn.textContent||"")){
+      spawnSparks(e.clientX||window.innerWidth/2,e.clientY||window.innerHeight/2);
+    }
+  },true);
+
+  function renderRankCrest(){
+    const xp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+    const h1=[...document.querySelectorAll("h1,div")].find(el=>el.children.length<=2 && /Central Rymuro 24h/i.test(el.textContent||""));
+    if(h1){
+      let crest=document.getElementById("rym-rank-crest");
+      if(!crest){ crest=document.createElement("span"); crest.id="rym-rank-crest"; h1.appendChild(crest); }
+      crest.textContent=getRankLabel(xp);
+    }
+  }
+
+  setInterval(renderRankCrest,800);
+  setTimeout(renderRankCrest,200);
+})();
+</script>
+
 </body>
 </html>
