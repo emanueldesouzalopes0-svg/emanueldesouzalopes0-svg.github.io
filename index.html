@@ -2007,37 +2007,6 @@ setInterval(() => {
 })();
 </script>
 
-<style id="rym-v37-alvo-css">
-body{padding-bottom:115px!important}
-.grid,.cards-grid,[class*="grid"]{display:grid!important}
-.grid>div,.cards-grid>div{display:block!important;visibility:visible!important;opacity:1!important}
-</style>
-<script id="rym-v37-alvo-js">
-(function(){
-  if(window.__RYM_V37) return; window.__RYM_V37=true;
-  function fixTargetScroll(){
-    const decree=[...document.querySelectorAll("div,section,h1,h2,h3")].find(el=>/IMPERIAL DECREE/i.test(el.textContent||"") && el.children.length<6);
-    if(decree){
-      const box=decree.closest("section,div[class]")||decree;
-      box.style.scrollMarginTop="18px";
-      box.style.marginBottom="90px";
-    }
-  }
-  document.addEventListener("click",e=>{
-    const btn=e.target.closest("button,a,[role='button']");
-    if(!btn) return;
-    if((btn.textContent||"").includes("🎯") || btn.matches("nav button:last-child, .dock button:last-child, [class*='dock'] button:last-child")){
-      setTimeout(()=>{
-        fixTargetScroll();
-        const decree=[...document.querySelectorAll("div,section")].find(el=>/IMPERIAL DECREE/i.test(el.textContent||"") && el.offsetHeight>80);
-        if(decree) decree.scrollIntoView({behavior:"smooth",block:"start"});
-      },80);
-    }
-  },true);
-  setTimeout(fixTargetScroll,500);
-})();
-</script>
-
 <script id="rym-v38-grid-lock">
 (function(){
   if(window.__RYM_V38) return; window.__RYM_V38=true;
@@ -2061,46 +2030,46 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
-<style id="rym-v39-css">
-#mlist,#qlist,.quest-list,[id*="quest"],[class*="quest"]{display:block!important;visibility:visible!important;opacity:1!important}
+<style id="rym-v40-css">
+body{padding-bottom:115px!important}
+#mlist{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
-<script id="rym-v39-js">
+<script id="rym-v40-js">
 (function(){
-  if(window.__RYM_V39) return; window.__RYM_V39=true;
-  function forceShowQuests(){
-    // 1. Mantem os 4 cards do topo sempre visiveis
+  if(window.__RYM_V40) return; window.__RYM_V40=true;
+  // 1. Garante tema salvo (padrao crimson) logo ao abrir
+  const th=localStorage.getItem("rym_theme_sl")||"crimson";
+  localStorage.setItem("rym_theme_sl",th);
+  if(typeof window.aplicarTemaSL==="function") window.aplicarTemaSL(th);
+
+  function fixOnlySafeBlocks(){
+    // Mantem os 4 cards do topo em grade 2x2
     const claude=[...document.querySelectorAll("div")].find(el=>el.children.length<=5 && /Servidor Claude/i.test(el.textContent||"") && /Online - 100%/i.test(el.textContent||""));
     if(claude && claude.parentElement){
       const g=claude.parentElement;
       g.style.setProperty("display","grid","important");
+      g.style.setProperty("grid-template-columns","1fr 1fr","important");
       [...g.children].forEach(c=>{c.style.setProperty("display","block","important");c.hidden=false;});
     }
-    // 2. Destrava a lista de missoes (#mlist e irmaos dentro de IMPERIAL DECREE)
+    // Mantem o carrossel das abas (RADAR / REDE & ENXAME / bolinhas) visivel
+    const radar=[...document.querySelectorAll("div")].find(el=>el.children.length<=6 && /\bRADAR\b/i.test(el.textContent||"") && /DEV/i.test(el.textContent||""));
+    if(radar && radar.parentElement){
+      const track=radar.parentElement;
+      track.style.removeProperty("display");
+      if(track.parentElement) track.parentElement.style.removeProperty("display");
+    }
+    // Destrava apenas o #mlist (sem mexer nos irmaos)
     const mlist=document.getElementById("mlist");
     if(mlist){
       mlist.style.setProperty("display","block","important");
       mlist.style.setProperty("visibility","visible","important");
       mlist.style.setProperty("opacity","1","important");
       mlist.hidden=false;
-      if(mlist.parentElement){
-        [...mlist.parentElement.children].forEach(el=>{
-          if(el.tagName!=="SCRIPT" && el.tagName!=="STYLE"){
-            el.style.removeProperty("display");
-            if(getComputedStyle(el).display==="none") el.style.setProperty("display","block","important");
-          }
-        });
-      }
-      // Se a lista estiver vazia, gera novas missoes automaticamente
-      if(mlist.children.length===0){
-        const genBtn=[...document.querySelectorAll("button")].find(b=>/Novas Miss/i.test(b.textContent||""));
-        if(genBtn) genBtn.click();
-      }
     }
   }
-  const obs=new MutationObserver(()=>forceShowQuests());
-  obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["style","class","hidden"]});
-  setInterval(forceShowQuests,500);
-  setTimeout(forceShowQuests,200);
+  setInterval(fixOnlySafeBlocks,600);
+  setTimeout(fixOnlySafeBlocks,150);
+  setTimeout(()=>{if(typeof window.aplicarTemaSL==="function") window.aplicarTemaSL(localStorage.getItem("rym_theme_sl")||"crimson");},400);
 })();
 </script>
 
