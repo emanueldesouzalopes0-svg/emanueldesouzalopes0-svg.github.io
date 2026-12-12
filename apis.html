@@ -326,5 +326,53 @@ carregar();
 })();
 </script>
 
+<script id="rym-apis-cloud-link">
+(function(){
+  const _origCarregar = window.carregar;
+  const _origSalvar = window.salvarApi;
+  const _origExcluir = window.excluir;
+
+  window.carregar = async function(){
+    if(window.RymCloud && window.RymCloud.getTok()){
+      const cloudList = await window.RymCloud.pullVault();
+      if(cloudList.length > 0){
+        window.APIS = cloudList;
+        localStorage.setItem("rym_vault_mirror_v1", JSON.stringify(cloudList));
+        document.getElementById("stText").innerHTML = "<b>NUVEM + PONTE ATIVAS</b> • " + cloudList.length + " APIs sincronizadas";
+        if(typeof render === "function") render();
+        cloudList.forEach((_, idx) => { if(typeof pingar === "function") pingar(idx); });
+      }
+    }
+    if(typeof _origCarregar === "function") await _origCarregar();
+  };
+
+  window.salvarApi = async function(){
+    const prov = document.getElementById("inProv").value.trim();
+    const val  = document.getElementById("inKey").value.trim();
+    if(!prov || !val) return;
+    if(typeof _origSalvar === "function"){
+      try{ await _origSalvar(); }catch(e){
+        window.APIS = (window.APIS||[]).filter(x=>x.val!==val);
+        window.APIS.unshift({prov,val});
+      }
+    }
+    localStorage.setItem("rym_vault_mirror_v1", JSON.stringify(window.APIS));
+    if(window.RymCloud) await window.RymCloud.pushVault(window.APIS);
+    window.carregar();
+  };
+
+  window.excluir = async function(i){
+    const copy = [...(window.APIS||[])];
+    copy.splice(i, 1);
+    window.APIS = copy;
+    localStorage.setItem("rym_vault_mirror_v1", JSON.stringify(copy));
+    if(window.RymCloud) await window.RymCloud.pushVault(copy);
+    if(typeof _origExcluir === "function"){
+      try{ await _origExcluir(i); }catch(e){}
+    }
+    window.carregar();
+  };
+})();
+</script>
 </body>
 </html>
