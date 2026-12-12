@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script id="rym-valpha-mesh">
+(function(){
+  if(window.__RYM_MESH) return; window.__RYM_MESH=true;
+  const MASTER="http://192.168.4.107:8082";
+  const LOCAL="http://127.0.0.1:8082";
+
+  // Intercepta chamadas para 127.0.0.1:8080/8081/8082 ou localhost e roteia para a Ponte Mestre Unificada
+  const origFetch=window.fetch.bind(window);
+  window.fetch=async function(input, init){
+    const url=typeof input==="string"?input:(input&&input.url)||"";
+    const isBridge=/^https?:\/\/(127\.0\.0\.1|localhost):(8080|8081|8082)/.test(url);
+    if(isBridge){
+      const path=url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):(8080|8081|8082)/,"");
+      try{
+        const r=await origFetch(MASTER+path, init);
+        if(r.ok) return r;
+      }catch(e){}
+      return origFetch(LOCAL+path, init);
+    }
+    return origFetch(input, init);
+  };
+})();
+</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Central Rymuro 24h</title>
