@@ -991,36 +991,45 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
-<script id="rym-v37-everything">
+<script id="rym-valpha-core">
 (function(){
-  if(window.__RYM_V37) return; window.__RYM_V37=true;
+  if(window.__RYM_VALPHA) return; window.__RYM_VALPHA=true;
   const USER="emanueldesouzalopes0-svg";
-  const API="https://github.com";
+  const GH_API="https://api.github.com";
+
+  // 1. Mata Service Workers e caches antigos para Celular e Tablet ficarem 100% iguais
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>r.unregister()));
+  }
+  if("caches" in window){
+    caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
+  }
 
   function getTok(){
     for(const k of Object.keys(localStorage)){
       const v=(localStorage.getItem(k)||"").trim();
-      if(v.startsWith("ghp_")||v.startsWith("gho_")||v.startsWith("github_pat_")) return v;
+      if(v.startsWith("gho_")||v.startsWith("ghp_")||v.startsWith("github_pat_")) return v;
     }
     return "";
   }
 
-  async function scanAllGitHubHistory(){
+  // 2. Varredura Historica Completa (Repos + Commits + Arquivos/Scripts desde o dia 1)
+  async function scanFullHistory(){
     const tok=getTok();
     const headers={Accept:"application/vnd.github+json"};
     if(tok) headers.Authorization="Bearer "+tok;
 
-    const reposRes=await fetch(`${API}/users/${USER}/repos?per_page=100&type=owner`,{headers});
+    const reposRes=await fetch(`${GH_API}/users/${USER}/repos?per_page=100&type=owner`,{headers});
     const repos=reposRes.ok?await reposRes.json():[];
     const allShas=new Set();
     let totalFiles=0;
 
     for(const repo of repos){
       if(!repo || !repo.name) continue;
-      // 1. Varrer TODOS os commits desde a criacao
+      const rName=encodeURIComponent(repo.name);
       let page=1;
       while(page<=30){
-        const r=await fetch(`${API}/repos/${USER}/${repo.name}/commits?per_page=100&page=${page}`,{headers});
+        const r=await fetch(`${GH_API}/repos/${USER}/${rName}/commits?per_page=100&page=${page}`,{headers});
         if(!r.ok) break;
         const list=await r.json();
         if(!Array.isArray(list) || list.length===0) break;
@@ -1028,9 +1037,8 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         if(list.length<100) break;
         page++;
       }
-      // 2. Varrer TODOS os arquivos/scripts criados/editados na arvore do repo
-      const branch=repo.default_branch||"main";
-      const tr=await fetch(`${API}/repos/${USER}/${repo.name}/git/trees/${branch}?recursive=1`,{headers});
+      const branch=encodeURIComponent(repo.default_branch||"main");
+      const tr=await fetch(`${GH_API}/repos/${USER}/${rName}/git/trees/${branch}?recursive=1`,{headers});
       if(tr.ok){
         const td=await tr.json();
         if(Array.isArray(td.tree)){
@@ -1038,14 +1046,10 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         }
       }
     }
-
-    return {
-      repoCount: repos.length,
-      shas: [...allShas],
-      fileCount: totalFiles
-    };
+    return {repoCount:repos.length, shas:[...allShas], fileCount:totalFiles};
   }
 
+  // 3. Zerar & Recalcular Tudo Desde a Criacao (Protegendo Chaves e Gravando nos 6 Bancos)
   window.resetarERecalcularXP=async function(){
     try{
       const qDb=window.RymDB?await window.RymDB.read("quests"):null;
@@ -1055,7 +1059,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
       const mergedQ=[...qMap.values()];
       const qXp=mergedQ.reduce((a,b)=>a+(parseInt(b.xp,10)||0),0);
 
-      const hist=await scanAllGitHubHistory();
+      const hist=await scanFullHistory();
       const repoXp=hist.repoCount*250;
       const commitXp=hist.shas.length*100;
       const fileXp=hist.fileCount*50;
@@ -1066,7 +1070,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
       const savedKeys={};
       for(const k of Object.keys(localStorage)){
         const v=localStorage.getItem(k)||"";
-        if(v.includes("ghp_")||v.includes("gho_")||v.includes("github_pat_")||v.includes("gsk_")||k.toLowerCase().includes("api")||k.toLowerCase().includes("key")){
+        if(v.includes("gho_")||v.includes("ghp_")||v.includes("github_pat_")||v.includes("gsk_")||k.toLowerCase().includes("api")||k.toLowerCase().includes("key")){
           savedKeys[k]=v;
         }
       }
@@ -1086,8 +1090,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         await window.RymDB.write("xp_ledger",{base_xp:350,quest_xp:qXp,repo_xp:repoXp,commit_xp:commitXp,file_xp:fileXp,git_xp:gitTotalXp,total_xp:totalXp});
       }
 
-      if("caches" in window){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));}
-      location.replace(location.pathname+"?full_recalc=1&t="+Date.now());
+      location.replace(location.pathname+"?valpha=1&t="+Date.now());
     }catch(e){
       location.reload();
     }
