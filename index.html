@@ -1483,5 +1483,111 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-dots-nav-fix">
+(function(){
+  if(window.__RYM_DOTS_NAV) return; window.__RYM_DOTS_NAV=true;
+
+  const st = document.createElement("style");
+  st.textContent = `
+    .rym-dots-bar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 10px !important;
+      padding: 10px 14px !important;
+      margin-top: 8px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      z-index: 20 !important;
+    }
+    .rym-dot-pill {
+      height: 14px !important;
+      min-width: 14px !important;
+      width: 14px !important;
+      border-radius: 999px !important;
+      cursor: pointer !important;
+      transition: all 0.22s ease !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      background: rgba(255,255,255,0.16) !important;
+      flex-shrink: 0 !important;
+    }
+    .rym-dot-pill.active {
+      width: 34px !important;
+      background: #ef4444 !important;
+      border-color: #fda4af !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.75) !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  function upgradeDots(){
+    // Localiza a faixa de cards onde esta TITULOS ATIVOS / PULSO DO GIT
+    const card = [...document.querySelectorAll("div, section, article")].find(el => {
+      const t = (el.innerText || "").toUpperCase();
+      return t.includes("TITULOS ATIVOS") && t.includes("GUILD") && !t.includes("PULSO DO GIT");
+    });
+    if(!card || !card.parentElement) return;
+
+    const track = card.parentElement;
+    const slides = [...track.children].filter(el => el.offsetWidth > 60);
+    if(slides.length < 2) return;
+
+    // Procura a barra de bolinhas logo abaixo do carrossel
+    let dotsWrap = track.nextElementSibling;
+    if(!dotsWrap || dotsWrap.children.length < 2){
+      const parent = track.parentElement;
+      if(parent){
+        dotsWrap = [...parent.children].find(el =>
+          el !== track && el.children.length >= 2 && el.children.length <= 15 && (el.innerText || "").trim() === ""
+        );
+      }
+    }
+    if(!dotsWrap) return;
+
+    dotsWrap.classList.add("rym-dots-bar");
+    const dots = [...dotsWrap.children];
+
+    function syncActiveDot(){
+      const scrollLeft = track.scrollLeft;
+      let activeIdx = 0;
+      let minDist = Infinity;
+      slides.forEach((sl, idx) => {
+        const dist = Math.abs(sl.offsetLeft - scrollLeft);
+        if(dist < minDist){
+          minDist = dist;
+          activeIdx = idx;
+        }
+      });
+      dots.forEach((d, idx) => {
+        d.classList.add("rym-dot-pill");
+        if(idx === activeIdx) d.classList.add("active");
+        else d.classList.remove("active");
+      });
+    }
+
+    if(!dotsWrap.dataset.rymWired){
+      dotsWrap.dataset.rymWired = "1";
+      dots.forEach((dot, idx) => {
+        dot.classList.add("rym-dot-pill");
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const targetSlide = slides[idx] || slides[slides.length - 1];
+          if(targetSlide){
+            track.scrollTo({ left: targetSlide.offsetLeft, behavior: "smooth" });
+          }
+          setTimeout(syncActiveDot, 260);
+        });
+      });
+      track.addEventListener("scroll", syncActiveDot, { passive: true });
+    }
+
+    syncActiveDot();
+  }
+
+  setInterval(upgradeDots, 600);
+  setTimeout(upgradeDots, 400);
+})();
+</script>
+
 </body>
 </html>
