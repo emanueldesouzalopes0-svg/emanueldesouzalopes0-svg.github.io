@@ -2038,5 +2038,28 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<script id="rym-v38-grid-lock">
+(function(){
+  if(window.__RYM_V38) return; window.__RYM_V38=true;
+  function keepTop4Cards(){
+    const claude=[...document.querySelectorAll("div")].find(el=>el.children.length<=5 && /Servidor Claude/i.test(el.textContent||"") && /Online - 100%/i.test(el.textContent||""));
+    if(!claude || !claude.parentElement) return;
+    const grid=claude.parentElement;
+    grid.style.setProperty("display","grid","important");
+    grid.style.setProperty("grid-template-columns","1fr 1fr","important");
+    [...grid.children].forEach(card=>{
+      card.style.setProperty("display","block","important");
+      card.style.setProperty("visibility","visible","important");
+      card.style.setProperty("opacity","1","important");
+      card.hidden=false;
+    });
+  }
+  const obs=new MutationObserver(()=>keepTop4Cards());
+  obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["style","class","hidden"]});
+  setInterval(keepTop4Cards,400);
+  setTimeout(keepTop4Cards,150);
+})();
+</script>
+
 </body>
 </html>
