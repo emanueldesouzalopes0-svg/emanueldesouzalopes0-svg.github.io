@@ -2007,5 +2007,36 @@ setInterval(() => {
 })();
 </script>
 
+<style id="rym-v37-alvo-css">
+body{padding-bottom:115px!important}
+.grid,.cards-grid,[class*="grid"]{display:grid!important}
+.grid>div,.cards-grid>div{display:block!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="rym-v37-alvo-js">
+(function(){
+  if(window.__RYM_V37) return; window.__RYM_V37=true;
+  function fixTargetScroll(){
+    const decree=[...document.querySelectorAll("div,section,h1,h2,h3")].find(el=>/IMPERIAL DECREE/i.test(el.textContent||"") && el.children.length<6);
+    if(decree){
+      const box=decree.closest("section,div[class]")||decree;
+      box.style.scrollMarginTop="18px";
+      box.style.marginBottom="90px";
+    }
+  }
+  document.addEventListener("click",e=>{
+    const btn=e.target.closest("button,a,[role='button']");
+    if(!btn) return;
+    if((btn.textContent||"").includes("🎯") || btn.matches("nav button:last-child, .dock button:last-child, [class*='dock'] button:last-child")){
+      setTimeout(()=>{
+        fixTargetScroll();
+        const decree=[...document.querySelectorAll("div,section")].find(el=>/IMPERIAL DECREE/i.test(el.textContent||"") && el.offsetHeight>80);
+        if(decree) decree.scrollIntoView({behavior:"smooth",block:"start"});
+      },80);
+    }
+  },true);
+  setTimeout(fixTargetScroll,500);
+})();
+</script>
+
 </body>
 </html>
