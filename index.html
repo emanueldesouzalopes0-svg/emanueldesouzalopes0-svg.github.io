@@ -2072,5 +2072,138 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<style id="rym-v42-css">
+#rym-sword-view{display:none;max-width:480px;margin:0 auto;padding:16px 14px 120px;color:#f8fafc;font-family:inherit}
+.rym-sw-card{background:rgba(15,12,24,.92);border:1px solid rgba(244,63,94,.45);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 0 18px rgba(244,63,94,.12)}
+.rym-sw-title{font-size:12px;letter-spacing:1.4px;color:#fb7185;font-weight:800;text-transform:uppercase;margin-bottom:8px}
+.rym-sw-btn{width:100%;padding:11px;border-radius:12px;border:1px solid rgba(244,63,94,.6);background:linear-gradient(135deg,#be123c,#881337);color:#fff;font-weight:800;font-size:13px;cursor:pointer;margin-top:8px}
+.rym-sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rym-sw-chip{padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+</style>
+<script id="rym-v42-js">
+(function(){
+  if(window.__RYM_V42) return; window.__RYM_V42=true;
+  let bossSec=1500, bossTimer=null;
+  const FLASH_POOL=[
+    "Refatorar ou criar 1 script utilitario no Termux",
+    "Fazer 30 flexoes + 30 agachamentos sem pausa",
+    "Ler 15 paginas tecnicas ou documentacao de API",
+    "Organizar 1 modulo do repositorio GitHub",
+    "Estudar 20 min de logica/arquitetura sem celular"
+  ];
+
+  function buildSwordView(){
+    if(document.getElementById("rym-sword-view")) return;
+    const v=document.createElement("div");
+    v.id="rym-sword-view";
+    const day=new Date().toISOString().slice(0,10);
+    const qTxt=FLASH_POOL[new Date().getDate()%FLASH_POOL.length];
+    v.innerHTML=`
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:11px;letter-spacing:2px;color:#fb7185;font-weight:800">[ DUNGEON & ARSENAL • MONARCA ]</div>
+        <div style="font-size:20px;font-weight:900;margin-top:2px">⚔️ Arena de Combate</div>
+      </div>
+      <div class="rym-sw-card">
+        <div class="rym-sw-title">👹 Boss Raid • Foco 25 Minutos</div>
+        <div style="font-size:13px;color:#cbd5e1">Chefe: <b>Igris, Comandante Sangrento</b> • Recompensa: <b style="color:#4ade80">+150 XP</b></div>
+        <div id="rym-boss-clock" style="font-size:34px;font-weight:900;text-align:center;margin:10px 0;letter-spacing:2px">25:00</div>
+        <button id="rym-boss-start" class="rym-sw-btn">⚔️ Iniciar Batalha (25:00)</button>
+      </div>
+      <div class="rym-sw-card">
+        <div class="rym-sw-title">⚡ Quest Relampago do Dia (+200 XP)</div>
+        <div id="rym-flash-txt" style="font-size:13px;color:#e2e8f0;line-height:1.4">${qTxt}</div>
+        <button id="rym-flash-done" class="rym-sw-btn" style="background:linear-gradient(135deg,#059669,#065f46);border-color:#34d399">✅ Concluir (+200 XP)</button>
+      </div>
+      <div class="rym-sw-card">
+        <div class="rym-sw-title">🎨 Aura do Sistema (Sincroniza na Nuvem)</div>
+        <div class="rym-sw-grid">
+          <div class="rym-sw-chip" data-th="crimson">🩸 Crimson Blood</div>
+          <div class="rym-sw-chip" data-th="shadow">🌑 Shadow Monarch</div>
+          <div class="rym-sw-chip" data-th="system">💠 System Blue</div>
+          <div class="rym-sw-chip" data-th="gold">👑 Gold Sovereign</div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(v);
+
+    document.getElementById("rym-boss-start").onclick=function(){
+      if(bossTimer){ clearInterval(bossTimer); bossTimer=null; this.textContent="⚔️ Retomar Batalha"; return; }
+      this.textContent="⏸️ Pausar Combate";
+      bossTimer=setInterval(()=>{
+        bossSec--;
+        const m=String(Math.floor(bossSec/60)).padStart(2,"0"), s=String(bossSec%60).padStart(2,"0");
+        document.getElementById("rym-boss-clock").textContent=m+":"+s;
+        if(bossSec<=0){
+          clearInterval(bossTimer); bossTimer=null; bossSec=1500;
+          window.__rymAllowSave=true;
+          const xp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+150;
+          const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+150;
+          localStorage.setItem("rym_bank_v12",String(xp));
+          localStorage.setItem("rym_man_xp",String(man));
+          this.textContent="🏆 Boss Derrotado! (+150 XP)";
+        }
+      },1000);
+    };
+
+    const fKey="rym_flash_"+day;
+    const fBtn=document.getElementById("rym-flash-done");
+    if(localStorage.getItem(fKey)){ fBtn.textContent="🏆 Quest Relampago Concluida Hoje"; fBtn.disabled=true; }
+    fBtn.onclick=function(){
+      if(localStorage.getItem(fKey)) return;
+      localStorage.setItem(fKey,"1");
+      window.__rymAllowSave=true;
+      const xp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+200;
+      const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+200;
+      localStorage.setItem("rym_bank_v12",String(xp));
+      localStorage.setItem("rym_man_xp",String(man));
+      this.textContent="🏆 Concluida! (+200 XP Salvos)";
+      this.disabled=true;
+    };
+
+    v.querySelectorAll("[data-th]").forEach(c=>{
+      c.onclick=()=>{
+        const th=c.getAttribute("data-th");
+        localStorage.setItem("rym_theme_sl",th);
+        if(typeof window.aplicarTemaSL==="function") window.aplicarTemaSL(th);
+        c.style.borderColor="#fb7185";
+      };
+    });
+  }
+
+  function toggleSwordTab(open){
+    buildSwordView();
+    const sw=document.getElementById("rym-sword-view");
+    const dock=[...document.querySelectorAll("nav,div")].find(el=>el.querySelectorAll("button").length===5 && (getComputedStyle(el).position==="fixed"||getComputedStyle(el).position==="sticky"));
+    [...document.body.children].forEach(el=>{
+      if(el===sw || el===dock || el.tagName==="SCRIPT" || el.tagName==="STYLE") return;
+      if(open){
+        if(el.dataset.prevDisp===undefined) el.dataset.prevDisp=el.style.display||"";
+        el.style.setProperty("display","none","important");
+      }else if(el.dataset.prevDisp!==undefined){
+        el.style.display=el.dataset.prevDisp;
+        delete el.dataset.prevDisp;
+      }
+    });
+    sw.style.display=open?"block":"none";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function patchSwordButton(){
+    const dock=[...document.querySelectorAll("nav,div")].find(el=>el.querySelectorAll("button").length===5 && (getComputedStyle(el).position==="fixed"||getComputedStyle(el).position==="sticky"));
+    if(!dock || dock.dataset.v42Sword) return;
+    dock.dataset.v42Sword="1";
+    const btns=[...dock.querySelectorAll("button")];
+    btns.forEach((b,idx)=>{
+      b.addEventListener("click",()=>{
+        toggleSwordTab(idx===3);
+      });
+    });
+  }
+
+  setInterval(patchSwordButton,500);
+  setTimeout(patchSwordButton,200);
+})();
+</script>
+
 </body>
 </html>
