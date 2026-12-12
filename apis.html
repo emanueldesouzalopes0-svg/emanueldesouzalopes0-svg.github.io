@@ -255,5 +255,43 @@ checarPonte();
 })();
 </script>
 
+<script id="rym-valpha-vault-pull">
+(function(){
+  if(window.__RYM_V_PULL) return; window.__RYM_V_PULL=true;
+  async function pullFromBridge(){
+    try{
+      const r=await fetch("http://127.0.0",{cache:"no-store"});
+      if(!r.ok) return;
+      const d=await r.json();
+      if(Array.isArray(d.apis) && d.apis.length>0){
+        let rawList=[];
+        for(const k of Object.keys(localStorage)){
+          try{
+            const parsed=JSON.parse(localStorage.getItem(k)||"null");
+            if(Array.isArray(parsed) && parsed.some(x=>x && (x.key||x.apiKey))){
+              rawList=parsed;
+              d.apis.forEach(b=>{
+                if(!rawList.some(l=>(l.key||l.apiKey)===b.key)){
+                  rawList.push({name:b.name||"API",key:b.key});
+                }
+              });
+              localStorage.setItem(k,JSON.stringify(rawList));
+              if(typeof renderApis==="function") renderApis();
+              else if(typeof render==="function") render();
+              return;
+            }
+          }catch(e){}
+        }
+        if(rawList.length===0){
+          localStorage.setItem("rym_apis_vault",JSON.stringify(d.apis));
+          location.reload();
+        }
+      }
+    }catch(e){}
+  }
+  setTimeout(pullFromBridge,350);
+})();
+</script>
+
 </body>
 </html>
