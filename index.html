@@ -1969,7 +1969,7 @@ setInterval(() => {
         dump[k] = localStorage.getItem(k);
       }
     }
-    fetch('http://127.0.0', {
+    fetch('http://127.0.0.1:8787/api/sync', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(dump)
