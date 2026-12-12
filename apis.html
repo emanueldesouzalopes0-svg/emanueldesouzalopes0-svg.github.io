@@ -166,5 +166,31 @@ async function excluir(i){
 
 carregar();
 </script>
+<script id="rym-valpha-failover">
+(function(){
+  if(window.__RYM_FAILOVER) return; window.__RYM_FAILOVER=true;
+  const BACKUP_KEY="rym_vault_mirror_v1";
+
+  // Espelha o cofre no navegador para sobreviver se o aparelho mestre desligar
+  const origSave=window.salvarApi;
+  const origLoad=window.carregar;
+
+  window.carregar=async function(){
+    try{
+      await origLoad();
+      if(Array.isArray(window.APIS) && window.APIS.length>0){
+        localStorage.setItem(BACKUP_KEY, JSON.stringify(window.APIS));
+      }
+    }catch(e){
+      const cached=JSON.parse(localStorage.getItem(BACKUP_KEY)||"[]");
+      if(cached.length>0){
+        window.APIS=cached;
+        if(typeof render==="function") render();
+      }
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
