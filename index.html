@@ -342,7 +342,7 @@ body[data-tier="MONARCA"]{--aura:#ff2a6d;--glow:rgba(255,42,109,.45);--sec:#9d4e
       const list=[];
       if(dev>=100) list.push("⚔️ Arquiteto das Sombras");
       if(str>=400) list.push("🛡️ Tita Imparavel");
-      list.push("🔥 Soberano 24/7");
+      list.push("🔥 Soberano");
       tb.innerHTML=list.join("<br>");
     }
   }
@@ -1349,7 +1349,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 
 <script id="rym-titulos-cloud-fix">
 (function(){
-  if(window.__RYM_TITLES_FIX) return; window.__RYM_TITLES_FIX=true;
+  if(window.__RYM_TITLES_LOCK) return; window.__RYM_TITLES_LOCK=true;
 
   const RANK_TITLES = [
     { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema" },
@@ -1360,42 +1360,45 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     { minXp: 35000, icon: "🩸", name: "Blood Monarch Supremo" }
   ];
 
-  function getUnlockedTitles(){
+  function getUnlocked(){
     const xp = parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
     return RANK_TITLES.filter(t => xp >= t.minXp);
   }
 
-  function fixTitlesUI(){
-    // 1. Deixa o título "Soberano 24/7" limpo apenas como "🔥 Soberano"
-    document.querySelectorAll("div, span, p").forEach(el => {
+  function enforceTitles(){
+    // 1. Garante que "Soberano 24/7" nunca volte
+    document.querySelectorAll("div, span, p, b, strong").forEach(el => {
       if(el.children.length === 0 && el.textContent && el.textContent.includes("Soberano 24/7")){
-        el.textContent = el.textContent.replace("Soberano 24/7", "Soberano");
+        el.textContent = el.textContent.replace(/Soberano\s*24\/7/g, "Soberano");
       }
     });
 
-    // 2. Preenche os títulos desbloqueados pelo seu XP no card TITULOS ATIVOS
+    // 2. Mantem a lista de titulos desbloqueados fixa dentro do card TITULOS ATIVOS
     const header = [...document.querySelectorAll("div, span")].find(
       el => el.children.length === 0 && (el.textContent || "").trim().toUpperCase() === "TITULOS ATIVOS"
     );
-    if(header){
-      const card = header.parentElement && header.parentElement.parentElement;
-      if(card && !card.querySelector("#rym-titles-list")){
-        const unlocked = getUnlockedTitles();
-        const box = document.createElement("div");
-        box.id = "rym-titles-list";
-        box.style.cssText = "display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:12px;color:#e2e8f0;";
-        box.innerHTML = unlocked.slice(-4).reverse().map(t =>
-          `<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:5px 8px;border-radius:8px;display:flex;align-items:center;gap:6px;">
-            <span>${t.icon}</span><b style="color:#f8fafc">${t.name}</b>
-          </div>`
-        ).join("");
-        header.parentElement.insertAdjacentElement("afterend", box);
-      }
-    }
+    if(!header || !header.parentElement) return;
+    const card = header.parentElement.parentElement;
+    if(!card || card.querySelector("#rym-titles-list")) return;
+
+    const unlocked = getUnlocked();
+    const box = document.createElement("div");
+    box.id = "rym-titles-list";
+    box.style.cssText = "display:flex;flex-direction:column;gap:5px;margin:8px 0;font-size:11.5px;color:#e2e8f0;";
+    box.innerHTML = unlocked.slice(-4).reverse().map(t =>
+      `<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:4px 8px;border-radius:7px;display:flex;align-items:center;gap:6px;">
+        <span>${t.icon}</span><b style="color:#f8fafc">${t.name}</b>
+      </div>`
+    ).join("");
+    header.parentElement.insertAdjacentElement("afterend", box);
   }
 
-  async function syncTitlesCloud(){
-    const unlocked = getUnlockedTitles();
+  const obs = new MutationObserver(() => enforceTitles());
+  obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+
+  setTimeout(async () => {
+    enforceTitles();
+    const unlocked = getUnlocked();
     localStorage.setItem("rym_unlocked_titles", JSON.stringify(unlocked));
     if(window.RymCloud && window.RymCloud.getTok()){
       await window.RymCloud.write("titles.json", {
@@ -1404,9 +1407,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         updated_at: Date.now()
       });
     }
-  }
-
-  setTimeout(() => { fixTitlesUI(); syncTitlesCloud(); }, 700);
+  }, 600);
 })();
 </script>
 
