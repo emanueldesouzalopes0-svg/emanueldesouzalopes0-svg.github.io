@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="manifest" href="./manifest.json">
+
 <meta name="theme-color" content="#07050a">
 <meta name="color-scheme" content="dark">
 
@@ -166,7 +168,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Central Rymuro 24h</title>
   <link rel="stylesheet" href="assets/estilo.css">
-<link rel="manifest" href="manifest.json"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
 </head>
 <body>
   <header>
@@ -1955,6 +1957,25 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     transform: none !important;
   }
 </style>
+
+<script id="rym-pwa-boot">
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+// Ponte automática: envia APIs e Save local do navegador para o servidor Termux (127.0.0.1:8787) se estiver rodando
+setInterval(() => {
+  try {
+    const dump = {};
+    for(let i=0; i<localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith('rym_')) dump[k] = localStorage.getItem(k);
+    }
+    fetch('http://127.0.0', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(dump)
+    }).catch(()=>{});
+  } catch(e){}
+}, 5000);
+</script>
 
 </body>
 </html>
