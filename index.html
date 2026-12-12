@@ -1364,16 +1364,16 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     { minXp: 80000, icon: "♾️", name: "Divindade do Código",   desc: "Título mítico supremo (80.000 XP): criador absoluto de mundos digitais." }
   ];
 
-  // Estilo da barra de rolagem customizada e do modal de explicação
   const st = document.createElement("style");
   st.textContent = `
-    .rym-scroll-titles::-webkit-scrollbar { width: 5px; }
-    .rym-scroll-titles::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 6px; }
-    .rym-scroll-titles::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
-    .rym-title-row { cursor: pointer; padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); transition: 0.15s; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: #f8fafc; }
-    .rym-title-row:active { transform: scale(0.98); border-color: #ef4444; }
-    .rym-title-row.locked { opacity: 0.45; }
-    #rym-title-tooltip { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(15, 23, 42, 0.92); border: 1px solid #ef4444; font-size: 11.5px; color: #e2e8f0; line-height: 1.35; display: none; }
+    #rym-guild-scroll-box { display:flex; flex-direction:column; gap:5px; max-height:132px; overflow-y:auto; padding-right:4px; margin-top:8px; touch-action:pan-y; }
+    #rym-guild-scroll-box::-webkit-scrollbar { width: 5px; }
+    #rym-guild-scroll-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
+    #rym-guild-scroll-box::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
+    .rym-t-btn { cursor: pointer; padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: #f8fafc; user-select: none; }
+    .rym-t-btn:active { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+    .rym-t-btn.locked { opacity: 0.45; }
+    #rym-t-explain { margin-top: 7px; padding: 7px 9px; border-radius: 8px; background: rgba(10,15,28,0.95); border: 1px solid #ef4444; font-size: 11px; color: #e2e8f0; line-height: 1.35; display: none; }
   `;
   document.head.appendChild(st);
 
@@ -1381,66 +1381,63 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     return parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
   }
 
-  function showExplain(t, unlocked){
-    let box = document.getElementById("rym-title-tooltip");
-    if(!box) return;
-    box.style.display = "block";
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <b style="color:#fda4af">${t.icon} ${t.name}</b>
-        <span style="font-size:10px;color:${unlocked?'#34d399':'#94a3b8'}">${unlocked ? '✅ DESBLOQUEADO' : '🔒 ' + t.minXp + ' XP'}</span>
-      </div>
-      <div>${t.desc}</div>
-    `;
-  }
+  function mountGuildTitles(){
+    // Procura o card que contem "TITULOS ATIVOS" e "GUILD"
+    const allEls = [...document.querySelectorAll("div, section, article")];
+    const card = allEls.find(el => {
+      const t = (el.innerText || "").toUpperCase();
+      return t.includes("TITULOS ATIVOS") && t.includes("GUILD") && !t.includes("PULSO DO GIT");
+    });
+    if(!card) return;
 
-  function buildInteractiveTitles(){
-    const sobEl = [...document.querySelectorAll("div, span")].find(
-      el => el.children.length === 0 && (el.textContent || "").includes("Soberano") && el.textContent.length < 30
-    );
-    if(!sobEl || !sobEl.parentElement) return;
+    // Esconde os elementos nativos soltos (Arquiteto das Sombras / Soberano) para nao duplicar
+    [...card.children].forEach((child, idx) => {
+      if(idx > 0 && child.id !== "rym-guild-scroll-box" && child.id !== "rym-t-explain"){
+        child.style.display = "none";
+      }
+    });
 
-    const nativeContainer = sobEl.parentElement;
-    if(nativeContainer.dataset.rymInteractive === "1") return;
-    nativeContainer.dataset.rymInteractive = "1";
+    if(card.querySelector("#rym-guild-scroll-box")) return;
 
     const curXp = getXp();
-    nativeContainer.classList.add("rym-scroll-titles");
-    nativeContainer.style.cssText = "display:flex;flex-direction:column;gap:5px;max-height:132px;overflow-y:auto;padding-right:4px;margin-top:8px;";
-    nativeContainer.innerHTML = "";
+    const box = document.createElement("div");
+    box.id = "rym-guild-scroll-box";
 
-    // Ordena: desbloqueados mais fortes no topo, bloqueados embaixo
-    const sorted = [...ALL_TITLES].reverse();
-    sorted.forEach(t => {
+    const explain = document.createElement("div");
+    explain.id = "rym-t-explain";
+
+    [...ALL_TITLES].reverse().forEach(t => {
       const unlocked = curXp >= t.minXp;
-      const row = document.createElement("div");
-      row.className = "rym-title-row" + (unlocked ? "" : " locked");
-      row.innerHTML = `
+      const btn = document.createElement("div");
+      btn.className = "rym-t-btn" + (unlocked ? "" : " locked");
+      btn.innerHTML = `
         <span style="display:flex;align-items:center;gap:6px;min-width:0;">
           <span>${t.icon}</span>
-          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</span>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">${t.name}</span>
         </span>
         <span style="font-size:10px;color:#94a3b8;flex-shrink:0;">ℹ️</span>
       `;
-      row.onclick = (e) => {
+      btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        showExplain(t, unlocked);
-      };
-      nativeContainer.appendChild(row);
+        explain.style.display = "block";
+        explain.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <b style="color:#fda4af">${t.icon} ${t.name}</b>
+            <span style="font-size:10px;color:${unlocked?'#34d399':'#94a3b8'}">${unlocked ? '✅ ATIVO' : '🔒 ' + t.minXp + ' XP'}</span>
+          </div>
+          <div>${t.desc}</div>
+        `;
+      });
+      box.appendChild(btn);
     });
 
-    if(!nativeContainer.parentElement.querySelector("#rym-title-tooltip")){
-      const tip = document.createElement("div");
-      tip.id = "rym-title-tooltip";
-      nativeContainer.insertAdjacentElement("afterend", tip);
-    }
+    card.appendChild(box);
+    card.appendChild(explain);
   }
 
-  const obs = new MutationObserver(() => buildInteractiveTitles());
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-
+  setInterval(mountGuildTitles, 700);
   setTimeout(async () => {
-    buildInteractiveTitles();
+    mountGuildTitles();
     const curXp = getXp();
     const unlocked = ALL_TITLES.filter(t => curXp >= t.minXp);
     localStorage.setItem("rym_unlocked_titles", JSON.stringify(unlocked));
@@ -1452,7 +1449,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
         updated_at: Date.now()
       });
     }
-  }, 500);
+  }, 600);
 })();
 </script>
 
