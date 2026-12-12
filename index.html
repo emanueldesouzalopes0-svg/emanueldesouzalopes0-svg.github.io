@@ -2286,5 +2286,123 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<style id="rym-v44-css">
+.rym-gate-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}
+.rym-gate-btn{padding:8px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#cbd5e1;font-size:11px;font-weight:800;cursor:pointer;text-align:center}
+.rym-gate-btn.active{border-color:#fb7185;background:rgba(244,63,94,.22);color:#fff}
+.rym-shadow-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.rym-shadow-unit{padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(10,8,18,.85);text-align:center;font-size:11px}
+.rym-shadow-unit.extracted{border-color:#a855f7;box-shadow:0 0 14px rgba(168,85,247,.35);background:linear-gradient(160deg,rgba(88,28,135,.35),rgba(15,10,25,.9))}
+</style>
+<script id="rym-v44-js">
+(function(){
+  if(window.__RYM_V44) return; window.__RYM_V44=true;
+  const GATES={
+    E:{rank:"Rank E",sec:900,xp:90,boss:"Kasaka, Serpente Venenosa",shadow:"🐍 Kasaka",title:"Presa Venenosa"},
+    B:{rank:"Rank B",sec:1500,xp:150,boss:"Igris, Comandante Sangrento",shadow:"⚔️ Igris",title:"Cavaleiro Sombra"},
+    S:{rank:"Rank S",sec:2700,xp:320,boss:"Beru, Rei das Formigas",shadow:"👑 Beru",title:"Marechal Sombra"}
+  };
+  let curGate="B", remSec=1500, tId=null;
+
+  function getArmy(){
+    try{ return JSON.parse(localStorage.getItem("rym_shadow_army")||"{}"); }catch(e){ return {}; }
+  }
+  function saveArmy(obj){
+    localStorage.setItem("rym_shadow_army",JSON.stringify(obj));
+  }
+
+  function renderArmy(){
+    const box=document.getElementById("rym-army-grid");
+    if(!box) return;
+    const army=getArmy();
+    box.innerHTML=Object.entries(GATES).map(([k,g])=>{
+      const ok=!!army[k];
+      return `<div class="rym-shadow-unit ${ok?"extracted":""}">
+        <div style="font-size:20px">${ok?g.shadow.split(" ")[0]:"🔒"}</div>
+        <div style="font-weight:800;margin-top:4px;color:${ok?"#e9d5ff":"#64748b"}">${ok?g.shadow.split(" ")[1]:"Bloqueado"}</div>
+        <div style="font-size:10px;color:${ok?"#c084fc":"#475569"}">${ok?g.title:g.rank}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function upgradeBossCard(){
+    const sw=document.getElementById("rym-sword-view");
+    if(!sw || document.getElementById("rym-gate-selector")) return;
+    const firstCard=sw.querySelector(".rym-sw-card");
+    if(!firstCard) return;
+
+    firstCard.innerHTML=`
+      <div class="rym-sw-title">🌀 Portais de Dungeon & Boss Raid</div>
+      <div id="rym-gate-selector" class="rym-gate-row">
+        <div class="rym-gate-btn" data-g="E">🌀 Rank E<br><span style="font-size:10px;opacity:.8">15m • +90 XP</span></div>
+        <div class="rym-gate-btn active" data-g="B">🔥 Rank B<br><span style="font-size:10px;opacity:.8">25m • +150 XP</span></div>
+        <div class="rym-gate-btn" data-g="S">💀 Rank S<br><span style="font-size:10px;opacity:.8">45m • +320 XP</span></div>
+      </div>
+      <div id="rym-boss-info" style="font-size:12px;color:#cbd5e1;text-align:center">Chefe: <b>Igris, Comandante Sangrento</b> • <b style="color:#4ade80">+150 XP</b></div>
+      <div id="rym-boss-clock" style="font-size:34px;font-weight:900;text-align:center;margin:8px 0;letter-spacing:2px">25:00</div>
+      <button id="rym-boss-start" class="rym-sw-btn">⚔️ Entrar no Portal (25:00)</button>
+      <button id="rym-boss-test" style="width:100%;margin-top:8px;padding:8px;border-radius:10px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:#fcd34d;font-size:12px;font-weight:700;cursor:pointer">🔊 Testar Som & Extracao das Sombras</button>
+    `;
+
+    const armyCard=document.createElement("div");
+    armyCard.className="rym-sw-card";
+    armyCard.innerHTML=`
+      <div class="rym-sw-title">👻 Exercito das Sombras ("Erga-se")</div>
+      <div style="font-size:11px;color:#94a3b8">Derrote os chefes dos portais para extrair suas sombras para sua guarda real:</div>
+      <div id="rym-army-grid" class="rym-shadow-grid"></div>
+    `;
+    firstCard.after(armyCard);
+    renderArmy();
+
+    function selectGate(gKey){
+      if(tId){ clearInterval(tId); tId=null; }
+      curGate=gKey;
+      const g=GATES[gKey];
+      remSec=g.sec;
+      firstCard.querySelectorAll(".rym-gate-btn").forEach(b=>b.classList.toggle("active",b.dataset.g===gKey));
+      const m=String(Math.floor(remSec/60)).padStart(2,"0");
+      document.getElementById("rym-boss-clock").textContent=m+":00";
+      document.getElementById("rym-boss-info").innerHTML=`Chefe: <b>${g.boss}</b> • <b style="color:#4ade80">+${g.xp} XP</b>`;
+      document.getElementById("rym-boss-start").textContent=`⚔️ Entrar no Portal (${m}:00)`;
+    }
+
+    firstCard.querySelectorAll(".rym-gate-btn").forEach(b=>{
+      b.onclick=()=>selectGate(b.dataset.g);
+    });
+
+    document.getElementById("rym-boss-start").onclick=function(){
+      if(tId){ clearInterval(tId); tId=null; this.textContent="⚔️ Retomar Combate"; return; }
+      this.textContent="⏸️ Pausar Combate";
+      tId=setInterval(()=>{
+        remSec--;
+        const m=String(Math.floor(remSec/60)).padStart(2,"0"), s=String(remSec%60).padStart(2,"0");
+        document.getElementById("rym-boss-clock").textContent=m+":"+s;
+        if(remSec<=0){
+          clearInterval(tId); tId=null;
+          const g=GATES[curGate];
+          remSec=g.sec;
+          window.__rymAllowSave=true;
+          const xp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+g.xp;
+          const man=parseInt(localStorage.getItem("rym_man_xp")||"0",10)+g.xp;
+          localStorage.setItem("rym_bank_v12",String(xp));
+          localStorage.setItem("rym_man_xp",String(man));
+          const army=getArmy(); army[curGate]={name:g.boss,at:Date.now()}; saveArmy(army);
+          renderArmy();
+          this.textContent=`👻 Sombra Extraida! (+${g.xp} XP)`;
+          if(typeof window.playAnimeVictoryFX==="function") window.playAnimeVictoryFX(g.boss+" • SOMBRA EXTRAIDA!",g.xp);
+        }
+      },1000);
+    };
+
+    document.getElementById("rym-boss-test").onclick=()=>{
+      const g=GATES[curGate];
+      if(typeof window.playAnimeVictoryFX==="function") window.playAnimeVictoryFX(g.boss+" • SOMBRA EXTRAIDA!",g.xp);
+    };
+  }
+
+  setInterval(upgradeBossCard,500);
+})();
+</script>
+
 </body>
 </html>
