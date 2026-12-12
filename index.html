@@ -1352,69 +1352,103 @@ svg path,svg polyline{stroke:var(--t-main)!important}
   if(window.__RYM_TITLES_LOCK) return; window.__RYM_TITLES_LOCK=true;
 
   const ALL_TITLES = [
-    { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema" },
-    { minXp: 1500,  icon: "🛡️", name: "Caçador de Bugs" },
-    { minXp: 5000,  icon: "⚡", name: "Arquiteto de Scripts" },
-    { minXp: 12000, icon: "🐉", name: "Domador de APIs" },
-    { minXp: 25000, icon: "👑", name: "Monarca das Sombras" },
-    { minXp: 35000, icon: "🩸", name: "Blood Monarch Supremo" }
+    { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema",   desc: "Primeiro despertar na Central Rymuro. Marca o início da jornada no código." },
+    { minXp: 1500,  icon: "🛡️", name: "Caçador de Bugs",       desc: "Concedido a quem rastreia erros e estabiliza scripts sem recuar." },
+    { minXp: 5000,  icon: "⚡", name: "Arquiteto de Scripts",  desc: "Domina automações no Termux e conecta APIs em tempo real." },
+    { minXp: 12000, icon: "🐉", name: "Domador de APIs",       desc: "Controla múltiplas pontes de IA e sincroniza dados na nuvem." },
+    { minXp: 20000, icon: "🌑", name: "Arquiteto das Sombras", desc: "Opera sistemas silenciosos em segundo plano com precisão absoluta." },
+    { minXp: 25000, icon: "👑", name: "Monarca das Sombras",   desc: "Lidera todo o ecossistema com autoridade máxima sobre repositórios." },
+    { minXp: 35000, icon: "🩸", name: "Blood Monarch Supremo", desc: "Aura carmesim despertada acima de 35.000 XP. Poder de execução total." },
+    { minXp: 40000, icon: "🔥", name: "Soberano",              desc: "Mantém a Central Rymuro ativa e sincronizada entre todos os dispositivos." },
+    { minXp: 55000, icon: "🌌", name: "Senhor do Abismo",      desc: "Próximo marco lendário (55.000 XP): domínio completo de servidores e agentes." },
+    { minXp: 80000, icon: "♾️", name: "Divindade do Código",   desc: "Título mítico supremo (80.000 XP): criador absoluto de mundos digitais." }
   ];
 
-  function getUnlocked(){
-    const xp = parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
-    return ALL_TITLES.filter(t => xp >= t.minXp);
+  // Estilo da barra de rolagem customizada e do modal de explicação
+  const st = document.createElement("style");
+  st.textContent = `
+    .rym-scroll-titles::-webkit-scrollbar { width: 5px; }
+    .rym-scroll-titles::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 6px; }
+    .rym-scroll-titles::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
+    .rym-title-row { cursor: pointer; padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); transition: 0.15s; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: #f8fafc; }
+    .rym-title-row:active { transform: scale(0.98); border-color: #ef4444; }
+    .rym-title-row.locked { opacity: 0.45; }
+    #rym-title-tooltip { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(15, 23, 42, 0.92); border: 1px solid #ef4444; font-size: 11.5px; color: #e2e8f0; line-height: 1.35; display: none; }
+  `;
+  document.head.appendChild(st);
+
+  function getXp(){
+    return parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
   }
 
-  function injectInsideNativeBox(){
-    // 1. Garante "Soberano" sem 24/7
-    document.querySelectorAll("div, span, p, b, strong").forEach(el => {
-      if(el.children.length === 0 && el.textContent && el.textContent.includes("Soberano 24/7")){
-        el.textContent = el.textContent.replace(/Soberano\s*24\/7/g, "Soberano");
-      }
-    });
+  function showExplain(t, unlocked){
+    let box = document.getElementById("rym-title-tooltip");
+    if(!box) return;
+    box.style.display = "block";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+        <b style="color:#fda4af">${t.icon} ${t.name}</b>
+        <span style="font-size:10px;color:${unlocked?'#34d399':'#94a3b8'}">${unlocked ? '✅ DESBLOQUEADO' : '🔒 ' + t.minXp + ' XP'}</span>
+      </div>
+      <div>${t.desc}</div>
+    `;
+  }
 
-    // 2. Acha o elemento nativo "Soberano" dentro do card TITULOS ATIVOS
+  function buildInteractiveTitles(){
     const sobEl = [...document.querySelectorAll("div, span")].find(
       el => el.children.length === 0 && (el.textContent || "").includes("Soberano") && el.textContent.length < 30
     );
     if(!sobEl || !sobEl.parentElement) return;
 
     const nativeContainer = sobEl.parentElement;
-    // Ajusta o container nativo para mostrar todos os titulos alinhados sem cortar
-    nativeContainer.style.display = "flex";
-    nativeContainer.style.flexDirection = "column";
-    nativeContainer.style.justifyContent = "flex-start";
-    nativeContainer.style.gap = "5px";
-    nativeContainer.style.maxHeight = "135px";
-    nativeContainer.style.overflowY = "auto";
-    nativeContainer.style.marginTop = "8px";
+    if(nativeContainer.dataset.rymInteractive === "1") return;
+    nativeContainer.dataset.rymInteractive = "1";
 
-    if(nativeContainer.querySelector(".rym-extra-title")) return;
+    const curXp = getXp();
+    nativeContainer.classList.add("rym-scroll-titles");
+    nativeContainer.style.cssText = "display:flex;flex-direction:column;gap:5px;max-height:132px;overflow-y:auto;padding-right:4px;margin-top:8px;";
+    nativeContainer.innerHTML = "";
 
-    const existingText = nativeContainer.textContent || "";
-    const unlocked = getUnlocked().reverse();
-
-    unlocked.forEach(t => {
-      if(existingText.includes(t.name)) return;
+    // Ordena: desbloqueados mais fortes no topo, bloqueados embaixo
+    const sorted = [...ALL_TITLES].reverse();
+    sorted.forEach(t => {
+      const unlocked = curXp >= t.minXp;
       const row = document.createElement("div");
-      row.className = "rym-extra-title";
-      row.style.cssText = "font-size:12.5px;color:#e2e8f0;display:flex;align-items:center;gap:6px;line-height:1.3;";
-      row.innerHTML = `<span>${t.icon}</span><span>${t.name}</span>`;
-      nativeContainer.insertBefore(row, nativeContainer.firstChild);
+      row.className = "rym-title-row" + (unlocked ? "" : " locked");
+      row.innerHTML = `
+        <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <span>${t.icon}</span>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</span>
+        </span>
+        <span style="font-size:10px;color:#94a3b8;flex-shrink:0;">ℹ️</span>
+      `;
+      row.onclick = (e) => {
+        e.stopPropagation();
+        showExplain(t, unlocked);
+      };
+      nativeContainer.appendChild(row);
     });
+
+    if(!nativeContainer.parentElement.querySelector("#rym-title-tooltip")){
+      const tip = document.createElement("div");
+      tip.id = "rym-title-tooltip";
+      nativeContainer.insertAdjacentElement("afterend", tip);
+    }
   }
 
-  const obs = new MutationObserver(() => injectInsideNativeBox());
-  obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  const obs = new MutationObserver(() => buildInteractiveTitles());
+  obs.observe(document.documentElement, { childList: true, subtree: true });
 
   setTimeout(async () => {
-    injectInsideNativeBox();
-    const unlocked = getUnlocked();
+    buildInteractiveTitles();
+    const curXp = getXp();
+    const unlocked = ALL_TITLES.filter(t => curXp >= t.minXp);
     localStorage.setItem("rym_unlocked_titles", JSON.stringify(unlocked));
     if(window.RymCloud && window.RymCloud.getTok()){
       await window.RymCloud.write("titles.json", {
         titles: unlocked,
-        active_title: "Blood Monarch Supremo",
+        all_catalog: ALL_TITLES.map(x => x.name),
+        active_title: unlocked[unlocked.length - 1]?.name || "Soberano",
         updated_at: Date.now()
       });
     }
