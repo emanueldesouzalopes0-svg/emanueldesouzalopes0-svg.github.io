@@ -164,6 +164,15 @@
   <title>Central Rymuro 24h</title>
   <link rel="stylesheet" href="assets/estilo.css">
 <link rel="manifest" href="manifest.json"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
+<style id="rym-static-dock-css">
+  #rym-fixed-dock, [class*="dock"], [id*="dock"] {
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 18px auto 12px auto !important;
+  }
+</style>
 </head>
 <body>
   <header>
@@ -1592,18 +1601,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
     }
   }
 
-  /* 3. Fixa a Dock de icones no rodape da tela (nunca mais flutua em cima das missoes!) */
-  #rym-fixed-dock {
-    position: fixed !important;
-    bottom: 14px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    z-index: 9999 !important;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.85) !important;
-  }
-  body {
-    padding-bottom: 92px !important;
-  }
+  
 </style>
 <script id="rym-tablet-full-repair-js">
 (function(){
@@ -1624,7 +1622,7 @@ svg path,svg polyline{stroke:var(--t-main)!important}
              el.querySelectorAll("button, a, div").length >= 5 &&
              (el.innerText || "").trim() === "";
     });
-    if(dock) dock.id = "rym-fixed-dock";
+    
 
     // 3. Expande o container do IMPERIAL DECREE + QUESTS no tablet para alinhar com os cards de cima
     const imp = [...document.querySelectorAll("div, section, article")].find(el =>
