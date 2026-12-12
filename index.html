@@ -1589,5 +1589,90 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-atomic-clock">
+(function(){
+  if(window.__RYM_ATOMIC_CLOCK) return; window.__RYM_ATOMIC_CLOCK=true;
+
+  // Base de tempo monotônica (não depende do relógio do celular e não derrapa)
+  let baseEpochMs = Date.now();
+  let basePerfMs  = performance.now();
+
+  function getAtomicNow(){
+    return new Date(baseEpochMs + (performance.now() - basePerfMs));
+  }
+
+  async function calibrateFromNet(){
+    // 1. Tenta header Date do servidor GitHub (ultra rápido e sem limite de taxa)
+    try{
+      const t0 = performance.now();
+      const r = await fetch("https://github.com" + Date.now(), { method: "HEAD", cache: "no-store" });
+      const t1 = performance.now();
+      const srvDate = r.headers.get("date");
+      if(srvDate){
+        const rttHalf = (t1 - t0) / 2;
+        baseEpochMs = new Date(srvDate).getTime() + rttHalf;
+        basePerfMs  = t1;
+        return;
+      }
+    }catch(e){}
+
+    // 2. Fallback: WorldTimeAPI (America/Sao_Paulo)
+    try{
+      const t0 = performance.now();
+      const r = await fetch("https://worldtimeapi.org", { cache: "no-store" });
+      const t1 = performance.now();
+      if(r.ok){
+        const d = await r.json();
+        const rttHalf = (t1 - t0) / 2;
+        baseEpochMs = new Date(d.datetime).getTime() + rttHalf;
+        basePerfMs  = t1;
+      }
+    }catch(e){}
+  }
+
+  const fmtTime = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  });
+
+  const fmtDate = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short", day: "2-digit", month: "long", year: "numeric"
+  });
+
+  let clockEl = null;
+  let dateEl  = null;
+
+  function findClockNodes(){
+    if(clockEl && document.body.contains(clockEl)) return;
+    const all = [...document.querySelectorAll("div, span, h1, h2, h3, p")];
+    // Relogio principal no formato HH:MM:SS
+    clockEl = all.find(el => el.children.length === 0 && /^\d{2}:\d{2}:\d{2}$/.test((el.textContent || "").trim()));
+    // Data logo abaixo (ex: SAB, 12 DE DEZEMBRO DE 2026)
+    dateEl  = all.find(el => el.children.length === 0 && /\bDE\s+(JANEIRO|FEVEREIRO|MARÇO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+DE\s+20\d{2}/i.test((el.textContent || "").trim()));
+  }
+
+  function renderAtomicTick(){
+    findClockNodes();
+    const now = getAtomicNow();
+    if(clockEl){
+      const str = fmtTime.format(now);
+      if(clockEl.textContent !== str) clockEl.textContent = str;
+    }
+    if(dateEl){
+      const dStr = fmtDate.format(now).replace(/\./g, "").toUpperCase();
+      if(dateEl.textContent !== dStr) dateEl.textContent = dStr;
+    }
+  }
+
+  // Calibra imediatamente com a internet e recalibra a cada 60s
+  calibrateFromNet();
+  setInterval(calibrateFromNet, 60000);
+
+  // Atualiza a cada 100ms usando performance.now() para zero atraso ao recarregar
+  setInterval(renderAtomicTick, 100);
+})();
+</script>
+
 </body>
 </html>
