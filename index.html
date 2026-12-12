@@ -170,15 +170,31 @@
   <link rel="stylesheet" href="assets/estilo.css">
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
 <style id="rym-android-nav-and-dock-fix">
-  :root, html, body { background: #07050a !important; background-color: #07050a !important; color-scheme: dark !important; }
-  #rym-fixed-dock, [class*="dock"], [id*="dock"] { position: static !important; display: flex !important; justify-content: center !important; align-items: center !important; width: fit-content !important; max-width: 94vw !important; margin: 18px auto 14px auto !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; }
-</style>
-
-<style id="rym-dock-inner-pad">
+  :root, html, body {
+    background: #07050a !important;
+    background-color: #07050a !important;
+    color-scheme: dark !important;
+  }
+  body {
+    padding-bottom: 92px !important;
+  }
   #rym-fixed-dock, [class*="dock"], [id*="dock"] {
+    position: fixed !important;
+    bottom: 14px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 12px !important;
     padding: 8px 16px !important;
-    gap: 14px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: 96vw !important;
+    margin: 0 !important;
     overflow: visible !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85) !important;
   }
 </style>
 
