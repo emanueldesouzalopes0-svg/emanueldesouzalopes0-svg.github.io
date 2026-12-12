@@ -1,6 +1,140 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script id="rym-valpha-cloud-core">
+(function(){
+  if(window.__RYM_CLOUD_CORE) return; window.__RYM_CLOUD_CORE=true;
+  const OWNER="emanueldesouzalopes0-svg";
+  const REPO="emanueldesouzalopes0-svg.github.io";
+  const GH="https://api.github.com";
+
+  function getTok(){
+    for(const k of Object.keys(localStorage)){
+      const v=(localStorage.getItem(k)||"").trim();
+      if(v.startsWith("gho_")||v.startsWith("ghp_")||v.startsWith("github_pat_")) return v;
+      try{
+        const arr=JSON.parse(v);
+        if(Array.isArray(arr)){
+          const f=arr.find(x=>x && typeof (x.val||x.key)==="string" && /^(gho_|ghp_|github_pat_)/.test((x.val||x.key).trim()));
+          if(f) return (f.val||f.key).trim();
+        }
+      }catch(e){}
+    }
+    return "";
+  }
+
+  async function ghRead(file){
+    const tok=getTok();
+    const headers={Accept:"application/vnd.github+json"};
+    if(tok) headers.Authorization="Bearer "+tok;
+    const r=await fetch(`${GH}/repos/${OWNER}/${REPO}/contents/db/${file}?t=${Date.now()}`,{headers,cache:"no-store"});
+    if(!r.ok) return null;
+    const d=await r.json();
+    const txt=decodeURIComponent(escape(atob(d.content.replace(/\n/g,""))));
+    return {sha:d.sha, data:JSON.parse(txt)};
+  }
+
+  async function ghWrite(file, obj, msg){
+    const tok=getTok();
+    if(!tok) return false;
+    const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+tok,"Content-Type":"application/json"};
+    let sha=null;
+    try{
+      const cur=await fetch(`${GH}/repos/${OWNER}/${REPO}/contents/db/${file}?t=${Date.now()}`,{headers,cache:"no-store"});
+      if(cur.ok) sha=(await cur.json()).sha;
+    }catch(e){}
+    const b64=btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2))));
+    const body={message:msg||`cloud(db): sync ${file}`,content:b64};
+    if(sha) body.sha=sha;
+    const put=await fetch(`${GH}/repos/${OWNER}/${REPO}/contents/db/${file}`,{method:"PUT",headers,body:JSON.stringify(body)});
+    return put.ok;
+  }
+
+  // API Global dos 6 Bancos + Cofre na Nuvem
+  window.RymCloud={
+    getTok,
+    read: async(name)=>{ const res=await ghRead(name.endsWith(".json")?name:name+".json"); return res?res.data:null; },
+    write: async(name,obj)=>ghWrite(name.endsWith(".json")?name:name+".json",obj,`cloud(db): atualiza ${name}`),
+    pullVault: async()=>{
+      const res=await ghRead("vault_cloud.json");
+      if(!res||!res.data||!res.data.vault_b64) return [];
+      try{
+        const raw=decodeURIComponent(escape(atob(res.data.vault_b64)));
+        const list=JSON.parse(raw);
+        return Array.isArray(list)?list:[];
+      }catch(e){return [];}
+    },
+    pushVault: async(list)=>{
+      const clean=(list||[]).map(x=>({
+        prov:String(x.prov||x.provider||x.name||"").trim(),
+        val:String(x.val||x.key||x.apiKey||"").trim(),
+        name:String(x.prov||x.provider||x.name||"").trim(),
+        key:String(x.val||x.key||x.apiKey||"").trim()
+      })).filter(x=>x.prov && x.val && x.prov!=="undefined");
+      const packed=btoa(unescape(encodeURIComponent(JSON.stringify(clean))));
+      return ghWrite("vault_cloud.json",{updated_at:Math.floor(Date.now()/1000),count:clean.length,vault_b64:packed},"cloud(vault): sincroniza APIs");
+    }
+  };
+
+  // Auto-Sync de Tema/Coloracao, XP e Missoes ao abrir o site
+  async function bootCloudSync(){
+    if(!getTok()) return;
+    try{
+      const [xpRes, qRes, stRes] = await Promise.all([
+        ghRead("xp_ledger.json"),
+        ghRead("quests.json"),
+        ghRead("settings.json")
+      ]);
+
+      // 1. Coloracao / Tema do Site
+      const localTh=localStorage.getItem("rym_theme_sl");
+      const cloudTh=stRes && stRes.data && stRes.data.theme;
+      if(cloudTh && cloudTh!==localTh){
+        localStorage.setItem("rym_theme_sl",cloudTh);
+        document.documentElement.setAttribute("data-theme",cloudTh);
+      }else if(localTh && localTh!==cloudTh){
+        await ghWrite("settings.json",{...(stRes&&stRes.data||{}),theme:localTh,updated_at:Date.now()},"cloud(settings): tema do site");
+      }
+
+      // 2. XP Total (prevalece o maior entre nuvem e local)
+      const locXp=parseInt(localStorage.getItem("rym_bank_v12")||"0",10)||0;
+      const cldXp=(xpRes && xpRes.data && parseInt(xpRes.data.total_xp,10))||0;
+      if(cldXp>locXp){
+        window.__rymAllowSave=true;
+        localStorage.setItem("rym_bank_v12",String(cldXp));
+      }else if(locXp>cldXp && locXp>350){
+        await ghWrite("xp_ledger.json",{...(xpRes&&xpRes.data||{}),total_xp:locXp,updated_at:Date.now()},"cloud(xp): atualiza XP");
+      }
+
+      // 3. Missoes Concluidas (mescla nuvem + local)
+      const locQ=JSON.parse(localStorage.getItem("rym_quest_ledger")||"[]");
+      const cldQ=(qRes && qRes.data && qRes.data.done_quests)||[];
+      const mapQ=new Map();
+      [...cldQ,...locQ].forEach(q=>{if(q&&q.id)mapQ.set(q.id,q);});
+      const mergedQ=[...mapQ.values()];
+      if(mergedQ.length>locQ.length){
+        localStorage.setItem("rym_quest_ledger",JSON.stringify(mergedQ));
+      }
+      if(mergedQ.length>cldQ.length){
+        const qXp=mergedQ.reduce((a,b)=>a+(parseInt(b.xp,10)||0),0);
+        await ghWrite("quests.json",{done_quests:mergedQ,total_quest_xp:qXp},"cloud(quests): sync missoes");
+      }
+    }catch(e){}
+  }
+
+  // Observa troca de tema/cor no localStorage e sobe na hora pra nuvem
+  const origSetItem=localStorage.setItem.bind(localStorage);
+  localStorage.setItem=function(k,v){
+    origSetItem(k,v);
+    if(k==="rym_theme_sl" && getTok()){
+      ghWrite("settings.json",{theme:v,updated_at:Date.now()},"cloud(settings): altera tema");
+    }
+  };
+
+  setTimeout(bootCloudSync,400);
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cofre de APIs • Ponte Mestre V.Alpha</title>
