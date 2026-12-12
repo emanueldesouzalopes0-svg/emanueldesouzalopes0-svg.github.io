@@ -1773,5 +1773,29 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-align-quests-hdr">
+(function(){
+  if(window.__RYM_ALIGN_QHDR) return; window.__RYM_ALIGN_QHDR=true;
+
+  function alignQuestsHeader(){
+    const btn = [...document.querySelectorAll("button, div, span")].find(
+      el => el.children.length <= 2 && (el.textContent || "").includes("Novas Missões") && el.offsetWidth < 180
+    );
+    if(!btn || !btn.parentElement) return;
+    const row = btn.parentElement;
+    row.style.display = "flex";
+    row.style.width = "100%";
+    row.style.justifyContent = "space-between";
+    row.style.alignItems = "center";
+    row.style.boxSizing = "border-box";
+    btn.style.marginLeft = "auto";
+    btn.style.flexShrink = "0";
+  }
+
+  setInterval(alignQuestsHeader, 700);
+  setTimeout(alignQuestsHeader, 250);
+})();
+</script>
+
 </body>
 </html>
