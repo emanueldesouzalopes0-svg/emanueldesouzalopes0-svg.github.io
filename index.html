@@ -1053,5 +1053,109 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-v32-sync-universal">
+(function(){
+  if(window.__RYM_V32) return; window.__RYM_V32=true;
+  const GH_URL="https://github.com";
+
+  function toast(msg){
+    const t=document.getElementById("rym-toast");
+    if(t){t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+  }
+
+  function getTok(){
+    for(const k of Object.keys(localStorage)){
+      const v=(localStorage.getItem(k)||"").trim();
+      if(v.startsWith("ghp_")||v.startsWith("github_pat_")) return v;
+    }
+    return "";
+  }
+
+  // Vigia qualquer aumento de XP (Quest Normal, Quest Relampago, Boss 25M) e salva no rym_man_xp + Nuvem
+  let lastXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+  setInterval(()=>{
+    const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+    if(curXp>lastXp){
+      const diff=curXp-lastXp;
+      lastXp=curXp;
+      const curMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
+      localStorage.setItem("rym_man_xp",String(curMan+diff));
+      window.pushCloud(false);
+    }else if(curXp<lastXp){
+      lastXp=curXp;
+    }
+  },800);
+
+  window.pushCloud=async function(manual){
+    const tok=getTok();
+    const curXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+    const curMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
+    const safeMan=Math.max(curMan,Math.max(0,curXp-350));
+    localStorage.setItem("rym_man_xp",String(safeMan));
+
+    const payload={
+      xp:curXp,
+      man_xp:safeMan,
+      shas:JSON.parse(localStorage.getItem("rym_paid_shas")||"[]").slice(-600),
+      theme:localStorage.getItem("rym_theme_sl")||"crimson",
+      updated_at:Date.now()
+    };
+    if(!tok){
+      if(manual) toast("⚠️ Cole seu Token GitHub no PAINEL APIS primeiro!");
+      return;
+    }
+    try{
+      const meta=await fetch(GH_URL+"?t="+Date.now(),{
+        headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}
+      }).then(x=>x.json());
+      const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
+      const body={message:"sync(rpg): "+payload.xp+" XP",content:b64};
+      if(meta && meta.sha) body.sha=meta.sha;
+      const res=await fetch(GH_URL,{
+        method:"PUT",
+        headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+        body:JSON.stringify(body)
+      });
+      if(res.ok){
+        if(manual) toast("☁️ SALVO NO GITHUB: "+payload.xp+" XP!");
+      }else{
+        if(manual) toast("❌ Erro GitHub ("+res.status+") — confira permissão repo");
+      }
+    }catch(e){
+      if(manual) toast("❌ Falha de rede ao sincronizar nuvem");
+    }
+  };
+
+  window.pullCloudNow=async function(){
+    const tok=getTok();
+    try{
+      const headers=tok?{Authorization:"Bearer "+tok,Accept:"application/vnd.github.raw"}:{};
+      const url=tok?(GH_URL+"?t="+Date.now()):("./save-rpg.json?t="+Date.now());
+      const r=await fetch(url,{headers}).then(x=>x.json());
+      const locXp=parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
+      const locMan=parseInt(localStorage.getItem("rym_man_xp")||"0",10);
+      const cldXp=parseInt(r.xp||"0",10);
+      const cldMan=parseInt(r.man_xp||"0",10);
+      if(cldXp>locXp || cldMan>locMan){
+        window.__rymAllowSave=true;
+        const bestXp=Math.max(locXp,cldXp);
+        const bestMan=Math.max(locMan,cldMan);
+        lastXp=bestXp;
+        localStorage.setItem("rym_bank_v12",String(bestXp));
+        localStorage.setItem("rym_man_xp",String(bestMan));
+        const shas=new Set([...JSON.parse(localStorage.getItem("rym_paid_shas")||"[]"),...(r.shas||[])]);
+        localStorage.setItem("rym_paid_shas",JSON.stringify([...shas].slice(-1000)));
+        if(r.theme) localStorage.setItem("rym_theme_sl",r.theme);
+        toast("☁️ CLOUD SYNC: "+bestXp+" XP restaurados da nuvem!");
+        if(typeof rd==="function") rd();
+        if(typeof up==="function") up();
+      }
+    }catch(e){}
+  };
+
+  setTimeout(()=>window.pullCloudNow(),500);
+})();
+</script>
+
 </body>
 </html>
