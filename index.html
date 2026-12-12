@@ -1347,142 +1347,6 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
-<script id="rym-titulos-cloud-fix">
-(function(){
-  if(window.__RYM_TITLES_LOCK) return; window.__RYM_TITLES_LOCK=true;
-
-  const ALL_TITLES = [
-    { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema",   desc: "Primeiro despertar na Central Rymuro. Marca o início da jornada no código." },
-    { minXp: 1500,  icon: "🛡️", name: "Caçador de Bugs",       desc: "Concedido a quem rastreia erros e estabiliza scripts sem recuar." },
-    { minXp: 5000,  icon: "⚡", name: "Arquiteto de Scripts",  desc: "Domina automações no Termux e conecta APIs em tempo real." },
-    { minXp: 12000, icon: "🐉", name: "Domador de APIs",       desc: "Controla múltiplas pontes de IA e sincroniza dados na nuvem." },
-    { minXp: 20000, icon: "🌑", name: "Arquiteto das Sombras", desc: "Opera sistemas silenciosos em segundo plano com precisão absoluta." },
-    { minXp: 25000, icon: "👑", name: "Monarca das Sombras",   desc: "Lidera todo o ecossistema com autoridade máxima sobre repositórios." },
-    { minXp: 35000, icon: "🩸", name: "Blood Monarch Supremo", desc: "Aura carmesim despertada acima de 35.000 XP. Poder de execução total." },
-    { minXp: 40000, icon: "🔥", name: "Soberano",              desc: "Mantém a Central Rymuro ativa e sincronizada entre todos os dispositivos." },
-    { minXp: 55000, icon: "🌌", name: "Senhor do Abismo",      desc: "Próximo marco (55.000 XP): domínio total de servidores e agentes." },
-    { minXp: 80000, icon: "♾️", name: "Divindade do Código",   desc: "Título mítico supremo (80.000 XP): criador absoluto de mundos digitais." }
-  ];
-
-  const st = document.createElement("style");
-  st.textContent = `
-    #rym-guild-scroll-box { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; display:flex; flex-direction:column; gap:5px; flex: 1 1 auto; min-height: 0; overflow-y:auto; overflow-x:hidden; padding-right:3px; margin-top:8px; touch-action:pan-y; }
-    #rym-guild-scroll-box::-webkit-scrollbar { width: 4px; }
-    #rym-guild-scroll-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
-    #rym-guild-scroll-box::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
-    .rym-t-btn { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; cursor: pointer; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 11px; color: #f8fafc; user-select: none; }
-    .rym-t-btn:active { border-color: #ef4444; background: rgba(239,68,68,0.18); }
-    .rym-t-btn.locked { opacity: 0.45; }
-    #rym-t-explain { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; flex-shrink: 0; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(10,15,28,0.96); border: 1px solid #ef4444; font-size: 10.5px; color: #e2e8f0; line-height: 1.3; white-space: normal; word-break: break-word; overflow-wrap: anywhere; display: none; }
-  `;
-  document.head.appendChild(st);
-
-  let hideTimer = null;
-
-  function getXp(){
-    return parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
-  }
-
-  function mountGuildTitles(){
-    const allEls = [...document.querySelectorAll("div, section, article")];
-    const card = allEls.find(el => {
-      const t = (el.innerText || "").toUpperCase();
-      return t.includes("TITULOS ATIVOS") && t.includes("GUILD") && !t.includes("PULSO DO GIT");
-    });
-    if(!card) return;
-
-    // Deixa TODAS as abas do carrossel QUADRADAS (altura = largura real) e mesma altura
-    const track = card.parentElement;
-    if(track){
-      const w = card.offsetWidth || 185;
-      const side = Math.max(w, 185) + "px";
-      track.style.height = side;
-      track.style.minHeight = side;
-      [...track.children].forEach(sib => {
-        if(sib && sib.style){
-          sib.style.boxSizing = "border-box";
-          sib.style.height = side;
-          sib.style.minHeight = side;
-          sib.style.maxHeight = side;
-          sib.style.minWidth = "0";
-          sib.style.overflow = "hidden";
-          sib.style.display = "flex";
-          sib.style.flexDirection = "column";
-        }
-      });
-    }
-
-    card.style.boxSizing = "border-box";
-    card.style.minWidth = "0";
-    card.style.overflow = "hidden";
-    card.style.justifyContent = "flex-start";
-
-    [...card.children].forEach((child, idx) => {
-      if(idx > 0 && child.id !== "rym-guild-scroll-box" && child.id !== "rym-t-explain"){
-        child.style.display = "none";
-      }
-    });
-
-    if(card.querySelector("#rym-guild-scroll-box")) return;
-
-    const curXp = getXp();
-    const box = document.createElement("div");
-    box.id = "rym-guild-scroll-box";
-
-    const explain = document.createElement("div");
-    explain.id = "rym-t-explain";
-
-    [...ALL_TITLES].reverse().forEach(t => {
-      const unlocked = curXp >= t.minXp;
-      const btn = document.createElement("div");
-      btn.className = "rym-t-btn" + (unlocked ? "" : " locked");
-      btn.innerHTML = `
-        <span style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden;">
-          <span style="flex-shrink:0;">${t.icon}</span>
-          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">${t.name}</span>
-        </span>
-        <span style="font-size:10px;color:#94a3b8;flex-shrink:0;">ℹ️</span>
-      `;
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if(hideTimer) clearTimeout(hideTimer);
-        explain.style.display = "block";
-        explain.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px;margin-bottom:2px;">
-            <b style="color:#fda4af;font-size:10.5px;">${t.icon} ${t.name}</b>
-            <span style="font-size:9px;font-weight:700;color:${unlocked?'#34d399':'#94a3b8'}">${unlocked ? '✅ ATIVO' : '🔒 ' + t.minXp + ' XP'}</span>
-          </div>
-          <div style="color:#cbd5e1;font-size:10px;">${t.desc}</div>
-        `;
-        hideTimer = setTimeout(() => {
-          explain.style.display = "none";
-        }, 10000);
-      });
-      box.appendChild(btn);
-    });
-
-    card.appendChild(box);
-    card.appendChild(explain);
-  }
-
-  setInterval(mountGuildTitles, 700);
-  setTimeout(async () => {
-    mountGuildTitles();
-    const curXp = getXp();
-    const unlocked = ALL_TITLES.filter(t => curXp >= t.minXp);
-    localStorage.setItem("rym_unlocked_titles", JSON.stringify(unlocked));
-    if(window.RymCloud && window.RymCloud.getTok()){
-      await window.RymCloud.write("titles.json", {
-        titles: unlocked,
-        all_catalog: ALL_TITLES.map(x => x.name),
-        active_title: unlocked[unlocked.length - 1]?.name || "Soberano",
-        updated_at: Date.now()
-      });
-    }
-  }, 600);
-})();
-</script>
-
 <script id="rym-dots-nav-fix">
 (function(){
   if(window.__RYM_DOTS_NAV) return; window.__RYM_DOTS_NAV=true;
@@ -1671,6 +1535,129 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 
   // Atualiza a cada 100ms usando performance.now() para zero atraso ao recarregar
   setInterval(renderAtomicTick, 100);
+})();
+</script>
+
+<script id="rym-titulos-cloud-fix">
+(function(){
+  if(window.__RYM_TITLES_LOCK) return; window.__RYM_TITLES_LOCK=true;
+
+  const ALL_TITLES = [
+    { minXp: 0,     icon: "⚔️", name: "Desperto do Sistema",   desc: "Primeiro despertar na Central Rymuro. Marca o início da jornada no código." },
+    { minXp: 1500,  icon: "🛡️", name: "Caçador de Bugs",       desc: "Concedido a quem rastreia erros e estabiliza scripts sem recuar." },
+    { minXp: 5000,  icon: "⚡", name: "Arquiteto de Scripts",  desc: "Domina automações no Termux e conecta APIs em tempo real." },
+    { minXp: 12000, icon: "🐉", name: "Domador de APIs",       desc: "Controla múltiplas pontes de IA e sincroniza dados na nuvem." },
+    { minXp: 20000, icon: "🌑", name: "Arquiteto das Sombras", desc: "Opera sistemas silenciosos em segundo plano com precisão absoluta." },
+    { minXp: 25000, icon: "👑", name: "Monarca das Sombras",   desc: "Lidera todo o ecossistema com autoridade máxima sobre repositórios." },
+    { minXp: 35000, icon: "🩸", name: "Blood Monarch Supremo", desc: "Aura carmesim despertada acima de 35.000 XP. Poder de execução total." },
+    { minXp: 40000, icon: "🔥", name: "Soberano",              desc: "Mantém a Central Rymuro ativa e sincronizada entre todos os dispositivos." },
+    { minXp: 55000, icon: "🌌", name: "Senhor do Abismo",      desc: "Próximo marco (55.000 XP): domínio total de servidores e agentes." },
+    { minXp: 80000, icon: "♾️", name: "Divindade do Código",   desc: "Título mítico supremo (80.000 XP): criador absoluto de mundos digitais." }
+  ];
+
+  const st = document.createElement("style");
+  st.textContent = `
+    #rym-guild-scroll-box { box-sizing: border-box; width: 100%; max-width: 100%; display:flex; flex-direction:column; gap:5px; max-height: 155px; overflow-y:auto; overflow-x:hidden; padding-right:2px; margin-top:8px; touch-action:pan-y; }
+    #rym-guild-scroll-box.compact { max-height: 82px; }
+    #rym-guild-scroll-box::-webkit-scrollbar { width: 4px; }
+    #rym-guild-scroll-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
+    #rym-guild-scroll-box::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 6px; }
+    .rym-t-btn { box-sizing: border-box; width: 100%; max-width: 100%; cursor: pointer; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; color: #f8fafc; user-select: none; }
+    .rym-t-btn:active { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+    .rym-t-btn.locked { opacity: 0.45; }
+    #rym-t-explain { box-sizing: border-box; width: 100%; max-width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(10,15,28,0.97); border: 1px solid #ef4444; font-size: 10px; color: #e2e8f0; line-height: 1.3; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; display: none; }
+  `;
+  document.head.appendChild(st);
+
+  let hideTimer = null;
+
+  function getXp(){
+    return parseInt(localStorage.getItem("rym_bank_v12") || "350", 10) || 350;
+  }
+
+  function mountGuildTitles(){
+    // Pega APENAS o card pequeno de TITULOS ATIVOS (largura < 260px) para NUNCA tocar no painel de baixo
+    const card = [...document.querySelectorAll("div, section, article")].find(el => {
+      const t = (el.innerText || "").toUpperCase();
+      return el.offsetWidth > 100 && el.offsetWidth < 260 && t.includes("TITULOS ATIVOS") && t.includes("GUILD");
+    });
+    if(!card) return;
+
+    // Deixa apenas os cards do carrossel (largura < 260px) quadrados e com mesma altura
+    const track = card.parentElement;
+    if(track && track.children.length >= 2){
+      const side = Math.max(card.offsetWidth, 185) + "px";
+      [...track.children].forEach(sib => {
+        if(sib && sib.offsetWidth > 100 && sib.offsetWidth < 260){
+          sib.style.boxSizing = "border-box";
+          sib.style.height = side;
+          sib.style.minHeight = side;
+          sib.style.maxHeight = side;
+          sib.style.overflow = "hidden";
+        }
+      });
+    }
+
+    card.style.boxSizing = "border-box";
+    card.style.overflow = "hidden";
+
+    [...card.children].forEach((child, idx) => {
+      if(idx > 0 && child.id !== "rym-guild-scroll-box" && child.id !== "rym-t-explain"){
+        child.style.display = "none";
+      }
+    });
+
+    if(card.querySelector("#rym-guild-scroll-box")) return;
+
+    const curXp = getXp();
+    const box = document.createElement("div");
+    box.id = "rym-guild-scroll-box";
+
+    const explain = document.createElement("div");
+    explain.id = "rym-t-explain";
+
+    // Garante que a explicacao nunca ultrapasse a largura interna real do card
+    const innerW = Math.max(120, card.clientWidth - 28) + "px";
+    box.style.maxWidth = innerW;
+    explain.style.maxWidth = innerW;
+
+    [...ALL_TITLES].reverse().forEach(t => {
+      const unlocked = curXp >= t.minXp;
+      const btn = document.createElement("div");
+      btn.className = "rym-t-btn" + (unlocked ? "" : " locked");
+      btn.innerHTML = `
+        <span style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden;">
+          <span style="flex-shrink:0;">${t.icon}</span>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">${t.name}</span>
+        </span>
+        <span style="font-size:10px;color:#94a3b8;flex-shrink:0;">ℹ️</span>
+      `;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if(hideTimer) clearTimeout(hideTimer);
+        box.classList.add("compact");
+        explain.style.display = "block";
+        explain.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px;margin-bottom:2px;">
+            <b style="color:#fda4af;font-size:10px;">${t.icon} ${t.name}</b>
+            <span style="font-size:9px;font-weight:700;color:${unlocked?'#34d399':'#94a3b8'}">${unlocked ? '✅ ATIVO' : '🔒 ' + t.minXp + ' XP'}</span>
+          </div>
+          <div style="color:#cbd5e1;font-size:9.5px;">${t.desc}</div>
+        `;
+        hideTimer = setTimeout(() => {
+          explain.style.display = "none";
+          box.classList.remove("compact");
+        }, 10000);
+      });
+      box.appendChild(btn);
+    });
+
+    card.appendChild(box);
+    card.appendChild(explain);
+  }
+
+  setInterval(mountGuildTitles, 700);
+  setTimeout(mountGuildTitles, 400);
 })();
 </script>
 
