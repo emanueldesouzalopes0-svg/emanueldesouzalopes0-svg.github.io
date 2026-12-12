@@ -1797,5 +1797,67 @@ svg path,svg polyline{stroke:var(--t-main)!important}
 })();
 </script>
 
+<script id="rym-final-harmony">
+(function(){
+  if(window.__RYM_FINAL_HARMONY) return; window.__RYM_FINAL_HARMONY=true;
+
+  function applyFinalHarmony(){
+    // 1. Destrava TODOS os cards do carrossel no Tablet (TITULOS ATIVOS, PULSO DO GIT, RADAR, TEMA AURA)
+    const radarCard = [...document.querySelectorAll("div, section, article")].find(el => {
+      const t = (el.innerText || "").toUpperCase();
+      return t.includes("RADAR") && t.includes("MODO & HOR") && el.offsetWidth > 120 && el.offsetWidth < 360;
+    });
+    if(radarCard && radarCard.parentElement){
+      const track = radarCard.parentElement;
+      track.style.display = "flex";
+      track.style.flexDirection = "row";
+      track.style.justifyContent = "flex-start";
+      track.style.alignItems = "stretch";
+      track.style.overflowX = "auto";
+      track.style.gap = "14px";
+      track.style.width = "100%";
+      track.style.maxWidth = "100%";
+      [...track.children].forEach(c => {
+        if(c && c.style && c.offsetWidth > 60){
+          c.style.display = "flex";
+          c.style.flexDirection = "column";
+          c.style.flexShrink = "0";
+        }
+      });
+    }
+
+    // 2. Remove qualquer moldura/espaco fantasma sobrando onde a Dock morava antes de ser fixada
+    const dock = document.getElementById("rym-fixed-dock");
+    if(dock){
+      let p = dock.parentElement;
+      for(let i = 0; i < 3 && p && p !== document.body; i++){
+        if((p.innerText || "").trim() === "" && p.offsetHeight < 140){
+          p.style.background = "transparent";
+          p.style.border = "none";
+          p.style.boxShadow = "none";
+          p.style.height = "0px";
+          p.style.minHeight = "0px";
+          p.style.padding = "0px";
+          p.style.margin = "0px";
+        }
+        p = p.parentElement;
+      }
+    }
+
+    // 3. Da respiro entre o texto das missoes (ex: +400 XP) e o botao de check verde
+    document.querySelectorAll("div").forEach(row => {
+      const txt = (row.innerText || "").trim();
+      if(txt.startsWith("RANK ") && txt.includes("XP)") && txt.length < 130 && row.children.length >= 2){
+        row.style.gap = "10px";
+        if(row.firstElementChild) row.firstElementChild.style.paddingRight = "6px";
+      }
+    });
+  }
+
+  setInterval(applyFinalHarmony, 700);
+  setTimeout(applyFinalHarmony, 250);
+})();
+</script>
+
 </body>
 </html>
