@@ -169,6 +169,11 @@
   <title>Central Rymuro 24h</title>
   <link rel="stylesheet" href="assets/estilo.css">
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
+<style id="rym-android-nav-and-dock-fix">
+  :root, html, body { background: #07050a !important; background-color: #07050a !important; color-scheme: dark !important; }
+  #rym-fixed-dock, [class*="dock"], [id*="dock"] { position: static !important; display: flex !important; justify-content: center !important; align-items: center !important; width: fit-content !important; max-width: 94vw !important; margin: 18px auto 14px auto !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; }
+</style>
+
 </head>
 <body>
   <header>
@@ -1936,27 +1941,6 @@ svg path,svg polyline{stroke:var(--t-main)!important}
   setTimeout(nukePinkBottom, 150);
 })();
 </script>
-
-<style id="rym-android-nav-and-dock-fix">
-  :root, html, body {
-    background: #07050a !important;
-    background-color: #07050a !important;
-    color-scheme: dark !important;
-  }
-  #rym-fixed-dock, [class*="dock"], [id*="dock"] {
-    position: static !important;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    width: fit-content !important;
-    max-width: 94vw !important;
-    margin: 18px auto 14px auto !important;
-    left: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    transform: none !important;
-  }
-</style>
 
 <script id="rym-pwa-boot">
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
