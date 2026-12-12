@@ -2061,5 +2061,48 @@ body{padding-bottom:115px!important}
 })();
 </script>
 
+<style id="rym-v39-css">
+#mlist,#qlist,.quest-list,[id*="quest"],[class*="quest"]{display:block!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="rym-v39-js">
+(function(){
+  if(window.__RYM_V39) return; window.__RYM_V39=true;
+  function forceShowQuests(){
+    // 1. Mantem os 4 cards do topo sempre visiveis
+    const claude=[...document.querySelectorAll("div")].find(el=>el.children.length<=5 && /Servidor Claude/i.test(el.textContent||"") && /Online - 100%/i.test(el.textContent||""));
+    if(claude && claude.parentElement){
+      const g=claude.parentElement;
+      g.style.setProperty("display","grid","important");
+      [...g.children].forEach(c=>{c.style.setProperty("display","block","important");c.hidden=false;});
+    }
+    // 2. Destrava a lista de missoes (#mlist e irmaos dentro de IMPERIAL DECREE)
+    const mlist=document.getElementById("mlist");
+    if(mlist){
+      mlist.style.setProperty("display","block","important");
+      mlist.style.setProperty("visibility","visible","important");
+      mlist.style.setProperty("opacity","1","important");
+      mlist.hidden=false;
+      if(mlist.parentElement){
+        [...mlist.parentElement.children].forEach(el=>{
+          if(el.tagName!=="SCRIPT" && el.tagName!=="STYLE"){
+            el.style.removeProperty("display");
+            if(getComputedStyle(el).display==="none") el.style.setProperty("display","block","important");
+          }
+        });
+      }
+      // Se a lista estiver vazia, gera novas missoes automaticamente
+      if(mlist.children.length===0){
+        const genBtn=[...document.querySelectorAll("button")].find(b=>/Novas Miss/i.test(b.textContent||""));
+        if(genBtn) genBtn.click();
+      }
+    }
+  }
+  const obs=new MutationObserver(()=>forceShowQuests());
+  obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["style","class","hidden"]});
+  setInterval(forceShowQuests,500);
+  setTimeout(forceShowQuests,200);
+})();
+</script>
+
 </body>
 </html>
