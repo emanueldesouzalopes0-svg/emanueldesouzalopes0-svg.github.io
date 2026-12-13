@@ -637,7 +637,7 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     const btn = e.target.closest("button");
     if(!btn) return;
     const txt = btn.textContent || "";
-    if(/Testar Som|Extracao/i.test(txt)){
+    if(false && /Testar Som|Extracao/i.test(txt)){
       const bodyTxt = document.body.innerText || "";
       const r = /12\.000|45:00/.test(bodyTxt) ? "S" : (/1\.500|15:00/.test(bodyTxt) ? "E" : "B");
       const curBoss = localStorage.getItem("rym_cur_boss_" + r) || DB120[r][0];
@@ -782,9 +782,15 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   setInterval(watchVictory, 500);
 })();
 </script>
-<script id="arena-v110-js">
+<script id="arena-v112-js">
 (function(){
-  if(window.__ARENA_V110) return; window.__ARENA_V110 = true;
+  if(window.__ARENA_V112) return; window.__ARENA_V112 = true;
+
+  // Restaura uma unica vez as 2 sombras reais conquistadas (Igris + Kasaka)
+  if(!localStorage.getItem("rym_v112_cleaned")){
+    localStorage.setItem("rym_shadows_120", JSON.stringify(["⚔️ Cavaleiro Igris", "🐍 Kasaka Venenoso"]));
+    localStorage.setItem("rym_v112_cleaned", "1");
+  }
 
   const POOL120 = {
     E:["🐍 Kasaka Venenoso","🐺 Lycan Alfa de Prata","🕷️ Aranha Rainha Raizan","🐗 Javali Blindado","🧌 Troll da Caverna","🦎 Lagarto Escama Rubra","🦇 Morcego Vampiro","🦂 Escorpião do Deserto","🐊 Jacaré Obsidiana","🐻 Urso Colossal","🧟 Goblin Chefe Zarak","🦴 Esqueleto Espadachim","👻 Espectro da Névoa","🐍 Víbora de Fogo","🐺 Lobo Sombrio Rengar","🦀 Caranguejo de Rocha","🐝 Vespa Gigante","🐗 Presa de Aço","🦎 Basilisco Jovem","🧌 Ogro Batedor","🦇 Gárgula de Pedra","🦂 Ferrão Tóxico","🐍 Naja Carmesim","🐺 Fera das Sombras","🕷️ Tecelã Abissal","🧟 Xamã Goblin","🦴 Cavaleiro Decaído","🐊 Hidra Menor","🐻 Garra de Ferro","🦎 Camaleão Fantasma","🐗 Titã da Floresta","🧌 Guarda de Granito","🦇 Senhor Morcego","🦂 Rei das Dunas","🐍 Serpente de Gelo","🐺 Caçador Noturno","🕷️ Viúva Rubra","🧟 Capitão Orc","🦴 Ceifador Ósseo","🐊 Dragão de Lama"],
@@ -792,12 +798,19 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     S:["👑 Rei Formiga Beru","🔥 Baran Monarca Chamas","🐉 Kamish Dragão Ruína","🏛️ Arquiteto Cartenon","❄️ Monarca da Geada","🦷 Monarca das Presas","⚙️ Monarca de Ferro","☠️ Monarca das Pragas","🌌 Arauto do Abismo","⚔️ Marechal Bellion","🔥 Dragão Ignis","⚡ Deus Trovão Raijin","🌑 Cavaleiro do Vazio","👑 Imperador Demônio","🐉 Tiamat Primordial","💀 Anjo Azrael","🧊 Titã Zero Absoluto","🔥 Fênix Imortal","🌌 Devorador Estrelas","⚔️ General Ashborn","🏛️ Estátua de Deus","🐉 Bahamut Sombrio","☠️ Senhor da Peste","⚡ Tempestade Eterna","👑 Rei Lich Supremo","🔥 Balrog do Núcleo","❄️ Leviatã Abissal","🌑 Sombra Primordial","🗡️ Lâmina do Infinito","🌌 Guardião Dimensional","🐉 Dragão Esqueleto","💀 Ceifador de Almas","🔥 Soberano Solar","⚙️ Colosso Mecânico","👑 Tirano Carmesim","⚡ Fúria Celestial","🧊 Imperatriz Glacial","🌑 Demônio do Eclipse","🏛️ Juiz do Santuário","🔥 Apocalipse Rubro"]
   };
 
+  function getActiveRank(){
+    const startTxt = document.getElementById("start")?.textContent || "";
+    const clockTxt = document.getElementById("clock")?.textContent || "";
+    if(/45:00/.test(startTxt) || /^4[0-5]:/.test(clockTxt)) return "S";
+    if(/15:00/.test(startTxt) || /^1[0-5]:/.test(clockTxt)) return "E";
+    return "B";
+  }
+
   function getUnextractedBoss(rank){
     let unl = [];
     try{ unl = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
-    const pool = POOL120[rank] || POOL120.B;
+    const pool = POOL120[rank];
     let cur = localStorage.getItem("rym_cur_boss_" + rank);
-    // Se nao existe ou ja foi desbloqueado, escolhe um que ainda nao esta na colecao
     if(!cur || !pool.includes(cur) || unl.includes(cur)){
       const rem = pool.filter(b => !unl.includes(b));
       const src = rem.length ? rem : pool;
@@ -807,12 +820,10 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     return cur;
   }
 
-  function lockTopBossLine(){
-    const bodyTxt = document.body.innerText || "";
-    const rank = /12\.000|45:00/.test(bodyTxt) ? "S" : (/1\.500|15:00/.test(bodyTxt) ? "E" : "B");
+  function syncTopBoss(){
+    const rank = getActiveRank();
     const xpTxt = rank === "S" ? "+320 XP" : (rank === "E" ? "+90 XP" : "+150 XP");
     const boss = getUnextractedBoss(rank);
-
     const line = [...document.querySelectorAll("div,span,p,h1,h2,h3")].find(el =>
       el.children.length <= 2 && /^\s*Chefe\s*:/i.test(el.textContent || "")
     );
@@ -824,8 +835,8 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     }
   }
 
-  lockTopBossLine();
-  setInterval(lockTopBossLine, 200);
+  syncTopBoss();
+  setInterval(syncTopBoss, 200);
 })();
 </script>
 </body>
