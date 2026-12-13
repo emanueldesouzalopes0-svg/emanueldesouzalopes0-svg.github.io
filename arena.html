@@ -263,5 +263,165 @@ document.getElementById("test").onclick=fx;rA();
   setInterval(syncHUD, 500);
 })();
 </script>
+<style id="arena-v97-css">
+#shadow-army-v97{
+  margin:14px 0;
+  padding:14px;
+  border-radius:16px;
+  background:radial-gradient(circle at top,#1c1033 0%,#0b0d18 85%);
+  border:1.5px solid rgba(168,85,247,.55);
+  box-shadow:0 0 22px rgba(139,92,246,.2);
+}
+.sa-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sa-title{font-size:12px;font-weight:900;letter-spacing:.7px;color:#e9d5ff}
+.sa-cp{font-size:11px;font-weight:800;color:#38bdf8;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);padding:3px 8px;border-radius:999px}
+.sa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sa-card{
+  position:relative;
+  padding:10px 6px;
+  border-radius:12px;
+  text-align:center;
+  background:#090b14;
+  border:1px solid rgba(255,255,255,.1);
+  transition:transform .15s ease, box-shadow .2s ease;
+}
+.sa-card.unlocked{
+  background:linear-gradient(180deg,rgba(139,92,246,.22),rgba(15,23,42,.95));
+  border-color:rgba(192,132,252,.75);
+  box-shadow:0 0 14px rgba(168,85,247,.32);
+}
+.sa-card.equipped{
+  border-color:#38bdf8;
+  box-shadow:0 0 16px rgba(56,189,248,.45);
+}
+.sa-ico{font-size:24px;line-height:1.1;margin-bottom:4px;filter:drop-shadow(0 0 8px rgba(168,85,247,.8))}
+.sa-name{font-size:11.5px;font-weight:900;color:#f8fafc}
+.sa-rank{font-size:9.5px;font-weight:800;color:#c084fc;margin-top:2px;text-transform:uppercase}
+.sa-lv{font-size:9px;color:#94a3b8;margin-top:2px}
+#sa-patrol-btn{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  border-radius:11px;
+  border:1px solid rgba(192,132,252,.55);
+  background:linear-gradient(90deg,rgba(126,34,206,.35),rgba(59,130,246,.28));
+  color:#f3e8ff;
+  font-size:12px;
+  font-weight:900;
+}
+</style>
+<script id="arena-v97-js">
+(function(){
+  if(window.__ARENA_V97) return; window.__ARENA_V97 = true;
+
+  const ROSTER = [
+    {k:"E", name:"Kasaka", ico:"🐍", buff:"-5% Tempo Portal", baseCp:1800},
+    {k:"B", name:"Igris",  ico:"⚔️", buff:"+15% XP Portal",   baseCp:4500},
+    {k:"S", name:"Beru",   ico:"👑", buff:"+1 Essência",      baseCp:9200}
+  ];
+
+  function getRankTitle(lv){
+    if(lv >= 10) return "Marechal";
+    if(lv >= 6)  return "General";
+    if(lv >= 3)  return "Cavaleiro";
+    return "Soldado";
+  }
+
+  function renderShadowArmy(){
+    const oldBox = [...document.querySelectorAll("div,section")].find(el =>
+      el.id !== "shadow-army-v97" && el.children.length >= 2 && /EXERCITO DAS SOMBRAS/i.test(el.textContent || "") && el.offsetHeight < 260
+    );
+    if(oldBox) oldBox.style.display = "none";
+
+    let box = document.getElementById("shadow-army-v97");
+    if(!box && oldBox){
+      box = document.createElement("div");
+      box.id = "shadow-army-v97";
+      oldBox.insertAdjacentElement("afterend", box);
+    }
+    if(!box) return;
+
+    let sh = {}, lvs = {};
+    try{ sh = JSON.parse(localStorage.getItem("rym_shadows")||"{}"); }catch(e){}
+    try{ lvs = JSON.parse(localStorage.getItem("rym_shadow_lvs")||"{}"); }catch(e){}
+    const eq = localStorage.getItem("rym_shadow_eq") || "";
+
+    let totalCp = 0;
+    const cardsHtml = ROSTER.map(s => {
+      const ok = !!sh[s.k];
+      const lv = Math.max(1, parseInt(lvs[s.k]||"1", 10));
+      if(ok) totalCp += s.baseCp + (lv - 1) * 450;
+      const cls = `sa-card ${ok ? "unlocked" : ""} ${ok && eq === s.k ? "equipped" : ""}`;
+      return `<div class="${cls}" data-sk="${s.k}">
+        <div class="sa-ico">${ok ? s.ico : "🔒"}</div>
+        <div class="sa-name">${ok ? s.name : "Rank " + s.k}</div>
+        <div class="sa-rank">${ok ? getRankTitle(lv) : "Selada"}</div>
+        <div class="sa-lv">${ok ? "LV " + lv + " • " + s.buff : "Derrote o Boss"}</div>
+      </div>`;
+    }).join("");
+
+    const patrolStart = parseInt(localStorage.getItem("rym_patrol_ts")||"0", 10);
+    let patrolTxt = "🌑 Enviar Exército em Patrulha AFK";
+    if(patrolStart > 0){
+      const mins = Math.floor((Date.now() - patrolStart) / 60000);
+      patrolTxt = mins >= 1 ? `✨ Coletar Patrulha (${Math.min(180, mins * 12)} XP pronto!)` : "⏳ Patrulha em curso... (volte em 1m+)";
+    }
+
+    box.innerHTML = `
+      <div class="sa-head">
+        <span class="sa-title">👻 EXÉRCITO DAS SOMBRAS</span>
+        <span class="sa-cp">CP: ${totalCp.toLocaleString("pt-BR")}</span>
+      </div>
+      <div class="sa-grid">${cardsHtml}</div>
+      <button id="sa-patrol-btn" type="button">${patrolTxt}</button>
+    `;
+
+    box.querySelectorAll(".sa-card.unlocked").forEach(card => {
+      card.onclick = () => {
+        const k = card.dataset.sk;
+        localStorage.setItem("rym_shadow_eq", k);
+        const a = document.getElementById("arise-audio") || new Audio("sjw_arise.mp3");
+        a.currentTime = 0; a.play().catch(()=>{});
+        if(navigator.vibrate) navigator.vibrate([60,30,100]);
+        const item = ROSTER.find(x => x.k === k);
+        const mEl = document.getElementById("sage-msg");
+        if(mEl && item) mEl.innerHTML = `[ INVOCAÇÃO ] <b>${item.name}</b> assumiu a vanguarda! Bônus ativo: <b>${item.buff}</b>.`;
+        renderShadowArmy();
+      };
+    });
+
+    const pBtn = document.getElementById("sa-patrol-btn");
+    if(pBtn){
+      pBtn.onclick = () => {
+        const count = Object.values(sh).filter(Boolean).length;
+        if(count === 0){ alert("Extraia pelo menos 1 sombra derrotando um Boss antes de enviar em patrulha!"); return; }
+        const st = parseInt(localStorage.getItem("rym_patrol_ts")||"0", 10);
+        if(!st){
+          localStorage.setItem("rym_patrol_ts", String(Date.now()));
+          renderShadowArmy();
+          return;
+        }
+        const mins = Math.floor((Date.now() - st) / 60000);
+        if(mins < 1){ alert("Suas sombras acabaram de partir! Volte daqui a alguns minutos para coletar o XP."); return; }
+        const gain = Math.min(180, mins * 12 * count);
+        localStorage.removeItem("rym_patrol_ts");
+        for(let i=0; i<localStorage.length; i++){
+          const key = localStorage.key(i)||"";
+          if(/xp|bank/i.test(key)){
+            const cur = parseInt(localStorage.getItem(key)||"0", 10);
+            if(!isNaN(cur)) localStorage.setItem(key, String(cur + gain));
+          }
+        }
+        const mEl = document.getElementById("sage-msg");
+        if(mEl) mEl.innerHTML = `[ PATRULHA CONCLUÍDA ] Suas sombras retornaram com <b>+${gain} XP</b> coletados em segundo plano!`;
+        renderShadowArmy();
+      };
+    }
+  }
+
+  renderShadowArmy();
+  setInterval(renderShadowArmy, 3000);
+})();
+</script>
 </body>
 </html>
