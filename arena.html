@@ -782,5 +782,51 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   setInterval(watchVictory, 500);
 })();
 </script>
+<script id="arena-v110-js">
+(function(){
+  if(window.__ARENA_V110) return; window.__ARENA_V110 = true;
+
+  const POOL120 = {
+    E:["🐍 Kasaka Venenoso","🐺 Lycan Alfa de Prata","🕷️ Aranha Rainha Raizan","🐗 Javali Blindado","🧌 Troll da Caverna","🦎 Lagarto Escama Rubra","🦇 Morcego Vampiro","🦂 Escorpião do Deserto","🐊 Jacaré Obsidiana","🐻 Urso Colossal","🧟 Goblin Chefe Zarak","🦴 Esqueleto Espadachim","👻 Espectro da Névoa","🐍 Víbora de Fogo","🐺 Lobo Sombrio Rengar","🦀 Caranguejo de Rocha","🐝 Vespa Gigante","🐗 Presa de Aço","🦎 Basilisco Jovem","🧌 Ogro Batedor","🦇 Gárgula de Pedra","🦂 Ferrão Tóxico","🐍 Naja Carmesim","🐺 Fera das Sombras","🕷️ Tecelã Abissal","🧟 Xamã Goblin","🦴 Cavaleiro Decaído","🐊 Hidra Menor","🐻 Garra de Ferro","🦎 Camaleão Fantasma","🐗 Titã da Floresta","🧌 Guarda de Granito","🦇 Senhor Morcego","🦂 Rei das Dunas","🐍 Serpente de Gelo","🐺 Caçador Noturno","🕷️ Viúva Rubra","🧟 Capitão Orc","🦴 Ceifador Ósseo","🐊 Dragão de Lama"],
+    B:["⚔️ Cavaleiro Igris","🧙‍♂️ Orc Xamã Kargalgan","❄️ Elfo de Gelo Baruka","🛡️ Guardião Metus","👹 Ogro Carmesim","🗡️ Assassino Sombrio","🔥 Salamandra Infernal","⚡ Cavaleiro Trovão","🧊 Yeti Rei Glacial","🪨 Golem de Mitril","🧛 Lorde Vampiro Varek","🐉 Wyvern Tempestade","🪓 Carrasco de Ferro","🔮 Arquimago Vazio","🦂 Imperador Escorpião","🦁 Quimera 3 Cabeças","🐺 Fenrir Sombrio","🕷️ Aracne Matriarca","💀 Necromante Malakor","🛡️ Paladino Caído","🔥 Ifrit Chama Negra","❄️ Valquíria de Gelo","⚡ Grifo Relâmpago","🌪️ Elemental do Caos","🗡️ Samurai Fantasma","👹 Oni Quatro Braços","🐉 Drake Obsidiana","🧙‍♂️ Feiticeiro Abissal","🪓 Bárbaro Sanguinário","🪨 Colosso Rúnico","🧛 Conde Carmesim","🦂 Guardião de Areia","🦁 Manticora Tóxica","💀 Lich Catacumbas","🛡️ Sentinela Real","🔥 Cérbero Infernal","❄️ Bruxa do Inverno","⚡ Leviatã Menor","🗡️ Duelista Etéreo","👑 Campeão da Arena"],
+    S:["👑 Rei Formiga Beru","🔥 Baran Monarca Chamas","🐉 Kamish Dragão Ruína","🏛️ Arquiteto Cartenon","❄️ Monarca da Geada","🦷 Monarca das Presas","⚙️ Monarca de Ferro","☠️ Monarca das Pragas","🌌 Arauto do Abismo","⚔️ Marechal Bellion","🔥 Dragão Ignis","⚡ Deus Trovão Raijin","🌑 Cavaleiro do Vazio","👑 Imperador Demônio","🐉 Tiamat Primordial","💀 Anjo Azrael","🧊 Titã Zero Absoluto","🔥 Fênix Imortal","🌌 Devorador Estrelas","⚔️ General Ashborn","🏛️ Estátua de Deus","🐉 Bahamut Sombrio","☠️ Senhor da Peste","⚡ Tempestade Eterna","👑 Rei Lich Supremo","🔥 Balrog do Núcleo","❄️ Leviatã Abissal","🌑 Sombra Primordial","🗡️ Lâmina do Infinito","🌌 Guardião Dimensional","🐉 Dragão Esqueleto","💀 Ceifador de Almas","🔥 Soberano Solar","⚙️ Colosso Mecânico","👑 Tirano Carmesim","⚡ Fúria Celestial","🧊 Imperatriz Glacial","🌑 Demônio do Eclipse","🏛️ Juiz do Santuário","🔥 Apocalipse Rubro"]
+  };
+
+  function getUnextractedBoss(rank){
+    let unl = [];
+    try{ unl = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
+    const pool = POOL120[rank] || POOL120.B;
+    let cur = localStorage.getItem("rym_cur_boss_" + rank);
+    // Se nao existe ou ja foi desbloqueado, escolhe um que ainda nao esta na colecao
+    if(!cur || !pool.includes(cur) || unl.includes(cur)){
+      const rem = pool.filter(b => !unl.includes(b));
+      const src = rem.length ? rem : pool;
+      cur = src[Math.floor(Math.random() * src.length)];
+      localStorage.setItem("rym_cur_boss_" + rank, cur);
+    }
+    return cur;
+  }
+
+  function lockTopBossLine(){
+    const on = document.querySelector(".pill.on")?.textContent || "";
+    const rank = /Rank\s*S/i.test(on) ? "S" : (/Rank\s*E/i.test(on) ? "E" : "B");
+    const xpTxt = rank === "S" ? "+320 XP" : (rank === "E" ? "+90 XP" : "+150 XP");
+    const boss = getUnextractedBoss(rank);
+
+    const line = [...document.querySelectorAll("div,span,p,h1,h2,h3")].find(el =>
+      el.children.length <= 2 && /^\s*Chefe\s*:/i.test(el.textContent || "")
+    );
+    if(line){
+      const desired = `Chefe: ${boss} • ${xpTxt}`;
+      if(line.textContent.trim() !== desired){
+        line.innerHTML = `Chefe: <b style="color:#f8fafc">${boss}</b> • <span style="color:#4ade80;font-weight:900">${xpTxt}</span>`;
+      }
+    }
+  }
+
+  lockTopBossLine();
+  setInterval(lockTopBossLine, 200);
+})();
+</script>
 </body>
 </html>
