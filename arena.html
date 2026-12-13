@@ -24,7 +24,7 @@ body{margin:0;background:#070510;color:#f8fafc;font-family:system-ui,sans-serif;
 <body>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <div><div style="font-size:10px;letter-spacing:2px;color:#fb7185;font-weight:900">[ DUNGEON & SOMBRAS ]</div><div style="font-size:20px;font-weight:900">⚔️ Arena do Monarca</div></div>
-    <a href="index.html" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;font-size:12px;font-weight:800">← Voltar</a>
+    <a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;font-size:12px;font-weight:800">← Voltar</a>
   </div>
   <div class="card">
     <div class="tag">🌀 Portais de Dungeon & Boss Raid</div>
@@ -35,7 +35,7 @@ body{margin:0;background:#070510;color:#f8fafc;font-family:system-ui,sans-serif;
     <button id="test" class="btn" style="background:rgba(251,191,36,.12);border-color:#fbbf24;color:#fde047;font-size:12px;padding:10px">🔊 Testar Som & Extracao</button>
   </div>
   <div class="card"><div class="tag">👻 Exercito das Sombras ("Erga-se")</div><div id="army" class="army"></div></div>
-  <div class="dock"><a href="index.html">🕒</a><a href="index.html">👑</a><a href="index.html">📊</a><a href="arena.html" class="on">⚔️</a><a href="index.html">🎯</a></div>
+  <div class="dock"><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">🕒</a><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">👑</a><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">📊</a><a href="arena.html" class="on">⚔️</a><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">🎯</a></div>
 <script>
 const G={E:{rank:"Rank E",sec:900,xp:90,boss:"Kasaka, Serpente Venenosa",icon:"🐍",name:"Kasaka"},B:{rank:"Rank B",sec:1500,xp:150,boss:"Igris, Comandante Sangrento",icon:"⚔️",name:"Igris"},S:{rank:"Rank S",sec:2700,xp:320,boss:"Beru, Rei das Formigas",icon:"👑",name:"Beru"}};
 let cur="B",rem=1500,tid=null;
