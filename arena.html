@@ -386,7 +386,7 @@ document.getElementById("test").onclick=fx;rA();
         const item = ROSTER.find(x => x.k === k);
         const mEl = document.getElementById("sage-msg");
         if(mEl && item) mEl.innerHTML = `[ INVOCAÇÃO ] <b>${item.name}</b> assumiu a vanguarda! Bônus ativo: <b>${item.buff}</b>.`;
-        renderShadowArmy();
+        /* V97 render inicial desativado */
       };
     });
 
@@ -398,7 +398,7 @@ document.getElementById("test").onclick=fx;rA();
         const st = parseInt(localStorage.getItem("rym_patrol_ts")||"0", 10);
         if(!st){
           localStorage.setItem("rym_patrol_ts", String(Date.now()));
-          renderShadowArmy();
+          /* V97 render inicial desativado */
           return;
         }
         const mins = Math.floor((Date.now() - st) / 60000);
@@ -414,13 +414,13 @@ document.getElementById("test").onclick=fx;rA();
         }
         const mEl = document.getElementById("sage-msg");
         if(mEl) mEl.innerHTML = `[ PATRULHA CONCLUÍDA ] Suas sombras retornaram com <b>+${gain} XP</b> coletados em segundo plano!`;
-        renderShadowArmy();
+        /* V97 render inicial desativado */
       };
     }
   }
 
-  renderShadowArmy();
-  setInterval(renderShadowArmy, 3000);
+  /* V97 render inicial desativado */
+  /* V97 loop desativado pelo V102 */
 })();
 </script>
 <script id="arena-v98-js">
@@ -773,5 +773,12 @@ document.getElementById("test").onclick=fx;rA();
 })();
 </script>
 
+<style id="arena-v102-css">
+nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
+  background:#080912 !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+</style>
 </body>
 </html>
