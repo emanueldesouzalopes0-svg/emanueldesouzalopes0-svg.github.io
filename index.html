@@ -2793,5 +2793,71 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   setInterval(placeDecreeRank, 1200);
 })();
 </script>
+<script id="rym-v66-js">
+(function(){
+  if(window.__RYM_V66) return; window.__RYM_V66 = true;
+
+  function syncExpBar(gain){
+    // 1. Descobre o XP atual visivel na barra EXPERIENCIA (ex: "52245 XP (7401/10864 p/ LV 14)")
+    const expRow = [...document.querySelectorAll("div,p,span")].find(el =>
+      el.children.length <= 3 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+/i.test(el.textContent||"")
+    );
+    let curXp = parseInt(localStorage.getItem("rym_bank_v12")||"0", 10);
+    if(expRow){
+      const m = expRow.textContent.match(/(\d+)\s*XP/i);
+      if(m){
+        const domXp = parseInt(m[1], 10);
+        if(domXp > curXp) curXp = domXp;
+      }
+    }
+    const newXp = curXp + (gain || 0);
+
+    // 2. Salva em todas as chaves possiveis do sistema para nunca resetar
+    localStorage.setItem("rym_bank_v12", String(newXp));
+    localStorage.setItem("rym_xp_total", String(newXp));
+    if(gain){
+      localStorage.setItem("rym_man_xp", String(parseInt(localStorage.getItem("rym_man_xp")||"0",10) + gain));
+    }
+
+    // 3. Atualiza o texto e os blocos coloridos da barra EXPERIENCIA na hora
+    if(expRow){
+      let lv = 1, acc = 0, req = 1000;
+      while(newXp >= acc + req){ acc += req; lv++; req = Math.floor(1000 * Math.pow(1.2, lv - 1)); }
+      const inLv = newXp - acc;
+      const target = [...expRow.querySelectorAll("*"), expRow].find(el =>
+        el.children.length === 0 && /\d+\s*XP/i.test(el.textContent||"")
+      );
+      if(target) target.textContent = `${newXp} XP (${inLv}/${req} p/ LV ${lv + 1})`;
+    }
+    if(typeof window.up === "function") try{ window.up(); }catch(e){}
+    if(typeof window.render === "function") try{ window.render(); }catch(e){}
+  }
+
+  // Intercepta qualquer clique em missao normal (.rym-q-card) ou missao rapida (+XX XP)
+  document.addEventListener("click", function(e){
+    // Caso 1: Missao normal das 10 ativas (.rym-q-card)
+    const card = e.target.closest(".rym-q-card");
+    if(card && !card.dataset.v66Counted){
+      card.dataset.v66Counted = "1";
+      const xp = parseInt(card.dataset.qxp || (card.textContent.match(/\+(\d+)\s*XP/i)||[])[1] || "70", 10);
+      setTimeout(() => syncExpBar(xp), 40);
+      return;
+    }
+    // Caso 2: Missoes rapidas ou qualquer botao de quest que tenha "+XX XP"
+    const btn = e.target.closest("button,[role='button'],div");
+    if(btn && !btn.closest(".rym-q-card") && !btn.dataset.v66Counted){
+      const txt = btn.textContent || "";
+      const m = txt.match(/^\s*\+(\d+)\s*XP\s*$/i) || (btn.offsetHeight < 90 && txt.match(/\+(\d+)\s*XP/i));
+      if(m && !/RESGATADO|FEITO|✓/i.test(txt)){
+        btn.dataset.v66Counted = "1";
+        setTimeout(() => syncExpBar(parseInt(m[1], 10)), 40);
+      }
+    }
+  }, true);
+
+  // Sincroniza ao abrir a pagina para manter o maior XP salvo
+  setTimeout(() => syncExpBar(0), 500);
+})();
+</script>
 </body>
 </html>
