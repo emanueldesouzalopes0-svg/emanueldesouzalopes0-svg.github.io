@@ -2650,22 +2650,39 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
 })();
 </script>
 
-<style id="rym-v56-css">
-#rym-dock-v56{position:fixed!important;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important;width:92%!important;max-width:420px!important;height:58px!important;background:#0d0a18!important;border:1.5px solid rgba(244,63,94,.65)!important;border-radius:22px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:6px!important;gap:6px!important;z-index:2147483647!important;box-shadow:0 8px 28px rgba(0,0,0,.85)!important}
-#rym-dock-v56 a{display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important;border-radius:14px!important;text-decoration:none!important;font-size:21px!important;background:rgba(255,255,255,.04)!important;touch-action:manipulation!important;user-select:none!important}
-#rym-dock-v56 a:active{background:rgba(244,63,94,.3)!important;transform:scale(.94)}
+<style id="rym-v57-css">
+#rym-dock-v57{position:fixed!important;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important;width:92%!important;max-width:420px!important;height:58px!important;background:#0d0a18!important;border:1.5px solid rgba(244,63,94,.75)!important;border-radius:22px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:6px!important;gap:6px!important;z-index:2147483647!important;box-shadow:0 8px 28px rgba(0,0,0,.9)!important}
+#rym-dock-v57 button{border:none!important;border-radius:14px!important;font-size:21px!important;background:rgba(255,255,255,.05)!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important;touch-action:manipulation!important}
+#rym-dock-v57 button:active{background:rgba(244,63,94,.35)!important;transform:scale(.93)}
 </style>
-<div id="rym-dock-v56">
-  <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">🕒</a>
-  <a href="#decree" onclick="const e=[...document.querySelectorAll('*')].find(x=>x.children.length<6&&/IMPERIAL DECREE/i.test(x.textContent||''));if(e)e.scrollIntoView({behavior:'smooth'});return false;">👑</a>
-  <a href="#radar" onclick="const e=[...document.querySelectorAll('*')].find(x=>x.children.length<6&&/\bRADAR\b/i.test(x.textContent||''));if(e)e.scrollIntoView({behavior:'smooth',block:'center'});return false;">📊</a>
-  <a href="arena.html">⚔️</a>
-  <a href="#mlist" onclick="const m=document.getElementById('mlist');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});return false;">🎯</a>
-</div>
-<script id="rym-v56-js">
+<script id="rym-v57-js">
 (function(){
-  const d=document.getElementById("rym-dock-v56");
-  if(d && d.parentElement!==document.body) document.body.appendChild(d);
+  function mountDock(){
+    let d=document.getElementById("rym-dock-v57");
+    if(!d){
+      d=document.createElement("div");
+      d.id="rym-dock-v57";
+      d.innerHTML=`
+        <button type="button" data-act="top">🕒</button>
+        <button type="button" data-act="decree">👑</button>
+        <button type="button" data-act="radar">📊</button>
+        <button type="button" data-act="arena">⚔️</button>
+        <button type="button" data-act="quests">🎯</button>`;
+      d.addEventListener("pointerup",function(e){
+        const b=e.target.closest("button");
+        if(!b)return;
+        const a=b.dataset.act;
+        if(a==="arena"){ window.location.href="arena.html?t="+Date.now(); return; }
+        if(a==="top"){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+        if(a==="decree"){ const el=[...document.querySelectorAll("*")].find(x=>x.children.length<6&&/IMPERIAL DECREE/i.test(x.textContent||"")); if(el)el.scrollIntoView({behavior:"smooth"}); return; }
+        if(a==="radar"){ const el=[...document.querySelectorAll("*")].find(x=>x.children.length<6&&/\bRADAR\b/i.test(x.textContent||"")); if(el)el.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+        if(a==="quests"){ const m=document.getElementById("mlist"); if(m)m.scrollIntoView({behavior:"smooth",block:"start"}); }
+      });
+    }
+    if(document.body && d.parentElement!==document.body) document.body.appendChild(d);
+  }
+  mountDock();
+  setInterval(mountDock,1200);
 })();
 </script>
 </body>
