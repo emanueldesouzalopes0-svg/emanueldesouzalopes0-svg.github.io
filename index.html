@@ -2933,19 +2933,19 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
       oldTrack.style.display = "none";
       track = document.createElement("div");
       track.id = "rym-xp-track-v81";
-      track.style.cssText = "display:grid;grid-template-columns:repeat(18,1fr);gap:4px;height:14px;margin-top:8px;padding:3px 4px;border-radius:999px;background:rgba(10,14,28,.95);border:1px solid rgba(56,189,248,.28);box-shadow:inset 0 1px 4px rgba(0,0,0,.8)";
-      for(let k=0; k<18; k++){
+      track.style.cssText = "display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:12px;margin-top:8px;padding:2px;border-radius:4px;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.12)";
+      for(let k=0; k<24; k++){
         const pill = document.createElement("div");
-        pill.style.cssText = "border-radius:999px;transition:all .25s ease";
+        pill.style.cssText = "border-radius:1.5px;transition:all .2s ease";
         track.appendChild(pill);
       }
       oldTrack.insertAdjacentElement("afterend", track);
     }
 
-    const lit = inLv <= 0 ? 0 : Math.max(1, Math.min(18, Math.round(ratio * 18)));
+    const lit = inLv <= 0 ? 0 : Math.max(1, Math.min(24, Math.round(ratio * 24)));
     [...track.children].forEach((c, idx) => {
       if(idx < lit){
-        const col = SEG_COLORS[idx];
+        const col = SEG_COLORS[Math.min(SEG_COLORS.length-1, Math.floor(idx*18/24))];
         c.style.background = col;
         c.style.boxShadow = `0 0 7px ${col}99`;
       } else {
