@@ -2898,17 +2898,18 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
-<script id="rym-v77-js">
+<script id="rym-v78-js">
 (function(){
-  if(window.__RYM_V77) return; window.__RYM_V77 = true;
+  if(window.__RYM_V78) return; window.__RYM_V78 = true;
 
-  const PALETTE = [
-    "#ef4444","#ef4444","#f43f5e","#f97316","#f97316",
-    "#fb923c","#f59e0b","#eab308","#eab308","#facc15",
-    "#a3e635","#4ade80","#22c55e","#10b981","#06b6d4"
+  const COLORS = [
+    "#ef4444","#ef4444","#f43f5e","#f43f5e","#f97316",
+    "#f97316","#fb923c","#f59e0b","#f59e0b","#eab308",
+    "#eab308","#facc15","#a3e635","#84cc16","#4ade80",
+    "#22c55e","#10b981","#14b8a6","#06b6d4","#38bdf8"
   ];
 
-  function fixExpBar(){
+  function renderRealExpBar(){
     const label = [...document.querySelectorAll("*")].find(el =>
       el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
     );
@@ -2918,60 +2919,80 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     if(!m) return;
     const inLv = parseInt(m[2], 10);
     const req = Math.max(1, parseInt(m[3], 10));
-    const nextLv = parseInt(m[4], 10);
-    const curLv = Math.max(1, nextLv - 1);
+    const curLv = Math.max(1, parseInt(m[4], 10) - 1);
     const ratio = Math.max(0, Math.min(1, inLv / req));
 
-    // Sincroniza LVL superior
+    // Sincroniza LVL no card superior
     const lvSpan = [...document.querySelectorAll("#rym-decree-rank span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
     if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
 
-    // Pinta exatamente a porcentagem real nos quadradinhos abaixo de EXPERIENCIA
+    // Localiza a faixa da barra logo abaixo de EXPERIENCIA e substitui pelo trilho real de 20 blocos
     const row = label.closest("div");
-    const track = row && row.nextElementSibling;
-    if(!track) return;
+    const oldTrack = row && row.nextElementSibling;
+    if(!oldTrack) return;
 
-    const cells = [...track.children];
-    if(cells.length >= 5){
-      const litCount = Math.max(inLv > 0 ? 1 : 0, Math.round(ratio * cells.length));
-      cells.forEach((c, idx) => {
-        c.style.filter = "none";
-        c.style.opacity = "1";
-        if(idx < litCount){
-          const col = PALETTE[Math.min(PALETTE.length - 1, Math.floor((idx / cells.length) * PALETTE.length))];
-          c.style.background = col;
-          c.style.boxShadow = `0 0 6px ${col}66`;
-        } else {
-          c.style.background = "rgba(255,255,255,0.08)";
-          c.style.boxShadow = "none";
-        }
-      });
+    let track = document.getElementById("rym-xp-track-v78");
+    if(!track){
+      oldTrack.style.display = "none";
+      track = document.createElement("div");
+      track.id = "rym-xp-track-v78";
+      track.style.cssText = "display:grid;grid-template-columns:repeat(20,1fr);gap:3px;height:12px;margin-top:8px;padding:2px;border-radius:6px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.08)";
+      for(let k=0; k<20; k++){
+        const cell = document.createElement("div");
+        cell.style.cssText = "border-radius:2px;transition:all .25s ease";
+        track.appendChild(cell);
+      }
+      oldTrack.insertAdjacentElement("afterend", track);
     }
+
+    const lit = inLv <= 0 ? 0 : Math.max(1, Math.min(20, Math.round(ratio * 20)));
+    [...track.children].forEach((c, idx) => {
+      if(idx < lit){
+        const col = COLORS[idx];
+        c.style.background = col;
+        c.style.boxShadow = `0 0 6px ${col}88`;
+      } else {
+        c.style.background = "rgba(255,255,255,0.06)";
+        c.style.boxShadow = "none";
+      }
+    });
   }
 
-  // Garante sempre 10 missoes ativas desmarcadas ao abrir ou clicar em "Novas Missoes"
-  function ensureFresh10(){
-    const doneCards = [...document.querySelectorAll(".rym-q-card.done")];
-    if(doneCards.length > 0 && !sessionStorage.getItem("rym_v77_cleaned")){
-      sessionStorage.setItem("rym_v77_cleaned", "1");
-      const todayKey = Object.keys(localStorage).find(k => k.startsWith("rym_q_v52_"));
-      if(todayKey){
+  function clearDoneQuests(){
+    Object.keys(localStorage).forEach(k => {
+      if(/rym_q_v52_|rym_done|quest_done/i.test(k)){
         try{
-          const data = JSON.parse(localStorage.getItem(todayKey)||"null");
-          if(data && Array.isArray(data.done)){
-            data.done = [];
-            localStorage.setItem(todayKey, JSON.stringify(data));
+          const obj = JSON.parse(localStorage.getItem(k)||"null");
+          if(obj && typeof obj === "object"){
+            if(Array.isArray(obj.done)) obj.done = [];
+            if(Array.isArray(obj.completed)) obj.completed = [];
+            localStorage.setItem(k, JSON.stringify(obj));
           }
         }catch(e){}
       }
-      const reroll = [...document.querySelectorAll("button")].find(b => /Novas Miss/i.test(b.textContent||""));
-      if(reroll) setTimeout(() => reroll.click(), 80);
-    }
+    });
+    document.querySelectorAll(".rym-q-card.done").forEach(card => {
+      card.classList.remove("done");
+      delete card.dataset.v69Done;
+      delete card.dataset.v75Strike;
+      const xp = card.dataset.qxp || "75";
+      const btn = card.querySelector("button,span:last-child,div:last-child");
+      if(btn && /Feito/i.test(btn.textContent||"")) btn.textContent = `+${xp} XP`;
+    });
   }
 
-  fixExpBar();
-  setInterval(fixExpBar, 350);
-  setTimeout(ensureFresh10, 450);
+  // Ao clicar em "Novas Missoes", limpa todas as antigas marcadas antes de sortear
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button");
+    if(btn && /Novas Miss/i.test(btn.textContent||"")){
+      clearDoneQuests();
+      setTimeout(clearDoneQuests, 60);
+    }
+  }, true);
+
+  renderRealExpBar();
+  setInterval(renderRealExpBar, 300);
+  setTimeout(clearDoneQuests, 350);
 })();
 </script>
 </body>
