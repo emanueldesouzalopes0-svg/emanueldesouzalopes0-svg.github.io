@@ -2995,5 +2995,56 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   setTimeout(clearDoneQuests, 350);
 })();
 </script>
+<script id="rym-v79-js">
+(function(){
+  if(window.__RYM_V79) return; window.__RYM_V79 = true;
+
+  function wipeQuestHistory(){
+    // Varre o localStorage e limpa qualquer lista de missoes concluidas sem mexer no seu XP ou Titulos
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || "";
+      if(/bank|xp|title|active_title|predator|essence|relic|shadow|sage|portal|strike|rank/i.test(k)) continue;
+      const raw = localStorage.getItem(k);
+      if(!raw) continue;
+      try{
+        const val = JSON.parse(raw);
+        if(Array.isArray(val) && val.every(x => typeof x === "string" || typeof x === "number")){
+          localStorage.setItem(k, "[]");
+        } else if(val && typeof val === "object"){
+          let changed = false;
+          ["done","completed","checked","finished","riscadas"].forEach(prop => {
+            if(Array.isArray(val[prop]) && val[prop].length){ val[prop] = []; changed = true; }
+          });
+          if(changed) localStorage.setItem(k, JSON.stringify(val));
+        }
+      }catch(e){}
+    }
+
+    // Desmarca visualmente qualquer card riscado na tela
+    document.querySelectorAll(".rym-q-card.done").forEach(card => {
+      card.classList.remove("done");
+      delete card.dataset.v69Done;
+      delete card.dataset.v75Strike;
+      const xp = card.dataset.qxp || "80";
+      const pill = [...card.querySelectorAll("button,span,div")].find(el => el.children.length === 0 && /Feito/i.test(el.textContent||""));
+      if(pill) pill.textContent = `+${xp} XP`;
+    });
+  }
+
+  // Limpa antes e logo depois do clique em "Novas Missoes"
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button,[role='button']");
+    if(btn && /Novas Miss/i.test(btn.textContent || "")){
+      wipeQuestHistory();
+      setTimeout(wipeQuestHistory, 40);
+      setTimeout(wipeQuestHistory, 180);
+    }
+  }, true);
+
+  // Garante todas desmarcadas ao carregar a pagina
+  setTimeout(wipeQuestHistory, 250);
+  setTimeout(wipeQuestHistory, 800);
+})();
+</script>
 </body>
 </html>
