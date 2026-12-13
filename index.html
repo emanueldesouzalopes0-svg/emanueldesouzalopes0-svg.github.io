@@ -2650,5 +2650,65 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
 })();
 </script>
 
+<style id="rym-v55-css">
+body::after,body::before{pointer-events:none!important}
+</style>
+<script id="rym-v55-js">
+(function(){
+  if(window.__RYM_V55) return; window.__RYM_V55=true;
+
+  function goTab(idx){
+    if(idx===3){
+      window.location.assign(new URL("arena.html", window.location.href).href);
+      return;
+    }
+    if(idx===0){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    if(idx===1){
+      const el=[...document.querySelectorAll("*")].find(e=>e.children.length<6 && /IMPERIAL DECREE/i.test(e.textContent||""));
+      if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    if(idx===2){
+      const el=[...document.querySelectorAll("*")].find(e=>e.children.length<6 && /RADAR/i.test(e.textContent||""));
+      if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    if(idx===4){
+      const m=document.getElementById("mlist")||[...document.querySelectorAll("*")].find(e=>/MISSOES ATIVAS|Nova quest/i.test(e.textContent||""));
+      if(m) m.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+
+  // Intercepta qualquer toque na faixa da barra inferior flutuante (ultimos 90px da tela)
+  function handleDockTouch(e){
+    const pt = e.changedTouches ? e.changedTouches[0] : e;
+    if(!pt) return;
+    const y = pt.clientY, h = window.innerHeight;
+    if(y < h - 90) return;
+
+    // Encontra a caixa visivel da barra flutuante no rodape
+    const bars = [...document.querySelectorAll("nav,div")].filter(el=>{
+      const r = el.getBoundingClientRect();
+      return r.bottom >= h - 45 && r.top >= h - 105 && r.width >= 200 && r.width <= window.innerWidth && r.height >= 36 && r.height <= 85;
+    }).sort((a,b)=>a.getBoundingClientRect().width - b.getBoundingClientRect().width);
+
+    const bar = bars[0];
+    if(!bar) return;
+    const rect = bar.getBoundingClientRect();
+    if(pt.clientX < rect.left || pt.clientX > rect.right) return;
+
+    // Divide a largura real da barra flutuante em 5 zonas iguais (0:🕒, 1:👑, 2:📊, 3:⚔️, 4:🎯)
+    const relX = (pt.clientX - rect.left) / rect.width;
+    const idx = Math.min(4, Math.max(0, Math.floor(relX * 5)));
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    goTab(idx);
+  }
+
+  document.addEventListener("touchend", handleDockTouch, {capture:true, passive:false});
+  document.addEventListener("click", handleDockTouch, {capture:true});
+})();
+</script>
 </body>
 </html>
