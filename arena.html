@@ -132,10 +132,7 @@ document.getElementById("test").onclick=fx;rA();
 
   function refreshV75(){
     const pct = getCrossfirePct();
-    const cf = document.getElementById("crossfire-info");
-    if(cf) cf.textContent = pct > 0
-      ? `👻 Fogo Cruzado Ativo: suas sombras já cortam -${pct}% do tempo do Portal!`
-      : `👻 Fogo Cruzado: extraia sombras para reduzir até -30% do tempo automaticamente`;
+    /* V96 texto desativado em favor do V101 1/120 */
 
     const st = parseInt(localStorage.getItem("rym_shadow_strikes")||"0", 10);
     const sb = document.getElementById("strike-btn");
@@ -246,10 +243,7 @@ document.getElementById("test").onclick=fx;rA();
     let sh = {};
     try{ sh = JSON.parse(localStorage.getItem("rym_shadows")||"{}"); }catch(e){}
     const pct = (sh.E?5:0) + (sh.B?10:0) + (sh.S?15:0);
-    const cf = document.getElementById("crossfire-info");
-    if(cf) cf.textContent = pct > 0
-      ? `👻 Fogo Cruzado Ativo: suas sombras já cortam -${pct}% do tempo do Portal!`
-      : `👻 Fogo Cruzado: extraia sombras para reduzir até -30% do tempo automaticamente`;
+    /* V96 texto desativado em favor do V101 1/120 */
 
     const st = parseInt(localStorage.getItem("rym_shadow_strikes")||"0", 10);
     const sb = document.getElementById("strike-btn");
@@ -701,7 +695,7 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     const bossEl = [...document.querySelectorAll("div,span,h1,h2,h3")].find(el =>
       el.children.length === 0 && (/Kasaka|Igris|Beru/i.test(el.textContent||"") || BOSSES.E.includes(el.textContent.trim()) || BOSSES.B.includes(el.textContent.trim()) || BOSSES.S.includes(el.textContent.trim()))
     );
-    if(bossEl && bossEl.textContent !== cur) bossEl.textContent = cur;
+    if(bossEl){ const nxt = bossEl.textContent.includes("Chefe:") ? bossEl.textContent.replace(/Chefe:\s*[^•]+/, "Chefe: " + cur + " ") : cur; if(bossEl.textContent !== nxt) bossEl.textContent = nxt; }
   }
 
   document.addEventListener("click", function(e){
