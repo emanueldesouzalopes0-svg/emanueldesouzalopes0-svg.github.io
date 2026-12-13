@@ -3075,5 +3075,32 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   setInterval(renderV93, 250);
 })();
 </script>
+<script id="rym-v94-js">
+(function(){
+  if(window.__RYM_V94) return; window.__RYM_V94 = true;
+  const MIN_XP = 163445;
+
+  function guardHighXP(){
+    let best = MIN_XP;
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || "";
+      if(/xp|bank/i.test(k)){
+        const v = parseInt(localStorage.getItem(k)||"0", 10);
+        if(!isNaN(v) && v > best) best = v;
+      }
+    }
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || "";
+      if(/xp|bank/i.test(k)){
+        const v = parseInt(localStorage.getItem(k)||"0", 10);
+        if(!isNaN(v) && v < best) localStorage.setItem(k, String(best));
+      }
+    }
+  }
+
+  guardHighXP();
+  setInterval(guardHighXP, 1000);
+})();
+</script>
 </body>
 </html>
