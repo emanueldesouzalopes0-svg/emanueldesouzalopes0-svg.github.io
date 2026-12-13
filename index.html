@@ -2685,34 +2685,85 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) mount(); });
 })();
 </script>
-<script id="rym-v64-js">
+<script id="rym-v65-js">
 (function(){
-  const TITLES = [
-    "🐺 Caçador Solitário",
-    "👑 Soberano das Sombras",
-    "🔥 Devorador de Bosses",
-    "⚡ Arquiteto do Sistema",
-    "💧 Soberano da Tempestade",
-    "🩸 Monarca do Abismo Carmesim",
-    "🗡️ Lâmina Fantasma da Meia-Noite",
-    "🐉 Matador de Dragões Ancestrais",
-    "👁️ O Que Desafia o Sistema",
-    "🌑 Senhor do Exército Eterno"
+  const BASE_TITLES = [
+    "Caçador Solitário",
+    "Soberano das Sombras",
+    "Devorador de Bosses",
+    "Arquiteto do Sistema",
+    "Soberano da Tempestade",
+    "Monarca do Abismo Carmesim",
+    "Lâmina Fantasma da Meia-Noite",
+    "Matador de Dragões Ancestrais",
+    "O Que Desafia o Sistema",
+    "Senhor do Exército Eterno"
   ];
+
+  function getAllTitles(){
+    const all = [...BASE_TITLES];
+    // Puxa titulos antigos salvos no localStorage sem duplicar
+    for(let i=0; i<localStorage.length; i++){
+      const k = localStorage.key(i)||"";
+      if(/title|titulo|achiev|conq|rank/i.test(k)){
+        try{
+          const raw = JSON.parse(localStorage.getItem(k)||"null");
+          const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.unlocked) ? raw.unlocked : []);
+          arr.forEach(item => {
+            const name = (typeof item === "string" ? item : (item && (item.title || item.name || item.label) || ""))
+              .replace(/^[^\wÀ-ÿ]+/u, "").trim();
+            if(name && name.length >= 3 && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
+          });
+        }catch(e){}
+      }
+    }
+    return all;
+  }
+
+  function openTitlePicker(){
+    let ov = document.getElementById("rym-title-modal");
+    if(ov) ov.remove();
+    const list = getAllTitles();
+    const cur = localStorage.getItem("rym_active_title") || list[0];
+
+    ov = document.createElement("div");
+    ov.id = "rym-title-modal";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(5,4,12,.86);backdrop-filter:blur(6px);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px";
+    ov.onclick = e => { if(e.target === ov) ov.remove(); };
+
+    const card = document.createElement("div");
+    card.style.cssText = "width:100%;max-width:380px;max-height:72vh;overflow-y:auto;background:#0d0a18;border:1.5px solid rgba(251,191,36,.6);border-radius:16px;padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.9)";
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:12px;font-weight:900;letter-spacing:1.4px;color:#fde68a">SELECIONAR TÍTULO</span><button id="rym-tm-close" style="background:none;border:none;color:#94a3b8;font-size:18px;font-weight:900">✕</button></div>` +
+      list.map(t => {
+        const on = t.toLowerCase() === cur.toLowerCase();
+        return `<div class="rym-t-opt" data-t="${t.replace(/"/g,'&quot;')}" style="padding:11px 12px;margin-bottom:7px;border-radius:10px;border:1px solid ${on ? "rgba(251,191,36,.8)" : "rgba(255,255,255,.1)"};background:${on ? "rgba(251,191,36,.14)" : "rgba(255,255,255,.03)"};color:${on ? "#fde68a" : "#e2e8f0"};font-size:12.5px;font-weight:800;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>${t}</span>${on ? '<span style="font-size:10px;color:#fbbf24">EQUIPADO</span>' : ''}</div>`;
+      }).join("");
+
+    ov.appendChild(card);
+    document.body.appendChild(ov);
+    document.getElementById("rym-tm-close").onclick = () => ov.remove();
+    card.querySelectorAll(".rym-t-opt").forEach(el => {
+      el.onclick = () => {
+        localStorage.setItem("rym_active_title", el.dataset.t);
+        ov.remove();
+        placeDecreeRank();
+      };
+    });
+  }
+
   function placeDecreeRank(){
     const xp = parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
     const expTxt = (document.body.innerText.match(/p\/\s*LV\s*(\d+)/i)||[]);
     const lv = expTxt[1] ? Math.max(1, parseInt(expTxt[1],10)-1) : Math.max(1, Math.floor(Math.sqrt(xp/100)));
 
-    let cls = "⚔️ CAÇADOR", rnk = "RANK E";
-    if(xp>=50000){ cls="👑 BLOOD MONARCH"; rnk="RANK S"; }
-    else if(xp>=25000){ cls="🔥 LORDE SOMBRIO"; rnk="RANK S"; }
-    else if(xp>=12000){ cls="⚡ COMANDANTE"; rnk="RANK A"; }
-    else if(xp>=5000){ cls="💠 CAVALEIRO"; rnk="RANK B"; }
-    else if(xp>=2000){ cls="🛡️ GUERREIRO"; rnk="RANK C"; }
+    let cls = "CAÇADOR", rnk = "RANK E";
+    if(xp>=50000){ cls="BLOOD MONARCH"; rnk="RANK S"; }
+    else if(xp>=25000){ cls="LORDE SOMBRIO"; rnk="RANK S"; }
+    else if(xp>=12000){ cls="COMANDANTE"; rnk="RANK A"; }
+    else if(xp>=5000){ cls="CAVALEIRO"; rnk="RANK B"; }
+    else if(xp>=2000){ cls="GUERREIRO"; rnk="RANK C"; }
 
-    const tIdx = parseInt(localStorage.getItem("rym_title_idx")||"0",10) % TITLES.length;
-    const curTitle = TITLES[tIdx];
+    const curTitle = localStorage.getItem("rym_active_title") || BASE_TITLES[5];
 
     let box = document.getElementById("rym-decree-rank");
     if(!box){
@@ -2722,28 +2773,24 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
       if(!hdr) return;
       box = document.createElement("div");
       box.id = "rym-decree-rank";
-      box.style.cssText = "margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(168,85,247,.14));border:1px solid rgba(251,191,36,.6);box-shadow:0 0 16px rgba(244,63,94,.18);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;user-select:none;touch-action:manipulation";
-      box.onclick = () => {
-        const next = (parseInt(localStorage.getItem("rym_title_idx")||"0",10) + 1) % TITLES.length;
-        localStorage.setItem("rym_title_idx", String(next));
-        placeDecreeRank();
-      };
+      box.style.cssText = "margin:8px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(244,63,94,.08);border:1px solid rgba(251,191,36,.42);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;user-select:none;touch-action:manipulation";
+      box.onclick = openTitlePicker;
       hdr.insertAdjacentElement("afterend", box);
     }
     box.innerHTML = `
-      <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:900;letter-spacing:.6px">
+      <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;letter-spacing:.7px">
         <span style="color:#7dd3fc">LVL ${lv}</span>
         <span style="color:#64748b">•</span>
         <span style="color:#fda4af">${cls}</span>
         <span style="color:#64748b">•</span>
         <span style="color:#fde68a">${rnk}</span>
       </div>
-      <div style="padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.2);border:1px solid rgba(196,181,253,.45);font-size:11px;font-weight:900;color:#e9d5ff;letter-spacing:.6px">
-        [ ${curTitle} ] <span style="opacity:.75;font-size:9.5px">↻ (${tIdx+1}/${TITLES.length})</span>
+      <div style="font-size:11px;font-weight:800;color:#cbd5e1;letter-spacing:1.1px;text-transform:uppercase">
+        « ${curTitle} »
       </div>`;
   }
   placeDecreeRank();
-  setInterval(placeDecreeRank, 1000);
+  setInterval(placeDecreeRank, 1200);
 })();
 </script>
 </body>
