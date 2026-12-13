@@ -2898,18 +2898,17 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
-<script id="rym-v78-js">
+<script id="rym-v81-js">
 (function(){
-  if(window.__RYM_V78) return; window.__RYM_V78 = true;
+  if(window.__RYM_V81) return; window.__RYM_V81 = true;
 
-  const COLORS = [
-    "#ef4444","#ef4444","#f43f5e","#f43f5e","#f97316",
-    "#f97316","#fb923c","#f59e0b","#f59e0b","#eab308",
-    "#eab308","#facc15","#a3e635","#84cc16","#4ade80",
-    "#22c55e","#10b981","#14b8a6","#06b6d4","#38bdf8"
+  const SEG_COLORS = [
+    "#ef4444","#ef4444","#f43f5e","#f97316","#f97316","#fb923c",
+    "#f59e0b","#f59e0b","#eab308","#eab308","#facc15","#a3e635",
+    "#84cc16","#4ade80","#22c55e","#10b981","#06b6d4","#38bdf8"
   ];
 
-  function renderRealExpBar(){
+  function renderCleanBar(){
     const label = [...document.querySelectorAll("*")].find(el =>
       el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
     );
@@ -2922,82 +2921,39 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     const curLv = Math.max(1, parseInt(m[4], 10) - 1);
     const ratio = Math.max(0, Math.min(1, inLv / req));
 
-    // Sincroniza LVL no card superior
     const lvSpan = [...document.querySelectorAll("#rym-decree-rank span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
     if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
 
-    // Localiza a faixa da barra logo abaixo de EXPERIENCIA e substitui pelo trilho real de 20 blocos
     const row = label.closest("div");
     const oldTrack = row && row.nextElementSibling;
     if(!oldTrack) return;
 
-    let track = document.getElementById("rym-xp-track-v78");
+    let track = document.getElementById("rym-xp-track-v81");
     if(!track){
       oldTrack.style.display = "none";
       track = document.createElement("div");
-      track.id = "rym-xp-track-v78";
-      track.style.cssText = "display:grid;grid-template-columns:repeat(20,1fr);gap:3px;height:12px;margin-top:8px;padding:2px;border-radius:6px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.08)";
-      for(let k=0; k<20; k++){
-        const cell = document.createElement("div");
-        cell.style.cssText = "border-radius:2px;transition:all .25s ease";
-        track.appendChild(cell);
+      track.id = "rym-xp-track-v81";
+      track.style.cssText = "display:grid;grid-template-columns:repeat(18,1fr);gap:4px;height:14px;margin-top:8px;padding:3px 4px;border-radius:999px;background:rgba(10,14,28,.95);border:1px solid rgba(56,189,248,.28);box-shadow:inset 0 1px 4px rgba(0,0,0,.8)";
+      for(let k=0; k<18; k++){
+        const pill = document.createElement("div");
+        pill.style.cssText = "border-radius:999px;transition:all .25s ease";
+        track.appendChild(pill);
       }
       oldTrack.insertAdjacentElement("afterend", track);
     }
 
-    const lit = inLv <= 0 ? 0 : Math.max(1, Math.min(20, Math.round(ratio * 20)));
+    const lit = inLv <= 0 ? 0 : Math.max(1, Math.min(18, Math.round(ratio * 18)));
     [...track.children].forEach((c, idx) => {
       if(idx < lit){
-        const col = COLORS[idx];
+        const col = SEG_COLORS[idx];
         c.style.background = col;
-        c.style.boxShadow = `0 0 6px ${col}88`;
+        c.style.boxShadow = `0 0 7px ${col}99`;
       } else {
-        c.style.background = "rgba(255,255,255,0.06)";
+        c.style.background = "rgba(255,255,255,0.07)";
         c.style.boxShadow = "none";
       }
     });
   }
-
-  function clearDoneQuests(){
-    Object.keys(localStorage).forEach(k => {
-      if(/rym_q_v52_|rym_done|quest_done/i.test(k)){
-        try{
-          const obj = JSON.parse(localStorage.getItem(k)||"null");
-          if(obj && typeof obj === "object"){
-            if(Array.isArray(obj.done)) obj.done = [];
-            if(Array.isArray(obj.completed)) obj.completed = [];
-            localStorage.setItem(k, JSON.stringify(obj));
-          }
-        }catch(e){}
-      }
-    });
-    document.querySelectorAll(".rym-q-card.done").forEach(card => {
-      card.classList.remove("done");
-      delete card.dataset.v69Done;
-      delete card.dataset.v75Strike;
-      const xp = card.dataset.qxp || "75";
-      const btn = card.querySelector("button,span:last-child,div:last-child");
-      if(btn && /Feito/i.test(btn.textContent||"")) btn.textContent = `+${xp} XP`;
-    });
-  }
-
-  // Ao clicar em "Novas Missoes", limpa todas as antigas marcadas antes de sortear
-  document.addEventListener("click", function(e){
-    const btn = e.target.closest("button");
-    if(btn && /Novas Miss/i.test(btn.textContent||"")){
-      clearDoneQuests();
-      setTimeout(clearDoneQuests, 60);
-    }
-  }, true);
-
-  renderRealExpBar();
-  setInterval(renderRealExpBar, 300);
-  setTimeout(clearDoneQuests, 350);
-})();
-</script>
-<script id="rym-v80-js">
-(function(){
-  if(window.__RYM_V80) return; window.__RYM_V80 = true;
 
   const POOL = [
     ["Escrever ou refatorar 1 script no Termux", 90],
@@ -3018,18 +2974,12 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     ["Planejar os 3 proximos passos do projeto", 80]
   ];
 
-  function purgeOldQuestKeys(){
+  function dealFresh10(){
     const keep = /bank|xp|title|predator|essence|relic|shadow|sage|portal|strike|rank|stat|attr/i;
     for(let i = localStorage.length - 1; i >= 0; i--){
       const k = localStorage.key(i) || "";
-      if(!keep.test(k) && /quest|miss|v52|done|check|daily/i.test(k)){
-        localStorage.removeItem(k);
-      }
+      if(!keep.test(k) && /quest|miss|v52|done|check|daily/i.test(k)) localStorage.removeItem(k);
     }
-  }
-
-  function dealFresh10(){
-    purgeOldQuestKeys();
     const cards = [...document.querySelectorAll(".rym-q-card")];
     if(!cards.length) return;
     const shuffled = [...POOL].sort(() => Math.random() - 0.5).slice(0, cards.length);
@@ -3064,6 +3014,8 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     }
   }, true);
 
+  renderCleanBar();
+  setInterval(renderCleanBar, 300);
   setTimeout(dealFresh10, 200);
   setTimeout(dealFresh10, 900);
 })();
