@@ -386,7 +386,7 @@ document.getElementById("test").onclick=fx;rA();
         const item = ROSTER.find(x => x.k === k);
         const mEl = document.getElementById("sage-msg");
         if(mEl && item) mEl.innerHTML = `[ INVOCAÇÃO ] <b>${item.name}</b> assumiu a vanguarda! Bônus ativo: <b>${item.buff}</b>.`;
-        /* V97 render inicial desativado */
+        renderShadowArmy();
       };
     });
 
@@ -398,7 +398,7 @@ document.getElementById("test").onclick=fx;rA();
         const st = parseInt(localStorage.getItem("rym_patrol_ts")||"0", 10);
         if(!st){
           localStorage.setItem("rym_patrol_ts", String(Date.now()));
-          /* V97 render inicial desativado */
+          renderShadowArmy();
           return;
         }
         const mins = Math.floor((Date.now() - st) / 60000);
@@ -414,13 +414,13 @@ document.getElementById("test").onclick=fx;rA();
         }
         const mEl = document.getElementById("sage-msg");
         if(mEl) mEl.innerHTML = `[ PATRULHA CONCLUÍDA ] Suas sombras retornaram com <b>+${gain} XP</b> coletados em segundo plano!`;
-        /* V97 render inicial desativado */
+        renderShadowArmy();
       };
     }
   }
 
-  /* V97 render inicial desativado */
-  /* V97 loop desativado pelo V102 */
+  renderShadowArmy();
+  setInterval(renderShadowArmy, 3000);
 })();
 </script>
 <script id="arena-v98-js">
@@ -470,309 +470,6 @@ document.getElementById("test").onclick=fx;rA();
   setInterval(syncExtractedShadows, 800);
 })();
 </script>
-<style id="arena-v99-css">
-#dungeon-wave-v99{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:6px;
-  margin-bottom:8px;
-  padding:6px 10px;
-  border-radius:10px;
-  background:rgba(15,23,42,.85);
-  border:1px solid rgba(244,63,94,.45);
-  font-size:11px;
-  font-weight:900;
-}
-.dw-step{opacity:.4;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.05)}
-.dw-step.act{opacity:1;color:#fff;background:rgba(244,63,94,.35);border:1px solid rgba(244,63,94,.7)}
-.dw-step.clr{opacity:.85;color:#4ade80;background:rgba(34,197,94,.18)}
-</style>
-<script id="arena-v99-js">
-(function(){
-  if(window.__ARENA_V99) return; window.__ARENA_V99 = true;
-
-  const WAVES = {
-    E: [
-      {name:"🐺 Matilha Lobos de Aço", hp:600,  xp:20},
-      {name:"🕷️ Aranha Guardiã",       hp:1100, xp:35},
-      {name:"🐍 Kasaka Venenoso",      hp:1500, xp:0}
-    ],
-    B: [
-      {name:"🛡️ Sentinelas de Ferro",  hp:1800, xp:35},
-      {name:"🧙‍♂️ Alto Orc Xamã",        hp:3000, xp:60},
-      {name:"⚔️ Cavaleiro Igris",      hp:4500, xp:0}
-    ],
-    S: [
-      {name:"🐜 Guarda Real Formiga",  hp:4200, xp:65},
-      {name:"🔥 Arquiteto do Templo",  hp:6800, xp:110},
-      {name:"👑 Rei Formiga Beru",     hp:9500, xp:0}
-    ]
-  };
-
-  let clearedKey = "";
-
-  function getActiveRank(){
-    const on = document.querySelector(".pill.on")?.textContent || "";
-    if(/Rank\s*S/i.test(on)) return "S";
-    if(/Rank\s*E/i.test(on)) return "E";
-    return "B";
-  }
-
-  function addXP(pts){
-    for(let i=0; i<localStorage.length; i++){
-      const k = localStorage.key(i)||"";
-      if(/xp|bank/i.test(k)){
-        const v = parseInt(localStorage.getItem(k)||"0", 10);
-        if(!isNaN(v)) localStorage.setItem(k, String(v + pts));
-      }
-    }
-  }
-
-  function updateWaves(){
-    const hpFill = document.getElementById("hp-fill");
-    const bossTitle = [...document.querySelectorAll("div,span,h1,h2,h3")].find(el =>
-      el.children.length === 0 && /Kasaka|Igris|Beru|Lobos|Aranha|Sentinelas|Orc|Formiga|Arquiteto/i.test(el.textContent||"")
-    );
-    if(!bossTitle) return;
-
-    let bar = document.getElementById("dungeon-wave-v99");
-    if(!bar){
-      bar = document.createElement("div");
-      bar.id = "dungeon-wave-v99";
-      bossTitle.parentElement.insertAdjacentElement("beforebegin", bar);
-    }
-
-    const rank = getActiveRank();
-    const list = WAVES[rank] || WAVES.B;
-    const totalMins = rank === "S" ? 45 : (rank === "E" ? 15 : 25);
-    const p = (document.getElementById("clock")?.textContent || `${totalMins}:00`).split(":");
-    const remSec = (parseInt(p[0],10)||0)*60 + (parseInt(p[1],10)||0);
-    const elapsedPct = Math.max(0, Math.min(1, 1 - (remSec / (totalMins * 60))));
-
-    // Onda 1: 0%..30% | Onda 2: 30%..65% | Chefe Final: 65%..100%
-    const wIdx = elapsedPct < 0.30 ? 0 : (elapsedPct < 0.65 ? 1 : 2);
-    const wave = list[wIdx];
-
-    if(bossTitle.textContent !== wave.name) bossTitle.textContent = wave.name;
-
-    bar.innerHTML = [0,1,2].map(i => {
-      const cls = i < wIdx ? "dw-step clr" : (i === wIdx ? "dw-step act" : "dw-step");
-      const lbl = i === 0 ? "1. Vanguarda" : (i === 1 ? "2. Sub-Chefe" : "3. Boss Final");
-      return `<span class="${cls}">${i < wIdx ? "✓ " : ""}${lbl}</span>`;
-    }).join("");
-
-    // Quando avanca da Onda 1 para 2 ou 2 para 3 durante combate, da drop intermediario
-    const isRunning = /Pausar/i.test(document.getElementById("start")?.textContent || "");
-    if(isRunning && wIdx > 0){
-      const sig = `${rank}_w${wIdx}`;
-      if(clearedKey !== sig){
-        clearedKey = sig;
-        const prev = list[wIdx - 1];
-        addXP(prev.xp);
-        const mEl = document.getElementById("sage-msg");
-        if(mEl) mEl.innerHTML = `[ ONDA ${wIdx}/3 CONCLUÍDA ] <b>${prev.name}</b> derrotado! Você ganhou <b>+${prev.xp} XP</b> e avançou para <b>${wave.name}</b>!`;
-      }
-    }
-  }
-
-  updateWaves();
-  setInterval(updateWaves, 500);
-})();
-</script>
-<style id="arena-v101-css">
-.sa-tabs{display:flex;gap:6px;margin-bottom:8px}
-.sa-tab{flex:1;padding:6px 4px;border-radius:8px;border:1px solid rgba(168,85,247,.35);background:rgba(15,23,42,.8);color:#cbd5e1;font-size:10.5px;font-weight:900;text-align:center}
-.sa-tab.on{background:linear-gradient(90deg,rgba(147,51,234,.45),rgba(56,189,248,.35));border-color:#c084fc;color:#fff}
-.sa-grid-40{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:245px;overflow-y:auto;padding-right:2px}
-.sa-slot{padding:7px 4px;border-radius:10px;text-align:center;background:#080a12;border:1px solid rgba(255,255,255,.08)}
-.sa-slot.ok{background:linear-gradient(180deg,rgba(139,92,246,.26),rgba(15,23,42,.95));border-color:rgba(192,132,252,.8);box-shadow:0 0 10px rgba(168,85,247,.3)}
-.sa-slot.eq{border-color:#38bdf8;box-shadow:0 0 12px rgba(56,189,248,.55)}
-.sa-s-ico{font-size:18px;line-height:1.1}
-.sa-s-nm{font-size:9px;font-weight:800;color:#e2e8f0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sa-s-st{font-size:8px;font-weight:900;color:#a855f7;margin-top:1px}
-</style>
-<script id="arena-v101-js">
-(function(){
-  if(window.__ARENA_V101) return; window.__ARENA_V101 = true;
-  const DB120 = {
-    E: [
-      "🐍 Kasaka Venenoso","🐺 Lycan Alfa de Prata","🕷️ Aranha Rainha Raizan","🐗 Javali Blindado","🧌 Troll da Caverna",
-      "🦎 Lagarto Escama Rubra","🦇 Morcego Vampiro","🦂 Escorpião do Deserto","🐊 Jacaré Obsidiana","🐻 Urso Colossal",
-      "🧟 Goblin Chefe Zarak","🦴 Esqueleto Espadachim","👻 Espectro da Névoa","🐍 Víbora de Fogo","🐺 Lobo Sombrio Rengar",
-      "🦀 Caranguejo de Rocha","🐝 Vespa Gigante","🐗 Presa de Aço","🦎 Basilisco Jovem","🧌 Ogro Batedor",
-      "🦇 Gárgula de Pedra","🦂 Ferrão Tóxico","🐍 Naja Carmesim","🐺 Fera das Sombras","🕷️ Tecelã Abissal",
-      "🧟 Xamã Goblin","🦴 Cavaleiro Decaído","🐊 Hidra Menor","🐻 Garra de Ferro","🦎 Camaleão Fantasma",
-      "🐗 Titã da Floresta","🧌 Guarda de Granito","🦇 Senhor Morcego","🦂 Rei das Dunas","🐍 Serpente de Gelo",
-      "🐺 Caçador Noturno","🕷️ Viúva Rubra","🧟 Capitão Orc","🦴 Ceifador Ósseo","🐊 Dragão de Lama"
-    ],
-    B: [
-      "⚔️ Cavaleiro Igris","🧙‍♂️ Orc Xamã Kargalgan","❄️ Elfo de Gelo Baruka","🛡️ Guardião Metus","👹 Ogro Carmesim",
-      "🗡️ Assassino Sombrio","🔥 Salamandra Infernal","⚡ Cavaleiro Trovão","🧊 Yeti Rei Glacial","🪨 Golem de Mitril",
-      "🧛 Lorde Vampiro Varek","🐉 Wyvern Tempestade","🪓 Carrasco de Ferro","🔮 Arquimago Vazio","🦂 Imperador Escorpião",
-      "🦁 Quimera 3 Cabeças","🐺 Fenrir Sombrio","🕷️ Aracne Matriarca","💀 Necromante Malakor","🛡️ Paladino Caído",
-      "🔥 Ifrit Chama Negra","❄️ Valquíria de Gelo","⚡ Grifo Relâmpago","🌪️ Elemental do Caos","🗡️ Samurai Fantasma",
-      "👹 Oni Quatro Braços","🐉 Drake Obsidiana","🧙‍♂️ Feiticeiro Abissal","🪓 Bárbaro Sanguinário","🪨 Colosso Rúnico",
-      "🧛 Conde Carmesim","🦂 Guardião de Areia","🦁 Manticora Tóxica","💀 Lich Catacumbas","🛡️ Sentinela Real",
-      "🔥 Cérbero Infernal","❄️ Bruxa do Inverno","⚡ Leviatã Menor","🗡️ Duelista Etéreo","👑 Campeão da Arena"
-    ],
-    S: [
-      "👑 Rei Formiga Beru","🔥 Baran Monarca Chamas","🐉 Kamish Dragão Ruína","🏛️ Arquiteto Cartenon","❄️ Monarca da Geada",
-      "🦷 Monarca das Presas","⚙️ Monarca de Ferro","☠️ Monarca das Pragas","🌌 Arauto do Abismo","⚔️ Marechal Bellion",
-      "🔥 Dragão Ignis","⚡ Deus Trovão Raijin","🌑 Cavaleiro do Vazio","👑 Imperador Demônio","🐉 Tiamat Primordial",
-      "💀 Anjo Azrael","🧊 Titã Zero Absoluto","🔥 Fênix Imortal","🌌 Devorador Estrelas","⚔️ General Ashborn",
-      "🏛️ Estátua de Deus","🐉 Bahamut Sombrio","☠️ Senhor da Peste","⚡ Tempestade Eterna","👑 Rei Lich Supremo",
-      "🔥 Balrog do Núcleo","❄️ Leviatã Abissal","🌑 Sombra Primordial","🗡️ Lâmina do Infinito","🌌 Guardião Dimensional",
-      "🐉 Dragão Esqueleto","💀 Ceifador de Almas","🔥 Soberano Solar","⚙️ Colosso Mecânico","👑 Tirano Carmesim",
-      "⚡ Fúria Celestial","🧊 Imperatriz Glacial","🌑 Demônio do Eclipse","🏛️ Juiz do Santuário","🔥 Apocalipse Rubro"
-    ]
-  };
-  let curTab = "B";
-
-  function getUnlockedList(){
-    let arr = [];
-    try{ arr = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
-    let old = {};
-    try{ old = JSON.parse(localStorage.getItem("rym_shadows")||"{}"); }catch(e){}
-    if(old.E && !arr.includes("🐍 Kasaka Venenoso")) arr.push("🐍 Kasaka Venenoso");
-    if(old.B && !arr.includes("⚔️ Cavaleiro Igris")) arr.push("⚔️ Cavaleiro Igris");
-    if(old.S && !arr.includes("👑 Rei Formiga Beru")) arr.push("👑 Rei Formiga Beru");
-    return arr;
-  }
-
-  function unlockBossName(name){
-    if(!name) return;
-    const arr = getUnlockedList();
-    if(!arr.includes(name)){
-      arr.push(name);
-      localStorage.setItem("rym_shadows_120", JSON.stringify(arr));
-    }
-  }
-
-  function render120Grimoire(){
-    const box = document.getElementById("shadow-army-v97");
-    if(!box) return;
-
-    const unlocked = getUnlockedList();
-    const count = unlocked.length;
-    const effPct = count * 10;
-    const eq = localStorage.getItem("rym_shadow_eq") || "";
-
-    const cf = document.getElementById("crossfire-info");
-    if(cf){
-      cf.innerHTML = count >= 120
-        ? `👑 <b>MONARCA ABSOLUTO (120/120):</b> <b>1.200% Eficiência</b> — Dungeons em <b>2 segundos</b>!`
-        : `👻 <b>${count}/120 Sombras</b> • Eficiência: <b>+${effPct}%</b> (120/120 = 1.200% • 2s!)`;
-    }
-
-    const list = DB120[curTab] || DB120.B;
-    const cE = DB120.E.filter(x => unlocked.includes(x)).length;
-    const cB = DB120.B.filter(x => unlocked.includes(x)).length;
-    const cS = DB120.S.filter(x => unlocked.includes(x)).length;
-    const slotsHtml = list.map(full => {
-      const ok = unlocked.includes(full);
-      const parts = full.split(" ");
-      const ico = ok ? parts[0] : "🔒";
-      const nm = ok ? parts.slice(1).join(" ") : "Selada";
-      return `<div class="sa-slot ${ok ? "ok" : ""} ${ok && eq === full ? "eq" : ""}" data-bname="${full}">
-        <div class="sa-s-ico">${ico}</div>
-        <div class="sa-s-nm">${nm}</div>
-        <div class="sa-s-st">${ok ? "+10% EF" : "Rank " + curTab}</div>
-      </div>`;
-    }).join("");
-
-    const patrolStart = parseInt(localStorage.getItem("rym_patrol_ts")||"0", 10);
-    let patrolTxt = `🌑 Enviar ${count} Sombra(s) em Patrulha AFK`;
-    if(patrolStart > 0){
-      const mins = Math.floor((Date.now() - patrolStart) / 60000);
-      patrolTxt = mins >= 1 ? `✨ Coletar Patrulha (${Math.min(600, mins * 10 * Math.max(1,count))} XP!)` : "⏳ Patrulha em curso... (volte em 1m+)";
-    }
-
-    box.innerHTML = `
-      <div class="sa-head">
-        <span class="sa-title">👻 EXÉRCITO (${count}/120)</span>
-        <span class="sa-cp">⚡ ${effPct}% EF</span>
-      </div>
-      <div class="sa-tabs">
-        <button type="button" class="sa-tab ${curTab==="E"?"on":""}" data-rtab="E">Rank E (${cE}/40)</button>
-        <button type="button" class="sa-tab ${curTab==="B"?"on":""}" data-rtab="B">Rank B (${cB}/40)</button>
-        <button type="button" class="sa-tab ${curTab==="S"?"on":""}" data-rtab="S">Rank S (${cS}/40)</button>
-      </div>
-      <div class="sa-grid-40">${slotsHtml}</div>
-      <button id="sa-patrol-btn" type="button">${patrolTxt}</button>
-    `;
-
-    box.querySelectorAll(".sa-tab").forEach(tb => {
-      tb.onclick = () => { curTab = tb.dataset.rtab; render120Grimoire(); };
-    });
-
-    box.querySelectorAll(".sa-slot.ok").forEach(sl => {
-      sl.onclick = () => {
-        const bn = sl.dataset.bname;
-        localStorage.setItem("rym_shadow_eq", bn);
-        const a = document.getElementById("arise-audio") || new Audio("sjw_arise.mp3");
-        a.currentTime = 0; a.play().catch(()=>{});
-        if(navigator.vibrate) navigator.vibrate([60,30,100]);
-        const mEl = document.getElementById("sage-msg");
-        if(mEl) mEl.innerHTML = `[ INVOCAÇÃO ] <b>${bn}</b> ergueu-se das sombras! Eficiência atual do Exército: <b>+${effPct}%</b>.`;
-        render120Grimoire();
-      };
-    });
-    const pBtn = document.getElementById("sa-patrol-btn");
-    if(pBtn){
-      pBtn.onclick = () => {
-        if(count === 0){ alert("Extraia pelo menos 1 sombra derrotando um Boss!"); return; }
-        const st = parseInt(localStorage.getItem("rym_patrol_ts")||"0", 10);
-        if(!st){ localStorage.setItem("rym_patrol_ts", String(Date.now())); render120Grimoire(); return; }
-        const mins = Math.floor((Date.now() - st) / 60000);
-        if(mins < 1){ alert("Suas sombras acabaram de partir!"); return; }
-        const gain = Math.min(600, mins * 10 * count);
-        localStorage.removeItem("rym_patrol_ts");
-        for(let i=0; i<localStorage.length; i++){
-          const k = localStorage.key(i)||"";
-          if(/xp|bank/i.test(k)){
-            const cur = parseInt(localStorage.getItem(k)||"0", 10);
-            if(!isNaN(cur)) localStorage.setItem(k, String(cur + gain));
-          }
-        }
-        const mEl = document.getElementById("sage-msg");
-        if(mEl) mEl.innerHTML = `[ PATRULHA CONCLUÍDA ] Suas <b>${count} sombras</b> trouxeram <b>+${gain} XP</b>!`;
-        render120Grimoire();
-      };
-    }
-  }
-
-  document.addEventListener("click", function(e){
-    const btn = e.target.closest("button");
-    if(!btn) return;
-    const txt = btn.textContent || "";
-    if(/Testar Som|Extracao/i.test(txt)){
-      const on = document.querySelector(".pill.on")?.textContent || "";
-      const r = /Rank\s*S/i.test(on) ? "S" : (/Rank\s*E/i.test(on) ? "E" : "B");
-      const curBoss = localStorage.getItem("rym_cur_boss_" + r) || DB120[r][0];
-      unlockBossName(curBoss);
-      render120Grimoire();
-    }
-    if(/Entrar no Portal/i.test(txt)){
-      setTimeout(() => {
-        const count = getUnlockedList().length;
-        if(count <= 0) return;
-        const p = (document.getElementById("clock")?.textContent || "25:00").split(":");
-        const baseSec = (parseInt(p[0],10)||0)*60 + (parseInt(p[1],10)||0);
-        if(baseSec <= 2) return;
-        const mult = 1 + (count * 0.10);
-        const finalSec = count >= 120 ? 2 : Math.max(2, Math.round(baseSec / mult));
-        document.getElementById("clock").textContent = String(Math.floor(finalSec/60)).padStart(2,"0") + ":" + String(finalSec%60).padStart(2,"0");
-        localStorage.setItem("rym_portal_end_ts", String(Date.now() + finalSec * 1000));
-      }, 60);
-    }
-  }, true);
-
-  render120Grimoire();
-  setInterval(render120Grimoire, 2500);
-})();
-</script>
-
 <style id="arena-v102-css">
 nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   background:#080912 !important;
