@@ -2685,36 +2685,32 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) mount(); });
 })();
 </script>
-<script id="rym-v61-js">
+<script id="rym-v62-js">
 (function(){
   function placeDecreeRank(){
     const xp = parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
-    // Pega o LVL real mostrado na barra EXPERIENCIA se existir, ou calcula
     const expTxt = (document.body.innerText.match(/p\/\s*LV\s*(\d+)/i)||[]);
     const lv = expTxt[1] ? Math.max(1, parseInt(expTxt[1],10)-1) : Math.max(1, Math.floor(Math.sqrt(xp/100)));
-    let rk = "🌀 RANK E";
-    if(xp>=50000) rk="👑 BLOOD MONARCH • RANK S";
-    else if(xp>=25000) rk="🔥 RANK S";
-    else if(xp>=12000) rk="⚡ RANK A";
-    else if(xp>=5000) rk="💠 RANK B";
-    else if(xp>=2000) rk="🛡️ RANK C";
+
+    let cls = "⚔️ CAÇADOR", rnk = "RANK E";
+    if(xp>=50000){ cls="👑 BLOOD MONARCH"; rnk="RANK S"; }
+    else if(xp>=25000){ cls="🔥 LORDE SOMBRIO"; rnk="RANK S"; }
+    else if(xp>=12000){ cls="⚡ COMANDANTE"; rnk="RANK A"; }
+    else if(xp>=5000){ cls="💠 CAVALEIRO"; rnk="RANK B"; }
+    else if(xp>=2000){ cls="🛡️ GUERREIRO"; rnk="RANK C"; }
 
     let box = document.getElementById("rym-decree-rank");
     if(!box){
-      // Acha o cabecalho exato [ IMPERIAL DECREE ... ]
       const hdr = [...document.querySelectorAll("div,h1,h2,h3,p,span")].find(el =>
         el.children.length === 0 && /IMPERIAL DECREE/i.test(el.textContent||"")
       );
       if(!hdr) return;
       box = document.createElement("div");
       box.id = "rym-decree-rank";
-      box.style.cssText = "margin:8px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(244,63,94,.12);border:1px solid rgba(251,191,36,.5);display:flex;justify-content:space-between;align-items:center;gap:8px";
-      box.innerHTML = '<span id="dr-lvl" style="font-size:12px;font-weight:900;color:#7dd3fc;letter-spacing:.5px"></span><span id="dr-rnk" style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.6);color:#fde68a"></span>';
+      box.style.cssText = "margin:8px 0 12px;padding:8px 12px;border-radius:12px;background:rgba(244,63,94,.12);border:1px solid rgba(251,191,36,.55);display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;letter-spacing:.6px";
       hdr.insertAdjacentElement("afterend", box);
     }
-    const l = document.getElementById("dr-lvl"), r = document.getElementById("dr-rnk");
-    if(l) l.textContent = "⚡ LVL " + lv + " • " + xp + " XP";
-    if(r) r.textContent = rk;
+    box.innerHTML = `<span style="color:#7dd3fc">LVL ${lv}</span><span style="color:#64748b">•</span><span style="color:#fda4af">${cls}</span><span style="color:#64748b">•</span><span style="color:#fde68a">${rnk}</span>`;
   }
   placeDecreeRank();
   setInterval(placeDecreeRank, 1000);
