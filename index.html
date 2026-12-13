@@ -2898,17 +2898,44 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
-<script id="rym-v81-js">
+<style id="rym-v87-css">
+#rym-decree-rank{
+  background:linear-gradient(135deg,#180c18,#101324) !important;
+  border:1.5px solid rgba(244,63,94,.65) !important;
+  box-shadow:0 0 16px rgba(244,63,94,.18) !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  display:block !important;
+}
+#rym-xp-track-v87{
+  display:grid;
+  grid-template-columns:repeat(24,1fr);
+  gap:2px;
+  height:13px;
+  margin-top:8px;
+  padding:2px;
+  border-radius:5px;
+  background:#070a14;
+  border:1px solid rgba(244,63,94,.45);
+}
+#rym-xp-track-v87 > div{
+  border-radius:2px;
+  min-height:7px;
+}
+</style>
+<script id="rym-v87-js">
 (function(){
-  if(window.__RYM_V81) return; window.__RYM_V81 = true;
+  if(window.__RYM_V87) return; window.__RYM_V87 = true;
 
-  const SEG_COLORS = [
-    "#ef4444","#ef4444","#f43f5e","#f97316","#f97316","#fb923c",
-    "#f59e0b","#f59e0b","#eab308","#eab308","#facc15","#a3e635",
-    "#84cc16","#4ade80","#22c55e","#10b981","#06b6d4","#38bdf8"
+  const COLS = [
+    "#f43f5e","#f43f5e","#f43f5e","#fb7185","#f97316","#f97316",
+    "#fb923c","#fb923c","#f59e0b","#f59e0b","#eab308","#eab308",
+    "#facc15","#a3e635","#84cc16","#4ade80","#4ade80","#22c55e",
+    "#22c55e","#10b981","#06b6d4","#06b6d4","#38bdf8","#60a5fa"
   ];
+  let lastSig = "";
 
-  function renderCleanBar(){
+  function syncStable(){
     const label = [...document.querySelectorAll("*")].find(el =>
       el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
     );
@@ -2916,45 +2943,51 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
 
     const m = label.textContent.match(/(\d+)\s*XP\s*\((\d+)\s*\/\s*(\d+)\s*p\/\s*LV\s*(\d+)\)/i);
     if(!m) return;
-    const inLv = parseInt(m[2], 10);
-    const req = Math.max(1, parseInt(m[3], 10));
-    const curLv = Math.max(1, parseInt(m[4], 10) - 1);
+    const inLv = parseInt(m[2],10), req = Math.max(1, parseInt(m[3],10)), curLv = Math.max(1, parseInt(m[4],10) - 1);
     const ratio = Math.max(0, Math.min(1, inLv / req));
+    const lit = inLv <= 0 ? 0 : Math.max(2, Math.min(24, Math.round(ratio * 24)));
 
-    const lvSpan = [...document.querySelectorAll("#rym-decree-rank span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
+    // Garante que o card RANK S esteja sempre visivel logo acima dos cards DEV/INT/STR/FOC
+    const rankBox = document.getElementById("rym-decree-rank");
+    const devLbl = [...document.querySelectorAll("div,span,p")].find(el => el.children.length === 0 && /\bDEV\b/.test(el.textContent||""));
+    const statsGrid = devLbl?.closest("div")?.parentElement;
+    if(rankBox && statsGrid && rankBox.nextElementSibling !== statsGrid){
+      statsGrid.insertAdjacentElement("beforebegin", rankBox);
+    }
+    const lvSpan = rankBox && [...rankBox.querySelectorAll("span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
     if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
 
+    // Cria trilho unico de 24 blocos
     const row = label.closest("div");
     const oldTrack = row && row.nextElementSibling;
     if(!oldTrack) return;
+    if(oldTrack.id !== "rym-xp-track-v87") oldTrack.style.display = "none";
 
-    let track = document.getElementById("rym-xp-track-v81");
+    let track = document.getElementById("rym-xp-track-v87");
     if(!track){
-      oldTrack.style.display = "none";
       track = document.createElement("div");
-      track.id = "rym-xp-track-v81";
-      track.style.cssText = "display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:12px;margin-top:8px;padding:2px;border-radius:4px;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.12)";
-      for(let k=0; k<24; k++){
-        const pill = document.createElement("div");
-        pill.style.cssText = "border-radius:1.5px;transition:all .2s ease";
-        track.appendChild(pill);
-      }
+      track.id = "rym-xp-track-v87";
+      for(let k=0; k<24; k++) track.appendChild(document.createElement("div"));
       oldTrack.insertAdjacentElement("afterend", track);
     }
 
-    const lit = inLv <= 0 ? 0 : Math.max(1, Math.min(24, Math.round(ratio * 24)));
+    const sig = `${lit}|${curLv}`;
+    if(sig === lastSig) return;
+    lastSig = sig;
+
     [...track.children].forEach((c, idx) => {
       if(idx < lit){
-        const col = SEG_COLORS[Math.min(SEG_COLORS.length-1, Math.floor(idx*18/24))];
+        const col = COLS[idx];
         c.style.background = col;
-        c.style.boxShadow = `0 0 7px ${col}99`;
+        c.style.boxShadow = `0 0 6px ${col}`;
       } else {
-        c.style.background = "rgba(255,255,255,0.07)";
+        c.style.background = "rgba(255,255,255,0.08)";
         c.style.boxShadow = "none";
       }
     });
   }
 
+  // Reaplica pool limpo de 10 missoes sem loop
   const POOL = [
     ["Escrever ou refatorar 1 script no Termux", 90],
     ["Estudar 20 min de arquitetura, IA ou APIs", 85],
@@ -2967,40 +3000,22 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     ["Manter 45 min sem abrir redes sociais", 90],
     ["Treino fisico rapido (flexoes e agachamentos)", 80],
     ["Resolver 1 bug ou pendencia de codigo", 100],
-    ["Hidratacao + alongamento rapido (10 min)", 60],
-    ["Revisar metas, XP e atributos do dia", 70],
-    ["Ler 15 paginas tecnicas ou documentacao", 75],
-    ["Otimizar performance ou layout de uma tela", 90],
-    ["Planejar os 3 proximos passos do projeto", 80]
+    ["Hidratacao + alongamento rapido (10 min)", 60]
   ];
 
-  function dealFresh10(){
-    const keep = /bank|xp|title|predator|essence|relic|shadow|sage|portal|strike|rank|stat|attr/i;
-    for(let i = localStorage.length - 1; i >= 0; i--){
-      const k = localStorage.key(i) || "";
-      if(!keep.test(k) && /quest|miss|v52|done|check|daily/i.test(k)) localStorage.removeItem(k);
-    }
+  function dealClean(){
     const cards = [...document.querySelectorAll(".rym-q-card")];
     if(!cards.length) return;
-    const shuffled = [...POOL].sort(() => Math.random() - 0.5).slice(0, cards.length);
+    const list = [...POOL].sort(() => Math.random() - 0.5).slice(0, cards.length);
     cards.forEach((card, idx) => {
-      const [title, xp] = shuffled[idx] || ["Completar tarefa tecnica", 80];
+      const [t, xp] = list[idx] || ["Tarefa tecnica", 80];
       card.classList.remove("done");
-      card.style.opacity = "1";
       card.dataset.qxp = String(xp);
       delete card.dataset.v69Done;
       delete card.dataset.v75Strike;
-
-      const txtEl = [...card.querySelectorAll("div,span,p")].find(el =>
-        el.children.length === 0 && (el.textContent||"").trim().length > 8 && !/^\+?\d+\s*XP|Feito/i.test(el.textContent||"")
-      );
-      if(txtEl){
-        txtEl.textContent = title;
-        txtEl.style.textDecoration = "none";
-      }
-      const btnEl = [...card.querySelectorAll("button,span,div")].find(el =>
-        el.children.length === 0 && (/^\+?\d+\s*XP/i.test((el.textContent||"").trim()) || /Feito/i.test(el.textContent||""))
-      );
+      const txtEl = [...card.querySelectorAll("div,span,p")].find(el => el.children.length === 0 && (el.textContent||"").trim().length > 8 && !/^\+?\d+\s*XP|Feito/i.test(el.textContent||""));
+      if(txtEl){ txtEl.textContent = t; txtEl.style.textDecoration = "none"; }
+      const btnEl = [...card.querySelectorAll("button,span,div")].find(el => el.children.length === 0 && (/^\+?\d+\s*XP/i.test((el.textContent||"").trim()) || /Feito/i.test(el.textContent||"")));
       if(btnEl) btnEl.textContent = `+${xp} XP`;
     });
   }
@@ -3008,81 +3023,13 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   document.addEventListener("click", function(e){
     const btn = e.target.closest("button,[role='button']");
     if(btn && /Novas Miss/i.test(btn.textContent || "")){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      dealFresh10();
+      e.preventDefault(); e.stopImmediatePropagation(); dealClean();
     }
   }, true);
 
-  renderCleanBar();
-  setInterval(renderCleanBar, 300);
-  setTimeout(dealFresh10, 200);
-  setTimeout(dealFresh10, 900);
-})();
-</script>
-<style id="rym-v86-css">
-#rym-decree-rank{
-  background:linear-gradient(135deg,#180c18,#101324) !important;
-  border:1.5px solid rgba(244,63,94,.65) !important;
-  box-shadow:0 0 18px rgba(244,63,94,.2) !important;
-  transition:none !important;
-}
-#rym-xp-track-v81{
-  grid-template-columns:repeat(28,1fr) !important;
-  gap:2px !important;
-  height:14px !important;
-  padding:2.5px !important;
-  border-radius:6px !important;
-  background:#070a14 !important;
-  border:1px solid rgba(244,63,94,.45) !important;
-}
-#rym-xp-track-v81 > div{
-  border-radius:2px !important;
-  min-height:7px !important;
-}
-</style>
-<script id="rym-v86-js">
-(function(){
-  if(window.__RYM_V86) return; window.__RYM_V86 = true;
-  const COLS = [
-    "#f43f5e","#f43f5e","#f43f5e","#f43f5e","#fb7185",
-    "#f97316","#f97316","#f97316","#fb923c","#fb923c",
-    "#f59e0b","#f59e0b","#eab308","#eab308","#facc15",
-    "#a3e635","#84cc16","#4ade80","#4ade80","#22c55e",
-    "#22c55e","#10b981","#14b8a6","#06b6d4","#06b6d4",
-    "#38bdf8","#38bdf8","#60a5fa"
-  ];
-
-  function paintXp(){
-    const label = [...document.querySelectorAll("*")].find(el =>
-      el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
-    );
-    const track = document.getElementById("rym-xp-track-v81");
-    if(!label || !track) return;
-
-    while(track.children.length < 28) track.appendChild(document.createElement("div"));
-    const m = label.textContent.match(/(\d+)\s*XP\s*\((\d+)\s*\/\s*(\d+)/i);
-    if(!m) return;
-    const inLv = parseInt(m[2],10), req = Math.max(1, parseInt(m[3],10));
-    const ratio = Math.max(0, Math.min(1, inLv / req));
-    const lit = inLv <= 0 ? 0 : Math.max(2, Math.min(28, Math.round(ratio * 28)));
-
-    [...track.children].forEach((c, idx) => {
-      if(idx < lit){
-        const col = COLS[idx] || "#f43f5e";
-        c.style.background = col;
-        c.style.boxShadow = `0 0 8px ${col}`;
-        c.style.opacity = "1";
-      } else {
-        c.style.background = "rgba(255,255,255,0.08)";
-        c.style.boxShadow = "none";
-        c.style.opacity = "1";
-      }
-    });
-  }
-
-  paintXp();
-  setInterval(paintXp, 350);
+  new MutationObserver(syncStable).observe(document.body, {childList:true, subtree:true, characterData:true});
+  syncStable();
+  setTimeout(dealClean, 300);
 })();
 </script>
 </body>
