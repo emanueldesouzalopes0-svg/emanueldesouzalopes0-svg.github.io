@@ -712,5 +712,27 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   setInterval(ensureBoxAndBoss, 500);
 })();
 </script>
+<script id="arena-v107-js">
+(function(){
+  if(window.__ARENA_V107) return; window.__ARENA_V107 = true;
+
+  function syncSageEfficiency(){
+    let arr = [];
+    try{ arr = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
+    const effTotal = 100 + (arr.length * 10); // Base 100% + 10% por sombra (ate 1300% com 120/120)
+
+    const statLine = [...document.querySelectorAll("div,span,p")].find(el =>
+      el.children.length === 0 && /Eficiência:\s*\d+%/i.test(el.textContent || "")
+    );
+    if(statLine){
+      const updated = statLine.textContent.replace(/Eficiência:\s*\d+%/i, `Eficiência: ${effTotal}%`);
+      if(statLine.textContent !== updated) statLine.textContent = updated;
+    }
+  }
+
+  syncSageEfficiency();
+  setInterval(syncSageEfficiency, 600);
+})();
+</script>
 </body>
 </html>
