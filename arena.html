@@ -695,7 +695,7 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     const pool = BOSSES[rank];
     let cur = localStorage.getItem("rym_cur_boss_" + rank);
     if(!cur || !pool.includes(cur)){
-      cur = pool[Math.floor(Math.random() * pool.length)];
+      const unl = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); const rem = pool.filter(b => !unl.includes(b)); const src = rem.length ? rem : pool; cur = src[Math.floor(Math.random() * src.length)];
       localStorage.setItem("rym_cur_boss_" + rank, cur);
     }
     const bossEl = [...document.querySelectorAll("div,span,h1,h2,h3")].find(el =>
@@ -710,7 +710,7 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
       const on = document.querySelector(".pill.on")?.textContent || "";
       const rank = /Rank\s*S/i.test(on) ? "S" : (/Rank\s*E/i.test(on) ? "E" : "B");
       const pool = BOSSES[rank];
-      localStorage.setItem("rym_cur_boss_" + rank, pool[Math.floor(Math.random() * pool.length)]);
+      const unl = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); const rem = pool.filter(b => !unl.includes(b)); const src = rem.length ? rem : pool; localStorage.setItem("rym_cur_boss_" + rank, src[Math.floor(Math.random() * src.length)]);
     }
   }, true);
 
