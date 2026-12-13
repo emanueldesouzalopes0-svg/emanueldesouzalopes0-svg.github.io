@@ -638,8 +638,8 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
     if(!btn) return;
     const txt = btn.textContent || "";
     if(/Testar Som|Extracao/i.test(txt)){
-      const on = document.querySelector(".pill.on")?.textContent || "";
-      const r = /Rank\s*S/i.test(on) ? "S" : (/Rank\s*E/i.test(on) ? "E" : "B");
+      const bodyTxt = document.body.innerText || "";
+      const r = /12\.000|45:00/.test(bodyTxt) ? "S" : (/1\.500|15:00/.test(bodyTxt) ? "E" : "B");
       const curBoss = localStorage.getItem("rym_cur_boss_" + r) || DB120[r][0];
       unlockBossName(curBoss);
       render120Grimoire();
@@ -684,8 +684,8 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
       oldBox.insertAdjacentElement("afterend", b);
     }
 
-    const on = document.querySelector(".pill.on")?.textContent || "";
-    const rank = /Rank\s*S/i.test(on) ? "S" : (/Rank\s*E/i.test(on) ? "E" : "B");
+    const bodyTxt = document.body.innerText || "";
+    const rank = /12\.000|45:00/.test(bodyTxt) ? "S" : (/1\.500|15:00/.test(bodyTxt) ? "E" : "B");
     const pool = BOSSES[rank];
     let cur = localStorage.getItem("rym_cur_boss_" + rank);
     if(!cur || !pool.includes(cur)){
@@ -808,8 +808,8 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   }
 
   function lockTopBossLine(){
-    const on = document.querySelector(".pill.on")?.textContent || "";
-    const rank = /Rank\s*S/i.test(on) ? "S" : (/Rank\s*E/i.test(on) ? "E" : "B");
+    const bodyTxt = document.body.innerText || "";
+    const rank = /12\.000|45:00/.test(bodyTxt) ? "S" : (/1\.500|15:00/.test(bodyTxt) ? "E" : "B");
     const xpTxt = rank === "S" ? "+320 XP" : (rank === "E" ? "+90 XP" : "+150 XP");
     const boss = getUnextractedBoss(rank);
 
