@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rymuro Arena</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:#070510;color:#f8fafc;font-family:system-ui,sans-serif;padding:16px 14px 110px}
+.card{background:rgba(16,12,28,.95);border:1px solid rgba(244,63,94,.45);border-radius:16px;padding:15px;margin-bottom:14px}
+.tag{font-size:11px;letter-spacing:1.5px;color:#fb7185;font-weight:800;text-transform:uppercase;margin-bottom:8px}
+.gates{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.gbtn{padding:10px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#cbd5e1;font-size:12px;font-weight:800;text-align:center}
+.gbtn.active{border-color:#fb7185;background:rgba(244,63,94,.25);color:#fff}
+.btn{width:100%;padding:13px;border-radius:12px;border:1px solid #fb7185;background:linear-gradient(135deg,#be123c,#881337);color:#fff;font-weight:900;font-size:14px;margin-top:8px}
+.army{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.unit{padding:12px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0c0916;text-align:center;font-size:12px}
+.unit.ok{border-color:#a855f7;box-shadow:0 0 15px rgba(168,85,247,.35)}
+.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:92%;max-width:420px;background:rgba(14,11,24,.96);border:1px solid rgba(244,63,94,.5);border-radius:22px;display:grid;grid-template-columns:repeat(5,1fr);padding:8px;gap:6px;z-index:999}
+.dock a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:14px;text-decoration:none;font-size:21px;background:rgba(255,255,255,.04)}
+.dock a.on{background:rgba(244,63,94,.25);border:1px solid #fb7185}
+</style>
+</head>
+<body>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div><div style="font-size:10px;letter-spacing:2px;color:#fb7185;font-weight:900">[ DUNGEON & SOMBRAS ]</div><div style="font-size:20px;font-weight:900">⚔️ Arena do Monarca</div></div>
+    <a href="index.html" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;font-size:12px;font-weight:800">← Voltar</a>
+  </div>
+  <div class="card">
+    <div class="tag">🌀 Portais de Dungeon & Boss Raid</div>
+    <div class="gates"><div class="gbtn" data-g="E">🌀 Rank E<br><small>15m • +90 XP</small></div><div class="gbtn active" data-g="B">🔥 Rank B<br><small>25m • +150 XP</small></div><div class="gbtn" data-g="S">💀 Rank S<br><small>45m • +320 XP</small></div></div>
+    <div id="binfo" style="font-size:13px;color:#cbd5e1;text-align:center">Chefe: <b>Igris, Comandante Sangrento</b> • <b style="color:#4ade80">+150 XP</b></div>
+    <div id="clock" style="font-size:40px;font-weight:900;text-align:center;margin:10px 0;letter-spacing:2px">25:00</div>
+    <button id="start" class="btn">⚔️ Entrar no Portal (25:00)</button>
+    <button id="test" class="btn" style="background:rgba(251,191,36,.12);border-color:#fbbf24;color:#fde047;font-size:12px;padding:10px">🔊 Testar Som & Extracao</button>
+  </div>
+  <div class="card"><div class="tag">👻 Exercito das Sombras ("Erga-se")</div><div id="army" class="army"></div></div>
+  <div class="dock"><a href="index.html">🕒</a><a href="index.html">👑</a><a href="index.html">📊</a><a href="arena.html" class="on">⚔️</a><a href="index.html">🎯</a></div>
+<script>
+const G={E:{rank:"Rank E",sec:900,xp:90,boss:"Kasaka, Serpente Venenosa",icon:"🐍",name:"Kasaka"},B:{rank:"Rank B",sec:1500,xp:150,boss:"Igris, Comandante Sangrento",icon:"⚔️",name:"Igris"},S:{rank:"Rank S",sec:2700,xp:320,boss:"Beru, Rei das Formigas",icon:"👑",name:"Beru"}};
+let cur="B",rem=1500,tid=null;
+const getA=()=>{try{return JSON.parse(localStorage.getItem("rym_shadow_army")||"{}")}catch(e){return{}}};
+function rA(){const a=getA();document.getElementById("army").innerHTML=Object.entries(G).map(([k,g])=>`<div class="unit ${a[k]?"ok":""}"><div style="font-size:24px">${a[k]?g.icon:"🔒"}</div><div style="font-weight:900;margin-top:4px">${a[k]?g.name:g.rank}</div></div>`).join("");}
+function fx(){try{if(navigator.vibrate)navigator.vibrate([120,60,240]);const C=window.AudioContext||window.webkitAudioContext,c=new C(),t=c.currentTime;[110,440,554.37,659.25,880].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i?"triangle":"sawtooth";o.frequency.setValueAtTime(f,t+i*.1);g.gain.setValueAtTime(.001,t+i*.1);g.gain.exponentialRampToValueAtTime(.22,t+i*.1+.03);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.45);o.connect(g);g.connect(c.destination);o.start(t+i*.1);o.stop(t+i*.1+.48);});}catch(e){}}
+document.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>{if(tid){clearInterval(tid);tid=null;}cur=b.dataset.g;const g=G[cur];rem=g.sec;document.querySelectorAll(".gbtn").forEach(x=>x.classList.toggle("active",x===b));const m=String(Math.floor(rem/60)).padStart(2,"0");document.getElementById("clock").textContent=m+":00";document.getElementById("binfo").innerHTML=`Chefe: <b>${g.boss}</b> • <b style="color:#4ade80">+${g.xp} XP</b>`;document.getElementById("start").textContent=`⚔️ Entrar no Portal (${m}:00)`;});
+document.getElementById("start").onclick=function(){if(tid){clearInterval(tid);tid=null;this.textContent="⚔️ Retomar Combate";return;}this.textContent="⏸️ Pausar Combate";tid=setInterval(()=>{rem--;const m=String(Math.floor(rem/60)).padStart(2,"0"),s=String(rem%60).padStart(2,"0");document.getElementById("clock").textContent=m+":"+s;if(rem<=0){clearInterval(tid);tid=null;const g=G[cur];rem=g.sec;localStorage.setItem("rym_bank_v12",String(parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+g.xp));localStorage.setItem("rym_man_xp",String(parseInt(localStorage.getItem("rym_man_xp")||"0",10)+g.xp));const a=getA();a[cur]={name:g.boss,at:Date.now()};localStorage.setItem("rym_shadow_army",JSON.stringify(a));rA();fx();this.textContent=`👻 Sombra Extraida! (+${g.xp} XP)`;}} ,1000);};
+document.getElementById("test").onclick=fx;rA();
+</script>
+</body>
+</html>
