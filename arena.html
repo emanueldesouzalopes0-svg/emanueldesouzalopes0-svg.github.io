@@ -712,15 +712,20 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   setInterval(ensureBoxAndBoss, 500);
 })();
 </script>
-<script id="arena-v107-js">
+<script id="arena-v108-js">
 (function(){
-  if(window.__ARENA_V107) return; window.__ARENA_V107 = true;
+  if(window.__ARENA_V108) return; window.__ARENA_V108 = true;
 
   function syncSageEfficiency(){
-    let arr = [];
+    let arr = [], old = {};
     try{ arr = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
-    const effTotal = 100 + (arr.length * 10); // Base 100% + 10% por sombra (ate 1300% com 120/120)
+    try{ old = JSON.parse(localStorage.getItem("rym_shadows")||"{}"); }catch(e){}
+    if(old.E && !arr.includes("🐍 Kasaka Venenoso")) arr.push("🐍 Kasaka Venenoso");
+    if(old.B && !arr.includes("⚔️ Cavaleiro Igris")) arr.push("⚔️ Cavaleiro Igris");
+    if(old.S && !arr.includes("👑 Rei Formiga Beru")) arr.push("👑 Rei Formiga Beru");
+    if(arr.length) localStorage.setItem("rym_shadows_120", JSON.stringify(arr));
 
+    const effTotal = 100 + (arr.length * 10);
     const statLine = [...document.querySelectorAll("div,span,p")].find(el =>
       el.children.length === 0 && /Eficiência:\s*\d+%/i.test(el.textContent || "")
     );
@@ -731,7 +736,7 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   }
 
   syncSageEfficiency();
-  setInterval(syncSageEfficiency, 600);
+  setInterval(syncSageEfficiency, 500);
 })();
 </script>
 </body>
