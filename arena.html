@@ -30,11 +30,13 @@ body{margin:0;background:#070510;color:#f8fafc;font-family:system-ui,sans-serif;
     <div class="tag">🌀 Portais de Dungeon & Boss Raid</div>
     <div class="gates"><div class="gbtn" data-g="E">🌀 Rank E<br><small>15m • +90 XP</small></div><div class="gbtn active" data-g="B">🔥 Rank B<br><small>25m • +150 XP</small></div><div class="gbtn" data-g="S">💀 Rank S<br><small>45m • +320 XP</small></div></div>
     <div id="binfo" style="font-size:13px;color:#cbd5e1;text-align:center">Chefe: <b>Igris, Comandante Sangrento</b> • <b style="color:#4ade80">+150 XP</b></div>
+    <div id="boss-hp-wrap" style="margin:10px 0 6px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#fda4af;margin-bottom:4px"><span>🩸 HP DO CHEFE</span><span id="boss-hp-txt">4.500 / 4.500 (100%)</span></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(244,63,94,.45)"><div id="boss-hp-bar" style="height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f43f5e);transition:width .4s ease"></div></div></div>
     <div id="clock" style="font-size:40px;font-weight:900;text-align:center;margin:10px 0;letter-spacing:2px">25:00</div>
     <button id="start" class="btn">⚔️ Entrar no Portal (25:00)</button>
     <button id="test" class="btn" style="background:rgba(251,191,36,.12);border-color:#fbbf24;color:#fde047;font-size:12px;padding:10px">🔊 Testar Som & Extracao</button>
   </div>
   <div class="card"><div class="tag">👻 Exercito das Sombras ("Erga-se")</div><div id="army" class="army"></div></div>
+  <div id="sage-card" class="card" style="border-color:rgba(56,189,248,.55);background:rgba(10,18,34,.95)"><div class="tag" style="color:#38bdf8">🔵 HABILIDADE ÚNICA: GRANDE SÁBIO</div><div id="sage-msg" style="font-size:12.5px;color:#bae6fd;line-height:1.45">[ AVISO ] Sistema de análise pronto, Rymuro. Aguardando conclusão do próximo Portal para relatório de combate.</div><div id="sage-stats" style="margin-top:8px;font-size:11px;font-weight:800;color:#7dd3fc">Raids: 0 • Dano Total: 0 • Eficiência: 100%</div></div>
   <div class="dock"><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">🕒</a><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">👑</a><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">📊</a><a href="arena.html" class="on">⚔️</a><a href="index.html" onclick="event.preventDefault();window.location.replace('index.html?t='+Date.now());">🎯</a></div>
 <script>
 const G={E:{rank:"Rank E",sec:900,xp:90,boss:"Kasaka, Serpente Venenosa",icon:"🐍",name:"Kasaka"},B:{rank:"Rank B",sec:1500,xp:150,boss:"Igris, Comandante Sangrento",icon:"⚔️",name:"Igris"},S:{rank:"Rank S",sec:2700,xp:320,boss:"Beru, Rei das Formigas",icon:"👑",name:"Beru"}};
@@ -45,6 +47,63 @@ const SFX=new Audio("sjw_arise.mp3?v=72");SFX.preload="auto";function fx(){try{i
 document.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>{if(tid){clearInterval(tid);tid=null;}cur=b.dataset.g;const g=G[cur];rem=g.sec;document.querySelectorAll(".gbtn").forEach(x=>x.classList.toggle("active",x===b));const m=String(Math.floor(rem/60)).padStart(2,"0");document.getElementById("clock").textContent=m+":00";document.getElementById("binfo").innerHTML=`Chefe: <b>${g.boss}</b> • <b style="color:#4ade80">+${g.xp} XP</b>`;document.getElementById("start").textContent=`⚔️ Entrar no Portal (${m}:00)`;});
 document.getElementById("start").onclick=function(){if(tid){clearInterval(tid);tid=null;this.textContent="⚔️ Retomar Combate";return;}this.textContent="⏸️ Pausar Combate";tid=setInterval(()=>{rem--;const m=String(Math.floor(rem/60)).padStart(2,"0"),s=String(rem%60).padStart(2,"0");document.getElementById("clock").textContent=m+":"+s;if(rem<=0){clearInterval(tid);tid=null;const g=G[cur];rem=g.sec;localStorage.setItem("rym_bank_v12",String(parseInt(localStorage.getItem("rym_bank_v12")||"350",10)+g.xp));localStorage.setItem("rym_man_xp",String(parseInt(localStorage.getItem("rym_man_xp")||"0",10)+g.xp));const a=getA();a[cur]={name:g.boss,at:Date.now()};localStorage.setItem("rym_shadow_army",JSON.stringify(a));rA();fx();this.textContent=`👻 Sombra Extraida! (+${g.xp} XP)`;}} ,1000);};
 document.getElementById("test").onclick=fx;rA();
+</script>
+<script id="arena-v73-js">
+(function(){
+  const HP_MAX = {E:1500, B:4500, S:12000};
+  const SEC_MAX = {E:900, B:1500, S:2700};
+
+  function getStats(){
+    try{ return JSON.parse(localStorage.getItem("rym_sage_stats")||'{"raids":0,"dmg":0,"last":""}'); }
+    catch(e){ return {raids:0,dmg:0,last:""}; }
+  }
+
+  function renderSage(){
+    const st = getStats();
+    const sEl = document.getElementById("sage-stats");
+    const mEl = document.getElementById("sage-msg");
+    if(sEl) sEl.textContent = `Raids: ${st.raids} • Dano Total: ${st.dmg.toLocaleString("pt-BR")} • Eficiência: ${Math.min(200, 100 + st.raids*5)}%`;
+    if(mEl && st.last) mEl.innerHTML = st.last;
+  }
+
+  function syncBossHp(){
+    const act = document.querySelector(".gbtn.active");
+    const k = act ? act.dataset.g : "B";
+    const maxHp = HP_MAX[k] || 4500;
+    const maxSec = SEC_MAX[k] || 1500;
+    const clk = (document.getElementById("clock")?.textContent || "25:00").split(":");
+    const remSec = (parseInt(clk[0],10)||0)*60 + (parseInt(clk[1],10)||0);
+    const ratio = Math.max(0, Math.min(1, remSec / maxSec));
+    const curHp = Math.round(maxHp * ratio);
+    const pct = Math.round(ratio * 100);
+
+    const bar = document.getElementById("boss-hp-bar");
+    const txt = document.getElementById("boss-hp-txt");
+    if(bar){
+      bar.style.width = pct + "%";
+      bar.style.background = pct <= 25 ? "linear-gradient(90deg,#f59e0b,#ef4444)" : "linear-gradient(90deg,#ef4444,#f43f5e)";
+    }
+    if(txt) txt.textContent = `${curHp.toLocaleString("pt-BR")} / ${maxHp.toLocaleString("pt-BR")} (${pct}%)`;
+
+    // Detecta vitoria quando o botao muda para "Sombra Extraida!"
+    const stBtn = document.getElementById("start");
+    if(stBtn && /Sombra Extraida/i.test(stBtn.textContent||"") && !stBtn.dataset.v73Logged){
+      stBtn.dataset.v73Logged = "1";
+      const st = getStats();
+      st.raids += 1;
+      st.dmg += maxHp;
+      st.last = `[ AVISO DO GRANDE SÁBIO ] Análise concluída: Chefe <b>Rank ${k}</b> subjugado com sucesso (${maxHp.toLocaleString("pt-BR")} de dano). Extração de sombra confirmada!`;
+      localStorage.setItem("rym_sage_stats", JSON.stringify(st));
+      renderSage();
+    } else if(stBtn && !/Sombra Extraida/i.test(stBtn.textContent||"")){
+      stBtn.dataset.v73Logged = "";
+    }
+  }
+
+  renderSage();
+  syncBossHp();
+  setInterval(syncBossHp, 500);
+})();
 </script>
 </body>
 </html>
