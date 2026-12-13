@@ -423,5 +423,52 @@ document.getElementById("test").onclick=fx;rA();
   setInterval(renderShadowArmy, 3000);
 })();
 </script>
+<script id="arena-v98-js">
+(function(){
+  if(window.__ARENA_V98) return; window.__ARENA_V98 = true;
+
+  function unlockShadowRank(rank){
+    let sh = {};
+    try{ sh = JSON.parse(localStorage.getItem("rym_shadows")||"{}"); }catch(e){}
+    if(!sh[rank]){
+      sh[rank] = true;
+      localStorage.setItem("rym_shadows", JSON.stringify(sh));
+    }
+  }
+
+  function syncExtractedShadows(){
+    // 1. Verifica se o Grande Sabio ou o historico ja registrou vitoria/extracao
+    const sageTxt = document.getElementById("sage-msg")?.textContent || "";
+    const raidsTxt = document.body.innerText || "";
+    if(/Rank\s*E\s+subjugado/i.test(sageTxt)) unlockShadowRank("E");
+    if(/Rank\s*B\s+subjugado/i.test(sageTxt) || /Raids:\s*[1-9]/i.test(raidsTxt)) unlockShadowRank("B");
+    if(/Rank\s*S\s+subjugado/i.test(sageTxt)) unlockShadowRank("S");
+
+    // 2. Sincroniza qualquer chave antiga de sombras no localStorage
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || "";
+      if(/shadow|sombra|raid/i.test(k) && k !== "rym_shadows" && k !== "rym_shadow_eq" && k !== "rym_shadow_strikes"){
+        const val = localStorage.getItem(k) || "";
+        if(/"E"\s*:\s*true|kasaka/i.test(val)) unlockShadowRank("E");
+        if(/"B"\s*:\s*true|igris/i.test(val)) unlockShadowRank("B");
+        if(/"S"\s*:\s*true|beru/i.test(val)) unlockShadowRank("S");
+      }
+    }
+  }
+
+  // Intercepta tambem o botao "Testar Som & Extracao" e o fim de combate para gravar a sombra na hora
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button");
+    if(btn && /Testar Som|Extracao/i.test(btn.textContent || "")){
+      const activeRank = document.querySelector(".pill.on")?.textContent || "";
+      const r = /Rank\s*S/i.test(activeRank) ? "S" : (/Rank\s*E/i.test(activeRank) ? "E" : "B");
+      unlockShadowRank(r);
+    }
+  }, true);
+
+  syncExtractedShadows();
+  setInterval(syncExtractedShadows, 800);
+})();
+</script>
 </body>
 </html>
