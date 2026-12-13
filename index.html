@@ -2883,5 +2883,20 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   setInterval(() => applyXpGain(0), 900);
 })();
 </script>
+<script id="rym-v75-home-js">
+(function(){
+  if(window.__RYM_V75H) return; window.__RYM_V75H = true;
+  document.addEventListener("click", function(e){
+    const card = e.target.closest(".rym-q-card");
+    const btn = !card && e.target.closest("button,[role='button'],div");
+    const hit = card || (btn && !btn.closest(".rym-q-card") && /\+\d+\s*XP/i.test(btn.textContent||"") && btn.offsetHeight < 90 && btn);
+    if(hit && !hit.dataset.v75Strike){
+      hit.dataset.v75Strike = "1";
+      const cur = parseInt(localStorage.getItem("rym_shadow_strikes")||"0", 10);
+      localStorage.setItem("rym_shadow_strikes", String(cur + 1));
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
