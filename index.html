@@ -2685,8 +2685,14 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) mount(); });
 })();
 </script>
-<script id="rym-v62-js">
+<script id="rym-v63-js">
 (function(){
+  const TITLES = [
+    "🐺 Caçador Solitário",
+    "👑 Soberano das Sombras",
+    "🔥 Devorador de Bosses",
+    "⚡ Arquiteto do Sistema"
+  ];
   function placeDecreeRank(){
     const xp = parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
     const expTxt = (document.body.innerText.match(/p\/\s*LV\s*(\d+)/i)||[]);
@@ -2699,6 +2705,9 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     else if(xp>=5000){ cls="💠 CAVALEIRO"; rnk="RANK B"; }
     else if(xp>=2000){ cls="🛡️ GUERREIRO"; rnk="RANK C"; }
 
+    const tIdx = parseInt(localStorage.getItem("rym_title_idx")||"0",10) % TITLES.length;
+    const curTitle = TITLES[tIdx];
+
     let box = document.getElementById("rym-decree-rank");
     if(!box){
       const hdr = [...document.querySelectorAll("div,h1,h2,h3,p,span")].find(el =>
@@ -2707,10 +2716,25 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
       if(!hdr) return;
       box = document.createElement("div");
       box.id = "rym-decree-rank";
-      box.style.cssText = "margin:8px 0 12px;padding:8px 12px;border-radius:12px;background:rgba(244,63,94,.12);border:1px solid rgba(251,191,36,.55);display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;letter-spacing:.6px";
+      box.style.cssText = "margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(168,85,247,.14));border:1px solid rgba(251,191,36,.6);box-shadow:0 0 16px rgba(244,63,94,.18);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;user-select:none";
+      box.onclick = () => {
+        const next = (parseInt(localStorage.getItem("rym_title_idx")||"0",10) + 1) % TITLES.length;
+        localStorage.setItem("rym_title_idx", String(next));
+        placeDecreeRank();
+      };
       hdr.insertAdjacentElement("afterend", box);
     }
-    box.innerHTML = `<span style="color:#7dd3fc">LVL ${lv}</span><span style="color:#64748b">•</span><span style="color:#fda4af">${cls}</span><span style="color:#64748b">•</span><span style="color:#fde68a">${rnk}</span>`;
+    box.innerHTML = `
+      <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:900;letter-spacing:.6px">
+        <span style="color:#7dd3fc">LVL ${lv}</span>
+        <span style="color:#64748b">•</span>
+        <span style="color:#fda4af">${cls}</span>
+        <span style="color:#64748b">•</span>
+        <span style="color:#fde68a">${rnk}</span>
+      </div>
+      <div style="font-size:10.5px;font-weight:800;color:#c4b5fd;letter-spacing:.8px;text-transform:uppercase">
+        [ TÍTULO: ${curTitle} ] <span style="opacity:.6;font-size:9px">(toque p/ trocar)</span>
+      </div>`;
   }
   placeDecreeRank();
   setInterval(placeDecreeRank, 1000);
