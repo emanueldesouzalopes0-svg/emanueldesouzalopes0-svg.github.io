@@ -2914,20 +2914,33 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   color:#f43f5e !important;
 }
 #rym-xp-track-v88{
-  display:grid !important;
-  grid-template-columns:repeat(24,1fr) !important;
-  gap:2px !important;
-  height:14px !important;
+  display:flex !important;
+  align-items:center !important;
+  position:relative !important;
+  height:16px !important;
   margin-top:8px !important;
-  padding:2.5px !important;
-  border-radius:5px !important;
+  padding:2px !important;
+  border-radius:999px !important;
   background:#070a14 !important;
-  border:1px solid rgba(244,63,94,.5) !important;
+  border:1px solid rgba(244,63,94,.55) !important;
+  overflow:hidden !important;
 }
-#rym-xp-track-v88 > div{
-  border-radius:2px !important;
-  min-height:7px !important;
-  opacity:1 !important;
+#rym-xp-fill-v90{
+  height:100% !important;
+  width:0%;
+  border-radius:999px !important;
+  background:linear-gradient(90deg,#f43f5e 0%,#f97316 35%,#eab308 65%,#22c55e 85%,#38bdf8 100%) !important;
+  box-shadow:0 0 12px rgba(244,63,94,.65) !important;
+  transition:width .35s ease !important;
+}
+#rym-xp-pct-v90{
+  position:absolute !important;
+  right:8px !important;
+  font-size:10px !important;
+  font-weight:900 !important;
+  color:#f8fafc !important;
+  text-shadow:0 1px 3px #000 !important;
+  letter-spacing:.4px !important;
 }
 #rym-dock-solid{
   background:#080912 !important;
@@ -2973,35 +2986,16 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     if(!m) return;
     const inLv = parseInt(m[2],10), req = Math.max(1, parseInt(m[3],10)), curLv = Math.max(1, parseInt(m[4],10) - 1);
     const ratio = Math.max(0, Math.min(1, inLv / req));
-    const lit = Math.max(3, Math.min(24, Math.round(ratio * 24)));
-
-    const rankBox = document.getElementById("rym-decree-rank");
-    const lvSpan = rankBox && [...rankBox.querySelectorAll("span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
-    if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
-
-    const row = label.closest("div");
-    const oldTrack = row && row.nextElementSibling;
-    if(!oldTrack) return;
-    if(oldTrack.id !== "rym-xp-track-v88") oldTrack.style.display = "none";
-
-    let track = document.getElementById("rym-xp-track-v88");
-    if(!track){
-      track = document.createElement("div");
-      track.id = "rym-xp-track-v88";
-      for(let k=0; k<24; k++) track.appendChild(document.createElement("div"));
-      oldTrack.insertAdjacentElement("afterend", track);
+    const pct = (ratio * 100).toFixed(1);
+    let fill = document.getElementById("rym-xp-fill-v90");
+    let pctEl = document.getElementById("rym-xp-pct-v90");
+    if(!fill || !pctEl){
+      track.innerHTML = '<div id="rym-xp-fill-v90"></div><span id="rym-xp-pct-v90">0.0%</span>';
+      fill = document.getElementById("rym-xp-fill-v90");
+      pctEl = document.getElementById("rym-xp-pct-v90");
     }
-
-    [...track.children].forEach((c, idx) => {
-      if(idx < lit){
-        const col = COLS[idx];
-        c.style.background = col;
-        c.style.boxShadow = `0 0 6px ${col}`;
-      } else {
-        c.style.background = "rgba(255,255,255,0.08)";
-        c.style.boxShadow = "none";
-      }
-    });
+    fill.style.width = Math.max(1.5, ratio * 100) + "%";
+    pctEl.textContent = pct + "%";
   }
 
   // Sorteio limpo das 10 missoes sem marcar Feito sozinho
