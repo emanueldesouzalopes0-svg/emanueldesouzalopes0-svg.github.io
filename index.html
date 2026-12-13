@@ -2898,5 +2898,56 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
+<script id="rym-v76-js">
+(function(){
+  if(window.__RYM_V76) return; window.__RYM_V76 = true;
+
+  function syncVisualBar(){
+    const label = [...document.querySelectorAll("*")].find(el =>
+      el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
+    );
+    if(!label) return;
+
+    const m = label.textContent.match(/(\d+)\s*XP\s*\((\d+)\s*\/\s*(\d+)\s*p\/\s*LV\s*(\d+)\)/i);
+    if(!m) return;
+    const inLv = parseInt(m[2], 10);
+    const req = Math.max(1, parseInt(m[3], 10));
+    const nextLv = parseInt(m[4], 10);
+    const curLv = Math.max(1, nextLv - 1);
+    const ratio = Math.max(0, Math.min(1, inLv / req));
+
+    // Sincroniza o LVL no card superior (LVL XX • BLOOD MONARCH • RANK S)
+    const lvSpan = [...document.querySelectorAll("#rym-decree-rank span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
+    if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
+
+    // Localiza a linha EXPERIENCIA e o proximo elemento irmao (onde ficam os bloquinhos da barra)
+    const headerRow = label.closest("div");
+    const track = headerRow && headerRow.nextElementSibling;
+    if(!track) return;
+
+    const cells = [...track.children];
+    if(cells.length >= 5){
+      const lit = Math.max(inLv > 0 ? 1 : 0, Math.round(ratio * cells.length));
+      cells.forEach((c, idx) => {
+        if(idx < lit){
+          c.style.opacity = "1";
+          c.style.filter = "none";
+          if(getComputedStyle(c).backgroundColor === "rgba(0, 0, 0, 0)"){
+            c.style.background = idx < cells.length * 0.4 ? "#ef4444" : (idx < cells.length * 0.75 ? "#f97316" : "#eab308");
+          }
+        } else {
+          c.style.opacity = "0.14";
+          c.style.filter = "grayscale(1)";
+        }
+      });
+    } else if(cells.length === 1){
+      cells[0].style.width = (ratio * 100).toFixed(1) + "%";
+    }
+  }
+
+  syncVisualBar();
+  setInterval(syncVisualBar, 400);
+})();
+</script>
 </body>
 </html>
