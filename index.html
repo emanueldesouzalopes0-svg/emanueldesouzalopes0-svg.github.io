@@ -2898,34 +2898,48 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
-<style id="rym-v87-css">
-#rym-decree-rank{
-  background:linear-gradient(135deg,#180c18,#101324) !important;
-  border:1.5px solid rgba(244,63,94,.65) !important;
-  box-shadow:0 0 16px rgba(244,63,94,.18) !important;
+<style id="rym-v88-css">
+#rym-decree-rank, #rym-decree-rank *{
   visibility:visible !important;
   opacity:1 !important;
-  display:block !important;
+  transition:none !important;
+  animation:none !important;
 }
-#rym-xp-track-v87{
-  display:grid;
-  grid-template-columns:repeat(24,1fr);
-  gap:2px;
-  height:13px;
-  margin-top:8px;
-  padding:2px;
-  border-radius:5px;
-  background:#070a14;
-  border:1px solid rgba(244,63,94,.45);
+#rym-decree-rank{
+  background:#130c1a !important;
+  border:1.5px solid rgba(244,63,94,.7) !important;
+  box-shadow:0 0 18px rgba(244,63,94,.22) !important;
 }
-#rym-xp-track-v87 > div{
-  border-radius:2px;
-  min-height:7px;
+#rym-decree-rank span:last-child{
+  color:#f43f5e !important;
+}
+#rym-xp-track-v88{
+  display:grid !important;
+  grid-template-columns:repeat(24,1fr) !important;
+  gap:2px !important;
+  height:14px !important;
+  margin-top:8px !important;
+  padding:2.5px !important;
+  border-radius:5px !important;
+  background:#070a14 !important;
+  border:1px solid rgba(244,63,94,.5) !important;
+}
+#rym-xp-track-v88 > div{
+  border-radius:2px !important;
+  min-height:7px !important;
+  opacity:1 !important;
+}
+#rym-dock-solid{
+  background:#080912 !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border:1.5px solid rgba(244,63,94,.65) !important;
+  box-shadow:0 -6px 26px rgba(0,0,0,.98) !important;
 }
 </style>
-<script id="rym-v87-js">
+<script id="rym-v88-js">
 (function(){
-  if(window.__RYM_V87) return; window.__RYM_V87 = true;
+  if(window.__RYM_V88) return; window.__RYM_V88 = true;
 
   const COLS = [
     "#f43f5e","#f43f5e","#f43f5e","#fb7185","#f97316","#f97316",
@@ -2933,9 +2947,23 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     "#facc15","#a3e635","#84cc16","#4ade80","#4ade80","#22c55e",
     "#22c55e","#10b981","#06b6d4","#06b6d4","#38bdf8","#60a5fa"
   ];
-  let lastSig = "";
 
-  function syncStable(){
+  function lockUI(){
+    // 1. Trava a dock inferior com fundo solido escuro
+    const dock = [...document.querySelectorAll("div,nav,footer")].find(el => {
+      const cs = getComputedStyle(el);
+      return (cs.position === "fixed" || cs.position === "sticky") && el.querySelectorAll("button,a,img,svg").length >= 4 && el.getBoundingClientRect().top > window.innerHeight * 0.65;
+    });
+    if(dock && dock.id !== "rym-dock-solid") dock.id = "rym-dock-solid";
+
+    // 2. Esconde bolinhas de paginacao soltas no topo se existirem
+    [...document.querySelectorAll("div")].forEach(el => {
+      if(el.children.length >= 6 && el.children.length <= 12 && el.getBoundingClientRect().top < 260 && el.offsetHeight < 45 && !el.innerText.trim()){
+        el.style.display = "none";
+      }
+    });
+
+    // 3. Atualiza barra EXPERIENCIA e LVL sem nunca apagar
     const label = [...document.querySelectorAll("*")].find(el =>
       el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
     );
@@ -2945,35 +2973,24 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     if(!m) return;
     const inLv = parseInt(m[2],10), req = Math.max(1, parseInt(m[3],10)), curLv = Math.max(1, parseInt(m[4],10) - 1);
     const ratio = Math.max(0, Math.min(1, inLv / req));
-    const lit = inLv <= 0 ? 0 : Math.max(2, Math.min(24, Math.round(ratio * 24)));
+    const lit = Math.max(3, Math.min(24, Math.round(ratio * 24)));
 
-    // Garante que o card RANK S esteja sempre visivel logo acima dos cards DEV/INT/STR/FOC
     const rankBox = document.getElementById("rym-decree-rank");
-    const devLbl = [...document.querySelectorAll("div,span,p")].find(el => el.children.length === 0 && /\bDEV\b/.test(el.textContent||""));
-    const statsGrid = devLbl?.closest("div")?.parentElement;
-    if(rankBox && statsGrid && rankBox.nextElementSibling !== statsGrid){
-      statsGrid.insertAdjacentElement("beforebegin", rankBox);
-    }
     const lvSpan = rankBox && [...rankBox.querySelectorAll("span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
     if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
 
-    // Cria trilho unico de 24 blocos
     const row = label.closest("div");
     const oldTrack = row && row.nextElementSibling;
     if(!oldTrack) return;
-    if(oldTrack.id !== "rym-xp-track-v87") oldTrack.style.display = "none";
+    if(oldTrack.id !== "rym-xp-track-v88") oldTrack.style.display = "none";
 
-    let track = document.getElementById("rym-xp-track-v87");
+    let track = document.getElementById("rym-xp-track-v88");
     if(!track){
       track = document.createElement("div");
-      track.id = "rym-xp-track-v87";
+      track.id = "rym-xp-track-v88";
       for(let k=0; k<24; k++) track.appendChild(document.createElement("div"));
       oldTrack.insertAdjacentElement("afterend", track);
     }
-
-    const sig = `${lit}|${curLv}`;
-    if(sig === lastSig) return;
-    lastSig = sig;
 
     [...track.children].forEach((c, idx) => {
       if(idx < lit){
@@ -2987,7 +3004,7 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     });
   }
 
-  // Reaplica pool limpo de 10 missoes sem loop
+  // Sorteio limpo das 10 missoes sem marcar Feito sozinho
   const POOL = [
     ["Escrever ou refatorar 1 script no Termux", 90],
     ["Estudar 20 min de arquitetura, IA ou APIs", 85],
@@ -3013,6 +3030,7 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
       card.dataset.qxp = String(xp);
       delete card.dataset.v69Done;
       delete card.dataset.v75Strike;
+      delete card.dataset.userClicked;
       const txtEl = [...card.querySelectorAll("div,span,p")].find(el => el.children.length === 0 && (el.textContent||"").trim().length > 8 && !/^\+?\d+\s*XP|Feito/i.test(el.textContent||""));
       if(txtEl){ txtEl.textContent = t; txtEl.style.textDecoration = "none"; }
       const btnEl = [...card.querySelectorAll("button,span,div")].find(el => el.children.length === 0 && (/^\+?\d+\s*XP/i.test((el.textContent||"").trim()) || /Feito/i.test(el.textContent||"")));
@@ -3027,9 +3045,9 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     }
   }, true);
 
-  new MutationObserver(syncStable).observe(document.body, {childList:true, subtree:true, characterData:true});
-  syncStable();
-  setTimeout(dealClean, 300);
+  lockUI();
+  setInterval(lockUI, 600);
+  setTimeout(dealClean, 250);
 })();
 </script>
 </body>
