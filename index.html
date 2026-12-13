@@ -3050,5 +3050,58 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   setTimeout(dealClean, 250);
 })();
 </script>
+<script id="rym-v89-js">
+(function(){
+  if(window.__RYM_V89) return; window.__RYM_V89 = true;
+
+  function forceUncheckAll(){
+    // Limpa chaves antigas de conclusao no localStorage sem tocar no XP
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || "";
+      if(/rym_q_v52_/i.test(k)){
+        try{
+          const o = JSON.parse(localStorage.getItem(k)||"null");
+          if(o && Array.isArray(o.done) && o.done.length){
+            o.done = [];
+            localStorage.setItem(k, JSON.stringify(o));
+          }
+        }catch(e){}
+      }
+    }
+
+    document.querySelectorAll(".rym-q-card").forEach(card => {
+      if(card.dataset.manualDone === "1") return;
+      card.classList.remove("done");
+      delete card.dataset.v69Done;
+      delete card.dataset.v75Strike;
+      const xp = card.dataset.qxp || (card.textContent.match(/\+(\d+)\s*XP/i)||[])[1] || "80";
+      const txtEl = [...card.querySelectorAll("div,span,p")].find(el => el.children.length === 0 && (el.textContent||"").trim().length > 8 && !/^\+?\d+\s*XP|Feito/i.test(el.textContent||""));
+      if(txtEl) txtEl.style.textDecoration = "none";
+      const pill = [...card.querySelectorAll("button,span,div")].find(el => el.children.length === 0 && /Feito/i.test(el.textContent||""));
+      if(pill) pill.textContent = `+${xp} XP`;
+    });
+  }
+
+  // Marca como manual APENAS quando voce realmente clicar na missao
+  document.addEventListener("click", function(e){
+    const card = e.target.closest(".rym-q-card");
+    if(card){
+      card.dataset.manualDone = "1";
+      return;
+    }
+    const btn = e.target.closest("button,[role='button']");
+    if(btn && /Novas Miss/i.test(btn.textContent || "")){
+      document.querySelectorAll(".rym-q-card").forEach(c => delete c.dataset.manualDone);
+      setTimeout(forceUncheckAll, 50);
+      setTimeout(forceUncheckAll, 300);
+    }
+  }, true);
+
+  // Roda apos o carregamento completo do V52
+  setTimeout(forceUncheckAll, 150);
+  setTimeout(forceUncheckAll, 600);
+  setTimeout(forceUncheckAll, 1300);
+})();
+</script>
 </body>
 </html>
