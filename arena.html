@@ -739,49 +739,6 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
   setInterval(syncSageEfficiency, 500);
 })();
 </script>
-<script id="arena-v109-js">
-(function(){
-  if(window.__ARENA_V109) return; window.__ARENA_V109 = true;
-
-  const FALLBACKS = {
-    E:["🐍 Kasaka Venenoso","🐺 Lycan Alfa de Prata","🕷️ Aranha Rainha Raizan","🐗 Javali Blindado","🧌 Troll da Caverna","🦎 Lagarto Escama Rubra","🦇 Morcego Vampiro","🦂 Escorpião do Deserto","🐊 Jacaré Obsidiana","🐻 Urso Colossal","🧟 Goblin Chefe Zarak","🦴 Esqueleto Espadachim","👻 Espectro da Névoa","🐍 Víbora de Fogo","🐺 Lobo Sombrio Rengar","🦀 Caranguejo de Rocha","🐝 Vespa Gigante","🐗 Presa de Aço","🦎 Basilisco Jovem","🧌 Ogro Batedor","🦇 Gárgula de Pedra","🦂 Ferrão Tóxico","🐍 Naja Carmesim","🐺 Fera das Sombras","🕷️ Tecelã Abissal","🧟 Xamã Goblin","🦴 Cavaleiro Decaído","🐊 Hidra Menor","🐻 Garra de Ferro","🦎 Camaleão Fantasma","🐗 Titã da Floresta","🧌 Guarda de Granito","🦇 Senhor Morcego","🦂 Rei das Dunas","🐍 Serpente de Gelo","🐺 Caçador Noturno","🕷️ Viúva Rubra","🧟 Capitão Orc","🦴 Ceifador Ósseo","🐊 Dragão de Lama"],
-    B:["⚔️ Cavaleiro Igris","🧙‍♂️ Orc Xamã Kargalgan","❄️ Elfo de Gelo Baruka","🛡️ Guardião Metus","👹 Ogro Carmesim","🗡️ Assassino Sombrio","🔥 Salamandra Infernal","⚡ Cavaleiro Trovão","🧊 Yeti Rei Glacial","🪨 Golem de Mitril","🧛 Lorde Vampiro Varek","🐉 Wyvern Tempestade","🪓 Carrasco de Ferro","🔮 Arquimago Vazio","🦂 Imperador Escorpião","🦁 Quimera 3 Cabeças","🐺 Fenrir Sombrio","🕷️ Aracne Matriarca","💀 Necromante Malakor","🛡️ Paladino Caído","🔥 Ifrit Chama Negra","❄️ Valquíria de Gelo","⚡ Grifo Relâmpago","🌪️ Elemental do Caos","🗡️ Samurai Fantasma","👹 Oni Quatro Braços","🐉 Drake Obsidiana","🧙‍♂️ Feiticeiro Abissal","🪓 Bárbaro Sanguinário","🪨 Colosso Rúnico","🧛 Conde Carmesim","🦂 Guardião de Areia","🦁 Manticora Tóxica","💀 Lich Catacumbas","🛡️ Sentinela Real","🔥 Cérbero Infernal","❄️ Bruxa do Inverno","⚡ Leviatã Menor","🗡️ Duelista Etéreo","👑 Campeão da Arena"],
-    S:["👑 Rei Formiga Beru","🔥 Baran Monarca Chamas","🐉 Kamish Dragão Ruína","🏛️ Arquiteto Cartenon","❄️ Monarca da Geada","🦷 Monarca das Presas","⚙️ Monarca de Ferro","☠️ Monarca das Pragas","🌌 Arauto do Abismo","⚔️ Marechal Bellion","🔥 Dragão Ignis","⚡ Deus Trovão Raijin","🌑 Cavaleiro do Vazio","👑 Imperador Demônio","🐉 Tiamat Primordial","💀 Anjo Azrael","🧊 Titã Zero Absoluto","🔥 Fênix Imortal","🌌 Devorador Estrelas","⚔️ General Ashborn","🏛️ Estátua de Deus","🐉 Bahamut Sombrio","☠️ Senhor da Peste","⚡ Tempestade Eterna","👑 Rei Lich Supremo","🔥 Balrog do Núcleo","❄️ Leviatã Abissal","🌑 Sombra Primordial","🗡️ Lâmina do Infinito","🌌 Guardião Dimensional","🐉 Dragão Esqueleto","💀 Ceifador de Almas","🔥 Soberano Solar","⚙️ Colosso Mecânico","👑 Tirano Carmesim","⚡ Fúria Celestial","🧊 Imperatriz Glacial","🌑 Demônio do Eclipse","🏛️ Juiz do Santuário","🔥 Apocalipse Rubro"]
-  };
-
-  function unlockShadow(name){
-    let arr = [];
-    try{ arr = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
-    if(name && !arr.includes(name)){
-      arr.push(name);
-      localStorage.setItem("rym_shadows_120", JSON.stringify(arr));
-    }
-  }
-
-  // Libera imediatamente a Kasaka Venenoso da sua vitoria Rank E
-  unlockShadow("🐍 Kasaka Venenoso");
-
-  let lastSage = "";
-  function watchVictory(){
-    const sage = document.getElementById("sage-msg")?.textContent || "";
-    if(sage && sage !== lastSage && /subjugado com sucesso|Extração de sombra confirmada/i.test(sage)){
-      lastSage = sage;
-      const r = /Rank\s*S/i.test(sage) ? "S" : (/Rank\s*E/i.test(sage) ? "E" : "B");
-      const curBoss = localStorage.getItem("rym_cur_boss_" + r) || FALLBACKS[r][0];
-      unlockShadow(curBoss);
-
-      // Ja sorteia o proximo Boss inedito daquele Rank
-      const arr = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]");
-      const rem = FALLBACKS[r].filter(b => !arr.includes(b));
-      const src = rem.length ? rem : FALLBACKS[r];
-      localStorage.setItem("rym_cur_boss_" + r, src[Math.floor(Math.random() * src.length)]);
-    }
-  }
-
-  watchVictory();
-  setInterval(watchVictory, 500);
-})();
-</script>
 <script id="arena-v112-js">
 (function(){
   if(window.__ARENA_V112) return; window.__ARENA_V112 = true;
@@ -837,6 +794,38 @@ nav, footer, [style*="position:fixed"], [style*="position: fixed"]{
 
   syncTopBoss();
   setInterval(syncTopBoss, 200);
+})();
+</script>
+<script id="arena-v113-js">
+(function(){
+  if(window.__ARENA_V113) return; window.__ARENA_V113 = true;
+
+  // Reseta uma unica vez para as suas 2 sombras reais conquistadas (Igris + Kasaka)
+  if(!localStorage.getItem("rym_v113_real2")){
+    localStorage.setItem("rym_shadows_120", JSON.stringify(["⚔️ Cavaleiro Igris", "🐍 Kasaka Venenoso"]));
+    localStorage.setItem("rym_v113_real2", "1");
+  }
+
+  // So extrai sombra NOVA quando o cronometro zerar de verdade durante um combate ativo
+  let prevClock = "";
+  setInterval(() => {
+    const clk = (document.getElementById("clock")?.textContent || "").trim();
+    if(prevClock && prevClock !== "00:00" && clk === "00:00"){
+      const startTxt = document.getElementById("start")?.textContent || "";
+      const rank = /45:00/.test(startTxt) ? "S" : (/15:00/.test(startTxt) ? "E" : "B");
+      const curBoss = localStorage.getItem("rym_cur_boss_" + rank);
+      if(curBoss){
+        let arr = [];
+        try{ arr = JSON.parse(localStorage.getItem("rym_shadows_120")||"[]"); }catch(e){}
+        if(!arr.includes(curBoss)){
+          arr.push(curBoss);
+          localStorage.setItem("rym_shadows_120", JSON.stringify(arr));
+        }
+        localStorage.removeItem("rym_cur_boss_" + rank);
+      }
+    }
+    prevClock = clk;
+  }, 400);
 })();
 </script>
 </body>
