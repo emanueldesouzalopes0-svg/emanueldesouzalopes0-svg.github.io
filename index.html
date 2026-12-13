@@ -2898,152 +2898,6 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
-<style id="rym-v88-css">
-#rym-decree-rank, #rym-decree-rank *{
-  visibility:visible !important;
-  opacity:1 !important;
-  transition:none !important;
-  animation:none !important;
-}
-#rym-decree-rank{
-  background:#130c1a !important;
-  border:1.5px solid rgba(244,63,94,.7) !important;
-  box-shadow:0 0 18px rgba(244,63,94,.22) !important;
-}
-#rym-decree-rank span:last-child{
-  color:#f43f5e !important;
-}
-#rym-xp-track-v88{
-  display:flex !important;
-  align-items:center !important;
-  position:relative !important;
-  height:16px !important;
-  margin-top:8px !important;
-  padding:2px !important;
-  border-radius:999px !important;
-  background:#070a14 !important;
-  border:1px solid rgba(244,63,94,.55) !important;
-  overflow:hidden !important;
-}
-#rym-xp-fill-v90{
-  height:100% !important;
-  width:0%;
-  border-radius:999px !important;
-  background:linear-gradient(90deg,#f43f5e 0%,#f97316 35%,#eab308 65%,#22c55e 85%,#38bdf8 100%) !important;
-  box-shadow:0 0 12px rgba(244,63,94,.65) !important;
-  transition:width .35s ease !important;
-}
-#rym-xp-pct-v90{
-  position:absolute !important;
-  right:8px !important;
-  font-size:10px !important;
-  font-weight:900 !important;
-  color:#f8fafc !important;
-  text-shadow:0 1px 3px #000 !important;
-  letter-spacing:.4px !important;
-}
-#rym-dock-solid{
-  background:#080912 !important;
-  backdrop-filter:none !important;
-  -webkit-backdrop-filter:none !important;
-  border:1.5px solid rgba(244,63,94,.65) !important;
-  box-shadow:0 -6px 26px rgba(0,0,0,.98) !important;
-}
-</style>
-<script id="rym-v88-js">
-(function(){
-  if(window.__RYM_V88) return; window.__RYM_V88 = true;
-
-  const COLS = [
-    "#f43f5e","#f43f5e","#f43f5e","#fb7185","#f97316","#f97316",
-    "#fb923c","#fb923c","#f59e0b","#f59e0b","#eab308","#eab308",
-    "#facc15","#a3e635","#84cc16","#4ade80","#4ade80","#22c55e",
-    "#22c55e","#10b981","#06b6d4","#06b6d4","#38bdf8","#60a5fa"
-  ];
-
-  function lockUI(){
-    // 1. Trava a dock inferior com fundo solido escuro
-    const dock = [...document.querySelectorAll("div,nav,footer")].find(el => {
-      const cs = getComputedStyle(el);
-      return (cs.position === "fixed" || cs.position === "sticky") && el.querySelectorAll("button,a,img,svg").length >= 4 && el.getBoundingClientRect().top > window.innerHeight * 0.65;
-    });
-    if(dock && dock.id !== "rym-dock-solid") dock.id = "rym-dock-solid";
-
-    // 2. Esconde bolinhas de paginacao soltas no topo se existirem
-    [...document.querySelectorAll("div")].forEach(el => {
-      if(el.children.length >= 6 && el.children.length <= 12 && el.getBoundingClientRect().top < 260 && el.offsetHeight < 45 && !el.innerText.trim()){
-        el.style.display = "none";
-      }
-    });
-
-    // 3. Atualiza barra EXPERIENCIA e LVL sem nunca apagar
-    const label = [...document.querySelectorAll("*")].find(el =>
-      el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
-    );
-    if(!label) return;
-
-    const m = label.textContent.match(/(\d+)\s*XP\s*\((\d+)\s*\/\s*(\d+)\s*p\/\s*LV\s*(\d+)\)/i);
-    if(!m) return;
-    const inLv = parseInt(m[2],10), req = Math.max(1, parseInt(m[3],10)), curLv = Math.max(1, parseInt(m[4],10) - 1);
-    const ratio = Math.max(0, Math.min(1, inLv / req));
-    const pct = (ratio * 100).toFixed(1);
-    let fill = document.getElementById("rym-xp-fill-v90");
-    let pctEl = document.getElementById("rym-xp-pct-v90");
-    if(!fill || !pctEl){
-      track.innerHTML = '<div id="rym-xp-fill-v90"></div><span id="rym-xp-pct-v90">0.0%</span>';
-      fill = document.getElementById("rym-xp-fill-v90");
-      pctEl = document.getElementById("rym-xp-pct-v90");
-    }
-    fill.style.width = Math.max(1.5, ratio * 100) + "%";
-    pctEl.textContent = pct + "%";
-  }
-
-  // Sorteio limpo das 10 missoes sem marcar Feito sozinho
-  const POOL = [
-    ["Escrever ou refatorar 1 script no Termux", 90],
-    ["Estudar 20 min de arquitetura, IA ou APIs", 85],
-    ["Organizar pastas e limpar arquivos temporarios", 65],
-    ["Documentar 1 comando ou aprendizado util", 70],
-    ["Fazer 25 min de foco profundo sem celular", 95],
-    ["Ler 1 capitulo de manga ou assistir episodio", 60],
-    ["Commitar progresso tecnico no GitHub", 95],
-    ["Testar 1 nova ideia ou endpoint no projeto", 85],
-    ["Manter 45 min sem abrir redes sociais", 90],
-    ["Treino fisico rapido (flexoes e agachamentos)", 80],
-    ["Resolver 1 bug ou pendencia de codigo", 100],
-    ["Hidratacao + alongamento rapido (10 min)", 60]
-  ];
-
-  function dealClean(){
-    const cards = [...document.querySelectorAll(".rym-q-card")];
-    if(!cards.length) return;
-    const list = [...POOL].sort(() => Math.random() - 0.5).slice(0, cards.length);
-    cards.forEach((card, idx) => {
-      const [t, xp] = list[idx] || ["Tarefa tecnica", 80];
-      card.classList.remove("done");
-      card.dataset.qxp = String(xp);
-      delete card.dataset.v69Done;
-      delete card.dataset.v75Strike;
-      delete card.dataset.userClicked;
-      const txtEl = [...card.querySelectorAll("div,span,p")].find(el => el.children.length === 0 && (el.textContent||"").trim().length > 8 && !/^\+?\d+\s*XP|Feito/i.test(el.textContent||""));
-      if(txtEl){ txtEl.textContent = t; txtEl.style.textDecoration = "none"; }
-      const btnEl = [...card.querySelectorAll("button,span,div")].find(el => el.children.length === 0 && (/^\+?\d+\s*XP/i.test((el.textContent||"").trim()) || /Feito/i.test(el.textContent||"")));
-      if(btnEl) btnEl.textContent = `+${xp} XP`;
-    });
-  }
-
-  document.addEventListener("click", function(e){
-    const btn = e.target.closest("button,[role='button']");
-    if(btn && /Novas Miss/i.test(btn.textContent || "")){
-      e.preventDefault(); e.stopImmediatePropagation(); dealClean();
-    }
-  }, true);
-
-  lockUI();
-  setInterval(lockUI, 600);
-  setTimeout(dealClean, 250);
-})();
-</script>
 <script id="rym-v89-js">
 (function(){
   if(window.__RYM_V89) return; window.__RYM_V89 = true;
@@ -3097,10 +2951,18 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   setTimeout(forceUncheckAll, 1300);
 })();
 </script>
-<style id="rym-v92-css">
-#rym-xp-track-v88{
+<style id="rym-v93-css">
+#rym-decree-rank{
+  background:#130c1a !important;
+  border:1.5px solid rgba(244,63,94,.7) !important;
+  box-shadow:0 0 18px rgba(244,63,94,.22) !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+#rym-xp-bar-final{
   display:block !important;
   position:relative !important;
+  width:100% !important;
   height:18px !important;
   margin-top:8px !important;
   padding:2px !important;
@@ -3109,17 +2971,18 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   border:1.5px solid rgba(56,189,248,.65) !important;
   box-shadow:inset 0 1px 4px rgba(0,0,0,.9), 0 0 12px rgba(244,63,94,.25) !important;
   overflow:hidden !important;
+  box-sizing:border-box !important;
 }
-#rym-xp-fill-v92{
+#rym-xp-fill-final{
   display:block !important;
   height:100% !important;
-  width:23.7%;
+  width:27.3%;
   border-radius:999px !important;
   background:linear-gradient(90deg,#f43f5e 0%,#f97316 35%,#eab308 65%,#22c55e 85%,#38bdf8 100%) !important;
-  box-shadow:0 0 12px rgba(244,63,94,.7) !important;
+  box-shadow:0 0 12px rgba(244,63,94,.75) !important;
   transition:width .25s ease !important;
 }
-#rym-xp-txt-v92{
+#rym-xp-txt-final{
   display:block !important;
   position:absolute !important;
   top:50% !important;
@@ -3131,10 +2994,16 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   text-shadow:0 1px 3px #000, 0 0 5px #000 !important;
   pointer-events:none !important;
 }
+#rym-dock-solid{
+  background:#080912 !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border:1.5px solid rgba(244,63,94,.65) !important;
+}
 </style>
-<script id="rym-v92-js">
+<script id="rym-v93-js">
 (function(){
-  if(window.__RYM_V92) return; window.__RYM_V92 = true;
+  if(window.__RYM_V93) return; window.__RYM_V93 = true;
 
   document.addEventListener("pointerdown", function(e){
     const card = e.target.closest(".rym-q-card");
@@ -3145,31 +3014,48 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     }
   }, true);
 
-  function tickV92(){
-    // 1. Atualiza barra EXPERIENCIA 0% -> 100% sem calc() quebrado
+  function renderV93(){
+    const dock = [...document.querySelectorAll("div,nav,footer")].find(el => {
+      const cs = getComputedStyle(el);
+      return (cs.position === "fixed" || cs.position === "sticky") && el.querySelectorAll("button,a,img,svg").length >= 4 && el.getBoundingClientRect().top > window.innerHeight * 0.65;
+    });
+    if(dock && dock.id !== "rym-dock-solid") dock.id = "rym-dock-solid";
+
     const label = [...document.querySelectorAll("span,div,p")].find(el =>
       el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
     );
-    const track = document.getElementById("rym-xp-track-v88");
-    if(label && track){
-      const m = label.textContent.match(/(\d+)\s*XP\s*\((\d+)\s*\/\s*(\d+)/i);
+    if(label){
+      const m = label.textContent.match(/(\d+)\s*XP\s*\((\d+)\s*\/\s*(\d+)\s*p\/\s*LV\s*(\d+)\)/i);
       if(m){
-        let fill = document.getElementById("rym-xp-fill-v92");
-        let txt = document.getElementById("rym-xp-txt-v92");
-        if(!fill || !txt){
-          track.innerHTML = '<div id="rym-xp-fill-v92"></div><span id="rym-xp-txt-v92">0.0%</span>';
-          fill = document.getElementById("rym-xp-fill-v92");
-          txt = document.getElementById("rym-xp-txt-v92");
-        }
         const inLv = parseInt(m[2], 10);
         const req = Math.max(1, parseInt(m[3], 10));
+        const curLv = Math.max(1, parseInt(m[4], 10) - 1);
         const pct = Math.max(0, Math.min(100, (inLv / req) * 100));
-        fill.style.width = (inLv > 0 ? Math.max(3, pct) : 0).toFixed(1) + "%";
-        txt.textContent = pct.toFixed(1) + "%";
+
+        const rankBox = document.getElementById("rym-decree-rank");
+        const lvSpan = rankBox && [...rankBox.querySelectorAll("span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
+        if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
+
+        const headerRow = label.parentElement;
+        const oldBar = headerRow && headerRow.nextElementSibling;
+        if(oldBar && oldBar.id !== "rym-xp-bar-final"){
+          oldBar.style.display = "none";
+        }
+
+        let bar = document.getElementById("rym-xp-bar-final");
+        if(!bar && headerRow){
+          bar = document.createElement("div");
+          bar.id = "rym-xp-bar-final";
+          bar.innerHTML = '<div id="rym-xp-fill-final"></div><span id="rym-xp-txt-final">0.0%</span>';
+          headerRow.insertAdjacentElement("afterend", bar);
+        }
+        const fill = document.getElementById("rym-xp-fill-final");
+        const txt = document.getElementById("rym-xp-txt-final");
+        if(fill) fill.style.width = (inLv > 0 ? Math.max(3, pct) : 0).toFixed(1) + "%";
+        if(txt) txt.textContent = pct.toFixed(1) + "%";
       }
     }
 
-    // 2. Desmarca qualquer quest que nao recebeu toque real do usuario
     document.querySelectorAll(".rym-q-card").forEach(card => {
       if(card.dataset.rymTapped === "1") return;
       if(card.classList.contains("done") || /Feito/i.test(card.textContent || "")){
@@ -3185,8 +3071,8 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     });
   }
 
-  tickV92();
-  setInterval(tickV92, 250);
+  renderV93();
+  setInterval(renderV93, 250);
 })();
 </script>
 </body>
