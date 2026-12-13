@@ -2650,39 +2650,39 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
 })();
 </script>
 
-<style id="rym-v57-css">
-#rym-dock-v57{position:fixed!important;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important;width:92%!important;max-width:420px!important;height:58px!important;background:#0d0a18!important;border:1.5px solid rgba(244,63,94,.75)!important;border-radius:22px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:6px!important;gap:6px!important;z-index:2147483647!important;box-shadow:0 8px 28px rgba(0,0,0,.9)!important}
-#rym-dock-v57 button{border:none!important;border-radius:14px!important;font-size:21px!important;background:rgba(255,255,255,.05)!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important;touch-action:manipulation!important}
-#rym-dock-v57 button:active{background:rgba(244,63,94,.35)!important;transform:scale(.93)}
+<link rel="prefetch" href="arena.html">
+<style id="rym-v58-css">
+#rym-dock-v58{position:fixed!important;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important;width:92%!important;max-width:420px!important;height:58px!important;background:#0d0a18!important;border:1.5px solid rgba(244,63,94,.75)!important;border-radius:22px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:6px!important;gap:6px!important;z-index:2147483647!important;box-shadow:0 8px 28px rgba(0,0,0,.9)!important}
+#rym-dock-v58 button{border:none!important;border-radius:14px!important;font-size:21px!important;background:rgba(255,255,255,.05)!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important;touch-action:manipulation!important}
+#rym-dock-v58 button:active{background:rgba(244,63,94,.4)!important;transform:scale(.92)}
 </style>
-<script id="rym-v57-js">
+<script id="rym-v58-js">
 (function(){
-  function mountDock(){
-    let d=document.getElementById("rym-dock-v57");
+  const ARENA_URL = new URL("arena.html", location.origin + location.pathname).href;
+  function goArena(){ window.location.replace(ARENA_URL + "?t=" + Date.now()); }
+  function mount(){
+    let d=document.getElementById("rym-dock-v58");
     if(!d){
-      d=document.createElement("div");
-      d.id="rym-dock-v57";
-      d.innerHTML=`
-        <button type="button" data-act="top">🕒</button>
-        <button type="button" data-act="decree">👑</button>
-        <button type="button" data-act="radar">📊</button>
-        <button type="button" data-act="arena">⚔️</button>
-        <button type="button" data-act="quests">🎯</button>`;
-      d.addEventListener("pointerup",function(e){
-        const b=e.target.closest("button");
-        if(!b)return;
-        const a=b.dataset.act;
-        if(a==="arena"){ window.location.href="arena.html?t="+Date.now(); return; }
+      d=document.createElement("div"); d.id="rym-dock-v58";
+      d.innerHTML='<button data-a="top">🕒</button><button data-a="decree">👑</button><button data-a="radar">📊</button><button data-a="arena">⚔️</button><button data-a="quests">🎯</button>';
+      const run=e=>{
+        const b=e.target.closest("button"); if(!b)return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        const a=b.dataset.a;
+        if(a==="arena"){ goArena(); return; }
         if(a==="top"){ window.scrollTo({top:0,behavior:"smooth"}); return; }
         if(a==="decree"){ const el=[...document.querySelectorAll("*")].find(x=>x.children.length<6&&/IMPERIAL DECREE/i.test(x.textContent||"")); if(el)el.scrollIntoView({behavior:"smooth"}); return; }
         if(a==="radar"){ const el=[...document.querySelectorAll("*")].find(x=>x.children.length<6&&/\bRADAR\b/i.test(x.textContent||"")); if(el)el.scrollIntoView({behavior:"smooth",block:"center"}); return; }
         if(a==="quests"){ const m=document.getElementById("mlist"); if(m)m.scrollIntoView({behavior:"smooth",block:"start"}); }
-      });
+      };
+      d.addEventListener("pointerdown",run,{passive:false});
+      d.addEventListener("click",run,{passive:false});
     }
     if(document.body && d.parentElement!==document.body) document.body.appendChild(d);
   }
-  mountDock();
-  setInterval(mountDock,1200);
+  mount();
+  window.addEventListener("pageshow",mount);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) mount(); });
 })();
 </script>
 </body>
