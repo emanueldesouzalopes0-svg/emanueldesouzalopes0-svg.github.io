@@ -2898,11 +2898,17 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   }, true);
 })();
 </script>
-<script id="rym-v76-js">
+<script id="rym-v77-js">
 (function(){
-  if(window.__RYM_V76) return; window.__RYM_V76 = true;
+  if(window.__RYM_V77) return; window.__RYM_V77 = true;
 
-  function syncVisualBar(){
+  const PALETTE = [
+    "#ef4444","#ef4444","#f43f5e","#f97316","#f97316",
+    "#fb923c","#f59e0b","#eab308","#eab308","#facc15",
+    "#a3e635","#4ade80","#22c55e","#10b981","#06b6d4"
+  ];
+
+  function fixExpBar(){
     const label = [...document.querySelectorAll("*")].find(el =>
       el.children.length === 0 && /\d+\s*XP\s*\(\d+\s*\/\s*\d+\s*p\/\s*LV\s*\d+\)/i.test(el.textContent || "")
     );
@@ -2916,37 +2922,56 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
     const curLv = Math.max(1, nextLv - 1);
     const ratio = Math.max(0, Math.min(1, inLv / req));
 
-    // Sincroniza o LVL no card superior (LVL XX • BLOOD MONARCH • RANK S)
+    // Sincroniza LVL superior
     const lvSpan = [...document.querySelectorAll("#rym-decree-rank span")].find(s => /^LVL\s*\d+/i.test(s.textContent||""));
     if(lvSpan && lvSpan.textContent !== `LVL ${curLv}`) lvSpan.textContent = `LVL ${curLv}`;
 
-    // Localiza a linha EXPERIENCIA e o proximo elemento irmao (onde ficam os bloquinhos da barra)
-    const headerRow = label.closest("div");
-    const track = headerRow && headerRow.nextElementSibling;
+    // Pinta exatamente a porcentagem real nos quadradinhos abaixo de EXPERIENCIA
+    const row = label.closest("div");
+    const track = row && row.nextElementSibling;
     if(!track) return;
 
     const cells = [...track.children];
     if(cells.length >= 5){
-      const lit = Math.max(inLv > 0 ? 1 : 0, Math.round(ratio * cells.length));
+      const litCount = Math.max(inLv > 0 ? 1 : 0, Math.round(ratio * cells.length));
       cells.forEach((c, idx) => {
-        if(idx < lit){
-          c.style.opacity = "1";
-          c.style.filter = "none";
-          if(getComputedStyle(c).backgroundColor === "rgba(0, 0, 0, 0)"){
-            c.style.background = idx < cells.length * 0.4 ? "#ef4444" : (idx < cells.length * 0.75 ? "#f97316" : "#eab308");
-          }
+        c.style.filter = "none";
+        c.style.opacity = "1";
+        if(idx < litCount){
+          const col = PALETTE[Math.min(PALETTE.length - 1, Math.floor((idx / cells.length) * PALETTE.length))];
+          c.style.background = col;
+          c.style.boxShadow = `0 0 6px ${col}66`;
         } else {
-          c.style.opacity = "0.14";
-          c.style.filter = "grayscale(1)";
+          c.style.background = "rgba(255,255,255,0.08)";
+          c.style.boxShadow = "none";
         }
       });
-    } else if(cells.length === 1){
-      cells[0].style.width = (ratio * 100).toFixed(1) + "%";
     }
   }
 
-  syncVisualBar();
-  setInterval(syncVisualBar, 400);
+  // Garante sempre 10 missoes ativas desmarcadas ao abrir ou clicar em "Novas Missoes"
+  function ensureFresh10(){
+    const doneCards = [...document.querySelectorAll(".rym-q-card.done")];
+    if(doneCards.length > 0 && !sessionStorage.getItem("rym_v77_cleaned")){
+      sessionStorage.setItem("rym_v77_cleaned", "1");
+      const todayKey = Object.keys(localStorage).find(k => k.startsWith("rym_q_v52_"));
+      if(todayKey){
+        try{
+          const data = JSON.parse(localStorage.getItem(todayKey)||"null");
+          if(data && Array.isArray(data.done)){
+            data.done = [];
+            localStorage.setItem(todayKey, JSON.stringify(data));
+          }
+        }catch(e){}
+      }
+      const reroll = [...document.querySelectorAll("button")].find(b => /Novas Miss/i.test(b.textContent||""));
+      if(reroll) setTimeout(() => reroll.click(), 80);
+    }
+  }
+
+  fixExpBar();
+  setInterval(fixExpBar, 350);
+  setTimeout(ensureFresh10, 450);
 })();
 </script>
 </body>
