@@ -470,5 +470,115 @@ document.getElementById("test").onclick=fx;rA();
   setInterval(syncExtractedShadows, 800);
 })();
 </script>
+<style id="arena-v99-css">
+#dungeon-wave-v99{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  margin-bottom:8px;
+  padding:6px 10px;
+  border-radius:10px;
+  background:rgba(15,23,42,.85);
+  border:1px solid rgba(244,63,94,.45);
+  font-size:11px;
+  font-weight:900;
+}
+.dw-step{opacity:.4;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.05)}
+.dw-step.act{opacity:1;color:#fff;background:rgba(244,63,94,.35);border:1px solid rgba(244,63,94,.7)}
+.dw-step.clr{opacity:.85;color:#4ade80;background:rgba(34,197,94,.18)}
+</style>
+<script id="arena-v99-js">
+(function(){
+  if(window.__ARENA_V99) return; window.__ARENA_V99 = true;
+
+  const WAVES = {
+    E: [
+      {name:"🐺 Matilha Lobos de Aço", hp:600,  xp:20},
+      {name:"🕷️ Aranha Guardiã",       hp:1100, xp:35},
+      {name:"🐍 Kasaka Venenoso",      hp:1500, xp:0}
+    ],
+    B: [
+      {name:"🛡️ Sentinelas de Ferro",  hp:1800, xp:35},
+      {name:"🧙‍♂️ Alto Orc Xamã",        hp:3000, xp:60},
+      {name:"⚔️ Cavaleiro Igris",      hp:4500, xp:0}
+    ],
+    S: [
+      {name:"🐜 Guarda Real Formiga",  hp:4200, xp:65},
+      {name:"🔥 Arquiteto do Templo",  hp:6800, xp:110},
+      {name:"👑 Rei Formiga Beru",     hp:9500, xp:0}
+    ]
+  };
+
+  let clearedKey = "";
+
+  function getActiveRank(){
+    const on = document.querySelector(".pill.on")?.textContent || "";
+    if(/Rank\s*S/i.test(on)) return "S";
+    if(/Rank\s*E/i.test(on)) return "E";
+    return "B";
+  }
+
+  function addXP(pts){
+    for(let i=0; i<localStorage.length; i++){
+      const k = localStorage.key(i)||"";
+      if(/xp|bank/i.test(k)){
+        const v = parseInt(localStorage.getItem(k)||"0", 10);
+        if(!isNaN(v)) localStorage.setItem(k, String(v + pts));
+      }
+    }
+  }
+
+  function updateWaves(){
+    const hpFill = document.getElementById("hp-fill");
+    const bossTitle = [...document.querySelectorAll("div,span,h1,h2,h3")].find(el =>
+      el.children.length === 0 && /Kasaka|Igris|Beru|Lobos|Aranha|Sentinelas|Orc|Formiga|Arquiteto/i.test(el.textContent||"")
+    );
+    if(!bossTitle) return;
+
+    let bar = document.getElementById("dungeon-wave-v99");
+    if(!bar){
+      bar = document.createElement("div");
+      bar.id = "dungeon-wave-v99";
+      bossTitle.parentElement.insertAdjacentElement("beforebegin", bar);
+    }
+
+    const rank = getActiveRank();
+    const list = WAVES[rank] || WAVES.B;
+    const totalMins = rank === "S" ? 45 : (rank === "E" ? 15 : 25);
+    const p = (document.getElementById("clock")?.textContent || `${totalMins}:00`).split(":");
+    const remSec = (parseInt(p[0],10)||0)*60 + (parseInt(p[1],10)||0);
+    const elapsedPct = Math.max(0, Math.min(1, 1 - (remSec / (totalMins * 60))));
+
+    // Onda 1: 0%..30% | Onda 2: 30%..65% | Chefe Final: 65%..100%
+    const wIdx = elapsedPct < 0.30 ? 0 : (elapsedPct < 0.65 ? 1 : 2);
+    const wave = list[wIdx];
+
+    if(bossTitle.textContent !== wave.name) bossTitle.textContent = wave.name;
+
+    bar.innerHTML = [0,1,2].map(i => {
+      const cls = i < wIdx ? "dw-step clr" : (i === wIdx ? "dw-step act" : "dw-step");
+      const lbl = i === 0 ? "1. Vanguarda" : (i === 1 ? "2. Sub-Chefe" : "3. Boss Final");
+      return `<span class="${cls}">${i < wIdx ? "✓ " : ""}${lbl}</span>`;
+    }).join("");
+
+    // Quando avanca da Onda 1 para 2 ou 2 para 3 durante combate, da drop intermediario
+    const isRunning = /Pausar/i.test(document.getElementById("start")?.textContent || "");
+    if(isRunning && wIdx > 0){
+      const sig = `${rank}_w${wIdx}`;
+      if(clearedKey !== sig){
+        clearedKey = sig;
+        const prev = list[wIdx - 1];
+        addXP(prev.xp);
+        const mEl = document.getElementById("sage-msg");
+        if(mEl) mEl.innerHTML = `[ ONDA ${wIdx}/3 CONCLUÍDA ] <b>${prev.name}</b> derrotado! Você ganhou <b>+${prev.xp} XP</b> e avançou para <b>${wave.name}</b>!`;
+      }
+    }
+  }
+
+  updateWaves();
+  setInterval(updateWaves, 500);
+})();
+</script>
 </body>
 </html>
