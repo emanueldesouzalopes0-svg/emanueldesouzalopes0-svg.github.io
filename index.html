@@ -2685,13 +2685,19 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) mount(); });
 })();
 </script>
-<script id="rym-v63-js">
+<script id="rym-v64-js">
 (function(){
   const TITLES = [
     "🐺 Caçador Solitário",
     "👑 Soberano das Sombras",
     "🔥 Devorador de Bosses",
-    "⚡ Arquiteto do Sistema"
+    "⚡ Arquiteto do Sistema",
+    "💧 Soberano da Tempestade",
+    "🩸 Monarca do Abismo Carmesim",
+    "🗡️ Lâmina Fantasma da Meia-Noite",
+    "🐉 Matador de Dragões Ancestrais",
+    "👁️ O Que Desafia o Sistema",
+    "🌑 Senhor do Exército Eterno"
   ];
   function placeDecreeRank(){
     const xp = parseInt(localStorage.getItem("rym_bank_v12")||"350",10);
@@ -2716,7 +2722,7 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
       if(!hdr) return;
       box = document.createElement("div");
       box.id = "rym-decree-rank";
-      box.style.cssText = "margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(168,85,247,.14));border:1px solid rgba(251,191,36,.6);box-shadow:0 0 16px rgba(244,63,94,.18);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;user-select:none";
+      box.style.cssText = "margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(168,85,247,.14));border:1px solid rgba(251,191,36,.6);box-shadow:0 0 16px rgba(244,63,94,.18);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;user-select:none;touch-action:manipulation";
       box.onclick = () => {
         const next = (parseInt(localStorage.getItem("rym_title_idx")||"0",10) + 1) % TITLES.length;
         localStorage.setItem("rym_title_idx", String(next));
@@ -2732,8 +2738,8 @@ button,a,[role="button"],.rym-q-card{touch-action:manipulation!important;-webkit
         <span style="color:#64748b">•</span>
         <span style="color:#fde68a">${rnk}</span>
       </div>
-      <div style="font-size:10.5px;font-weight:800;color:#c4b5fd;letter-spacing:.8px;text-transform:uppercase">
-        [ TÍTULO: ${curTitle} ] <span style="opacity:.6;font-size:9px">(toque p/ trocar)</span>
+      <div style="padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.2);border:1px solid rgba(196,181,253,.45);font-size:11px;font-weight:900;color:#e9d5ff;letter-spacing:.6px">
+        [ ${curTitle} ] <span style="opacity:.75;font-size:9.5px">↻ (${tIdx+1}/${TITLES.length})</span>
       </div>`;
   }
   placeDecreeRank();
